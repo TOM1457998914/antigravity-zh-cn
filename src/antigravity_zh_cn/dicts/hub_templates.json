@@ -1,0 +1,3163 @@
+[
+  {
+    "source": "gates {0} +{1} more",
+    "pattern": "^gates (.{1,120}) \\+(\\d+) more$",
+    "replacement": "控制 $1 等 $2 个其他项目",
+    "sample": "gates terminal +2 more"
+  },
+  {
+    "source": "{0} tools in this MCP server ({1} tokens) exceeded the customization budget and were excluded from context.",
+    "pattern": "^(\\d+) tools? in this MCP server \\(([\\d,]+) tokens\\) exceeded the customization budget and were excluded from context\\.$",
+    "replacement": "此 MCP 服务器中有 $1 个工具共占用 $2 个令牌，已超出自定义内容预算，因此未纳入上下文。",
+    "sample": "2 tools in this MCP server (3,450 tokens) exceeded the customization budget and were excluded from context."
+  },
+  {
+    "source": "All tools in this MCP server ({0} tokens) exceeded the customization budget and were excluded from context.",
+    "pattern": "^All tools in this MCP server \\(([\\d,]+) tokens\\) exceeded the customization budget and were excluded from context\\.$",
+    "replacement": "此 MCP 服务器的所有工具共占用 $1 个令牌，已超出自定义内容预算，因此未纳入上下文。",
+    "sample": "All tools in this MCP server (152 tokens) exceeded the customization budget and were excluded from context."
+  },
+  {
+    "source": "Good to see you, {0}. What's next?",
+    "pattern": "^Good to see you, ([^\\s,./\\\\:<>{}]{1,40})\\. What's next\\?$",
+    "replacement": "很高兴见到你，$1。接下来想做什么？",
+    "sample": "Good to see you, Alex. What's next?"
+  },
+  {
+    "source": "Welcome back, {0}. Where should we pick up?",
+    "pattern": "^Welcome back, ([^\\s,./\\\\:<>{}]{1,40})\\. Where should we pick up\\?$",
+    "replacement": "欢迎回来，$1。我们从哪里继续？",
+    "sample": "Welcome back, Alex. Where should we pick up?"
+  },
+  {
+    "source": "Hey {0}, what should we build today?",
+    "pattern": "^Hey ([^\\s,./\\\\:<>{}]{1,40}), what should we build today\\?$",
+    "replacement": "你好，$1，今天想做点什么？",
+    "sample": "Hey Alex, what should we build today?"
+  },
+  {
+    "source": "Welcome to {0}!",
+    "pattern": "^Welcome to (Antigravity)!$",
+    "replacement": "欢迎使用 $1！",
+    "sample": "Welcome to Antigravity!"
+  },
+  {
+    "source": "{0}s ago",
+    "pattern": "^(\\d{1,9})s ago$",
+    "replacement": "$1 秒前",
+    "sample": "5s ago"
+  },
+  {
+    "source": "{0}m ago",
+    "pattern": "^(\\d{1,9})m ago$",
+    "replacement": "$1 分钟前",
+    "sample": "5m ago"
+  },
+  {
+    "source": "{0}h ago",
+    "pattern": "^(\\d{1,9})h ago$",
+    "replacement": "$1 小时前",
+    "sample": "5h ago"
+  },
+  {
+    "source": "{0}d ago",
+    "pattern": "^(\\d{1,9})d ago$",
+    "replacement": "$1 天前",
+    "sample": "5d ago"
+  },
+  {
+    "source": "{0}w ago",
+    "pattern": "^(\\d{1,9})w ago$",
+    "replacement": "$1 周前",
+    "sample": "5w ago"
+  },
+  {
+    "source": "{0} second ago",
+    "pattern": "^(\\d{1,9}) second ago$",
+    "replacement": "$1 秒前",
+    "sample": "1 second ago"
+  },
+  {
+    "source": "{0} seconds ago",
+    "pattern": "^(\\d{1,9}) seconds ago$",
+    "replacement": "$1 秒前",
+    "sample": "2 seconds ago"
+  },
+  {
+    "source": "{0} minute ago",
+    "pattern": "^(\\d{1,9}) minute ago$",
+    "replacement": "$1 分钟前",
+    "sample": "1 minute ago"
+  },
+  {
+    "source": "{0} minutes ago",
+    "pattern": "^(\\d{1,9}) minutes ago$",
+    "replacement": "$1 分钟前",
+    "sample": "2 minutes ago"
+  },
+  {
+    "source": "{0} hour ago",
+    "pattern": "^(\\d{1,9}) hour ago$",
+    "replacement": "$1 小时前",
+    "sample": "1 hour ago"
+  },
+  {
+    "source": "{0} hours ago",
+    "pattern": "^(\\d{1,9}) hours ago$",
+    "replacement": "$1 小时前",
+    "sample": "2 hours ago"
+  },
+  {
+    "source": "{0} day ago",
+    "pattern": "^(\\d{1,9}) day ago$",
+    "replacement": "$1 天前",
+    "sample": "1 day ago"
+  },
+  {
+    "source": "{0} days ago",
+    "pattern": "^(\\d{1,9}) days ago$",
+    "replacement": "$1 天前",
+    "sample": "2 days ago"
+  },
+  {
+    "source": "{0} week ago",
+    "pattern": "^(\\d{1,9}) week ago$",
+    "replacement": "$1 周前",
+    "sample": "1 week ago"
+  },
+  {
+    "source": "{0} weeks ago",
+    "pattern": "^(\\d{1,9}) weeks ago$",
+    "replacement": "$1 周前",
+    "sample": "2 weeks ago"
+  },
+  {
+    "source": "{0} month ago",
+    "pattern": "^(\\d{1,9}) month ago$",
+    "replacement": "$1 个月前",
+    "sample": "1 month ago"
+  },
+  {
+    "source": "{0} months ago",
+    "pattern": "^(\\d{1,9}) months ago$",
+    "replacement": "$1 个月前",
+    "sample": "2 months ago"
+  },
+  {
+    "source": "{0} year ago",
+    "pattern": "^(\\d{1,9}) year ago$",
+    "replacement": "$1 年前",
+    "sample": "1 year ago"
+  },
+  {
+    "source": "{0} years ago",
+    "pattern": "^(\\d{1,9}) years ago$",
+    "replacement": "$1 年前",
+    "sample": "2 years ago"
+  },
+  {
+    "source": "{0} agent running",
+    "pattern": "^(\\d{1,9}) agent running$",
+    "replacement": "$1 个代理正在运行",
+    "sample": "3 agent running"
+  },
+  {
+    "source": "{0} agents running",
+    "pattern": "^(\\d{1,9}) agents running$",
+    "replacement": "$1 个代理正在运行",
+    "sample": "3 agents running"
+  },
+  {
+    "source": "{0} subagent running",
+    "pattern": "^(\\d{1,9}) subagent running$",
+    "replacement": "$1 个子智能体正在运行",
+    "sample": "3 subagent running"
+  },
+  {
+    "source": "{0} subagents running",
+    "pattern": "^(\\d{1,9}) subagents running$",
+    "replacement": "$1 个子智能体正在运行",
+    "sample": "3 subagents running"
+  },
+  {
+    "source": "{0} comments",
+    "pattern": "^(\\d{1,9}) comments$",
+    "replacement": "$1 条评论",
+    "sample": "3 comments"
+  },
+  {
+    "source": "{0} replies",
+    "pattern": "^(\\d{1,9}) replies$",
+    "replacement": "$1 条回复",
+    "sample": "3 replies"
+  },
+  {
+    "source": "{0} files changed",
+    "pattern": "^(\\d{1,9}) files changed$",
+    "replacement": "$1 个文件已更改",
+    "sample": "3 files changed"
+  },
+  {
+    "source": "{0} files selected",
+    "pattern": "^(\\d{1,9}) files selected$",
+    "replacement": "$1 个已选文件",
+    "sample": "3 files selected"
+  },
+  {
+    "source": "{0} days",
+    "pattern": "^(\\d{1,9}) days$",
+    "replacement": "$1 天",
+    "sample": "3 days"
+  },
+  {
+    "source": "{0} minutes",
+    "pattern": "^(\\d{1,9}) minutes$",
+    "replacement": "$1 分钟",
+    "sample": "3 minutes"
+  },
+  {
+    "source": "{0} hours",
+    "pattern": "^(\\d{1,9}) hours$",
+    "replacement": "$1 小时",
+    "sample": "3 hours"
+  },
+  {
+    "source": "Show {0} more subagent{1}",
+    "pattern": "^Show (\\d{1,9}) more subagent(s?)$",
+    "replacement": "再显示 $1 个子智能体",
+    "sample": "Show 3 more subagents",
+    "grammar_only": [
+      2
+    ]
+  },
+  {
+    "source": "{0} agent{1} working quietly in the background. Anything that needs your input will show up here.",
+    "pattern": "^(\\d{1,9}) agent( is|s are|s|) working quietly in the background\\. Anything that needs your input will show up here\\.$",
+    "replacement": "$1 个代理正在后台运行。需要你处理的事项会显示在这里。",
+    "sample": "3 agents working quietly in the background. Anything that needs your input will show up here.",
+    "grammar_only": [
+      2
+    ]
+  },
+  {
+    "source": "Reply in thread to {0}",
+    "pattern": "^Reply in thread to ([^\\s,./\\\\:<>{}]{1,40})$",
+    "replacement": "在线程中回复 $1",
+    "sample": "Reply in thread to Alex"
+  },
+  {
+    "source": "Manage {0} app settings.",
+    "pattern": "^Manage (Antigravity|Google) app settings\\.$",
+    "replacement": "管理 $1 应用设置。",
+    "sample": "Manage Antigravity app settings.",
+    "expected": "管理 Antigravity 应用设置。"
+  },
+  {
+    "source": "See all ({0})",
+    "pattern": "^See all \\((\\d{1,9})\\)$",
+    "replacement": "查看全部（$1）",
+    "sample": "See all (12)"
+  },
+  {
+    "source": "Failed to update \"{0}\"",
+    "pattern": "^Failed to update \"([^\"\\r\\n]{1,120})\"$",
+    "replacement": "无法更新“$1”",
+    "sample": "Failed to update \"Nightly\""
+  },
+  {
+    "source": "Deleted \"{0}\".",
+    "pattern": "^Deleted \"([^\"\\r\\n]{1,120})\"\\.$",
+    "replacement": "已删除“$1”。",
+    "sample": "Deleted \"Nightly\"."
+  },
+  {
+    "source": "Failed to delete \"{0}\"",
+    "pattern": "^Failed to delete \"([^\"\\r\\n]{1,120})\"$",
+    "replacement": "无法删除“$1”",
+    "sample": "Failed to delete \"Nightly\""
+  },
+  {
+    "source": "Restarted \"{0}\".",
+    "pattern": "^Restarted \"([^\"\\r\\n]{1,120})\"\\.$",
+    "replacement": "已重启“$1”。",
+    "sample": "Restarted \"Nightly\"."
+  },
+  {
+    "source": "Failed to save \"{0}\"",
+    "pattern": "^Failed to save \"([^\"\\r\\n]{1,120})\"$",
+    "replacement": "无法保存“$1”",
+    "sample": "Failed to save \"Nightly\""
+  },
+  {
+    "source": "Failed to start \"{0}\".",
+    "pattern": "^Failed to start \"([^\"\\r\\n]{1,120})\"\\.$",
+    "replacement": "无法启动“$1”。",
+    "sample": "Failed to start \"Nightly\"."
+  },
+  {
+    "source": "Failed to save project: {0}",
+    "pattern": "^Failed to save project: ([^\\r\\n]{1,240})$",
+    "replacement": "无法保存项目：$1",
+    "sample": "Failed to save project: Access denied"
+  },
+  {
+    "source": "Failed to save settings: {0}",
+    "pattern": "^Failed to save settings: ([^\\r\\n]{1,240})$",
+    "replacement": "无法保存设置：$1",
+    "sample": "Failed to save settings: Access denied"
+  },
+  {
+    "source": "Failed to save project settings: {0}",
+    "pattern": "^Failed to save project settings: ([^\\r\\n]{1,240})$",
+    "replacement": "无法保存项目设置：$1",
+    "sample": "Failed to save project settings: Access denied"
+  },
+  {
+    "source": "Failed to save cloud permission settings: {0}",
+    "pattern": "^Failed to save cloud permission settings: ([^\\r\\n]{1,240})$",
+    "replacement": "无法保存云端权限设置：$1",
+    "sample": "Failed to save cloud permission settings: Access denied"
+  },
+  {
+    "source": "Configured {0}",
+    "pattern": "^Configured (\\d{1,9})$",
+    "replacement": "已配置 $1 项",
+    "sample": "Configured 42"
+  },
+  {
+    "source": "Couldn't load plugin configuration: {0}",
+    "pattern": "^Couldn't load plugin configuration: ([^\\r\\n]{1,240})$",
+    "replacement": "无法加载插件配置：$1",
+    "sample": "Couldn't load plugin configuration: Access denied"
+  },
+  {
+    "source": "{0}: {1} tokens",
+    "pattern": "^([A-Za-z][\\w -]{0,59}): (\\d{1,9}) tokens$",
+    "replacement": "$1：$2 个 Token",
+    "sample": "Context: 123 tokens"
+  },
+  {
+    "source": "Show {0} More",
+    "pattern": "^Show (\\d{1,9}) More$",
+    "replacement": "再显示 $1 项",
+    "sample": "Show 3 More"
+  },
+  {
+    "source": "Version {0}",
+    "pattern": "^Version (\\d{1,4}\\.\\d{1,4}\\.\\d{1,4})$",
+    "replacement": "版本 $1",
+    "sample": "Version 2.38.0"
+  },
+  {
+    "source": "{0} (Default)",
+    "pattern": "^(Side Panel|Built-in Browser|External Browser|New Tab) \\(Default\\)$",
+    "replacement": "$1（默认）",
+    "sample": "External Browser (Default)",
+    "captures": {
+      "1": {
+        "Side Panel": "侧边面板",
+        "Built-in Browser": "内置浏览器",
+        "External Browser": "外部浏览器",
+        "New Tab": "新标签页"
+      }
+    },
+    "expected": "外部浏览器（默认）"
+  },
+  {
+    "source": "Project: {0}",
+    "pattern": "^Project: ([^\\r\\n]{1,120})$",
+    "replacement": "项目：$1",
+    "sample": "Project: Demo Workspace"
+  },
+  {
+    "source": "Unfold lines {0}-{1}",
+    "pattern": "^Unfold lines (\\d{1,9})-(\\d{1,9})$",
+    "replacement": "展开第 $1–$2 行",
+    "sample": "Unfold lines 12-24"
+  },
+  {
+    "source": "{0} tool{1} enabled",
+    "pattern": "^(\\d{1,9}) tool(s?) enabled$",
+    "replacement": "已启用 $1 个工具",
+    "sample": "1 tool enabled",
+    "grammar_only": [
+      2
+    ]
+  },
+  {
+    "source": "{0} tool{1} disabled",
+    "pattern": "^(\\d{1,9}) tool(s?) disabled$",
+    "replacement": "已停用 $1 个工具",
+    "sample": "3 tools disabled",
+    "grammar_only": [
+      2
+    ]
+  },
+  {
+    "source": "Started \"{0}\".",
+    "pattern": "^Started \"([^\"\\r\\n]{1,120})\"\\.$",
+    "replacement": "已启动“$1”。",
+    "sample": "Started \"Nightly\"."
+  },
+  {
+    "source": "Failed to load page {0}: {1}",
+    "pattern": "^Failed to load page (\\d{1,9}): ([^\\r\\n]{1,240})$",
+    "replacement": "无法加载第 $1 页：$2",
+    "sample": "Failed to load page 3: Unknown error"
+  },
+  {
+    "source": "Cannot add folder: \"{0}\" is not a valid folder location.",
+    "pattern": "^Cannot add folder: \"([^\"\\r\\n]{1,240})\" is not a valid folder location\\.$",
+    "replacement": "无法添加文件夹：“$1”不是有效的文件夹位置。",
+    "sample": "Cannot add folder: \"C:\\Work in Progress\" is not a valid folder location."
+  },
+  {
+    "source": "Configure what the agent can do in local and {0} conversations.",
+    "pattern": "^Configure what the agent can do in local and ([A-Za-z][A-Za-z0-9-]*(?: [A-Za-z0-9][A-Za-z0-9-]*){0,2}) conversations\\.$",
+    "replacement": "配置智能体在本地对话和$1对话中可以执行的操作。",
+    "sample": "Configure what the agent can do in local and remote conversations.",
+    "expected": "配置智能体在本地对话和远程对话中可以执行的操作。",
+    "captures": {
+      "1": {
+        "remote": "远程",
+        "*": "preserve"
+      }
+    }
+  },
+  {
+    "source": "Give each Best of N fork its own clone of your Git repository instead of a copy-on-write overlay. Each fork is then a real repository, so commits it makes are kept when you choose it as the winner. Forks take longer to create, and the wait grows with the size of your repository.{0}",
+    "pattern": "^Give each Best of N fork its own clone of your Git repository instead of a copy-on-write overlay\\. Each fork is then a real repository, so commits it makes are kept when you choose it as the winner\\. Forks take longer to create, and the wait grows with the size of your repository\\.([^\\r\\n<>{}]{1,100})$",
+    "replacement": "为每个 Best of N 分支克隆独立的 Git 仓库，代替写时复制。选定最佳结果后，该分支的提交会保留。创建分支会花费更长时间，耗时随仓库大小增加。$1",
+    "sample": "Give each Best of N fork its own clone of your Git repository instead of a copy-on-write overlay. Each fork is then a real repository, so commits it makes are kept when you choose it as the winner. Forks take longer to create, and the wait grows with the size of your repository.Example"
+  },
+  {
+    "source": "Give each Best of N fork a full clone of your workspace, including its local commit history. Choosing a winner then gives your workspace that fork's state, so the commits it made are kept. Forks take longer to create than the default CitC clone.{0}",
+    "pattern": "^Give each Best of N fork a full clone of your workspace, including its local commit history\\. Choosing a winner then gives your workspace that fork's state, so the commits it made are kept\\. Forks take longer to create than the default CitC clone\\.([^\\r\\n<>{}]{1,100})$",
+    "replacement": "为每个 Best of N 分支完整克隆一份工作区，包含本地提交历史。选定最佳结果后，该分支的状态将成为工作区的状态，因此其中的提交会保留。创建分支比默认的 CitC 克隆更慢。$1",
+    "sample": "Give each Best of N fork a full clone of your workspace, including its local commit history. Choosing a winner then gives your workspace that fork's state, so the commits it made are kept. Forks take longer to create than the default CitC clone.Example"
+  },
+  {
+    "source": "When toggled on, {0} will use your AI credits to fulfill model requests once you're out of model quota. {1} will always use your model quota first before using AI credits.",
+    "pattern": "^When toggled on, ([^\\r\\n<>{}]{1,160}) will use your AI credits to fulfill model requests once you're out of model quota\\. ([^\\r\\n<>{}]{1,160}) will always use your model quota first before using AI credits\\.$",
+    "replacement": "启用后，$1 会在模型额度用完时使用 AI 点数来处理模型请求。$2 将优先使用模型额度。",
+    "sample": "When toggled on, Example will use your AI credits to fulfill model requests once you're out of model quota. Example will always use your model quota first before using AI credits."
+  },
+  {
+    "source": "Permanently delete your {0} conversations, projects, scheduled tasks, connected plugins and settings. Data in the desktop app and your Google account are not affected.",
+    "pattern": "^Permanently delete your ([^\\s<>{}][^\\r\\n<>{}]{0,59}) conversations, projects, scheduled tasks, connected plugins and settings\\. Data in the desktop app and your Google account are not affected\\.$",
+    "replacement": "永久删除您的$1对话、项目、定时任务、已关联的插件和设置。桌面应用及 Google 账号中的数据不受影响。",
+    "sample": "Permanently delete your remote conversations, projects, scheduled tasks, connected plugins and settings. Data in the desktop app and your Google account are not affected.",
+    "captures": {
+      "1": {
+        "remote": "远程",
+        "*": "preserve"
+      }
+    },
+    "expected": "永久删除您的远程对话、项目、定时任务、已关联的插件和设置。桌面应用及 Google 账号中的数据不受影响。"
+  },
+  {
+    "source": "Browser tools run on {0}, the SSH host this window is connected to, and Chrome there isn't accepting remote debugging. Complete these steps on {1}, not on this computer:",
+    "pattern": "^Browser tools run on ([^,\\r\\n<>{}]{1,100}), the SSH host this window is connected to, and Chrome there isn't accepting remote debugging\\. Complete these steps on ([^,\\r\\n<>{}]{1,100}), not on this computer:$",
+    "replacement": "浏览器工具在此窗口连接的 SSH 主机 $1 上运行，该主机上的 Chrome 未启用远程调试。请在 $2 上完成以下步骤：",
+    "sample": "Browser tools run on Example, the SSH host this window is connected to, and Chrome there isn't accepting remote debugging. Complete these steps on Example, not on this computer:"
+  },
+  {
+    "source": "You have {0} conversations in progress. Updating will interrupt them, and they will automatically resume once the update completes.",
+    "pattern": "^You have (\\d{1,9}) conversations in progress\\. Updating will interrupt them, and they will automatically resume once the update completes\\.$",
+    "replacement": "有 $1 个对话正在进行。更新将中断这些对话，完成后会自动恢复。",
+    "sample": "You have 12 conversations in progress. Updating will interrupt them, and they will automatically resume once the update completes."
+  },
+  {
+    "source": "Agents created by this {0} run in a dedicated {1} with its own permissions. You can change the permissions in the {2} settings page.",
+    "pattern": "^Agents created by this ([^\\r\\n<>{}]{1,160}) run in a dedicated ([^\\r\\n<>{}]{1,160}) with its own permissions\\. You can change the permissions in the ([^\\r\\n<>{}]{1,160}) settings page\\.$",
+    "replacement": "此$1创建的智能体会在拥有独立权限的专用$2中运行。您可以在$3设置页面更改权限。",
+    "sample": "Agents created by this automation run in a dedicated project with its own permissions. You can change the permissions in the project settings page.",
+    "captures": {
+      "2": {
+        "project": "项目",
+        "workspace": "工作区",
+        "Project": "项目",
+        "Workspace": "工作区",
+        "*": "preserve"
+      },
+      "3": {
+        "project": "项目",
+        "workspace": "工作区",
+        "Project": "项目",
+        "Workspace": "工作区",
+        "*": "preserve"
+      },
+      "1": {
+        "automation": "自动化任务",
+        "*": "preserve"
+      }
+    },
+    "expected": "此自动化任务创建的智能体会在拥有独立权限的专用项目中运行。您可以在项目设置页面更改权限。"
+  },
+  {
+    "source": "You have {0} conversations in progress. Updating will cancel them and you'll need to manually restart them.",
+    "pattern": "^You have (\\d{1,9}) conversations in progress\\. Updating will cancel them and you'll need to manually restart them\\.$",
+    "replacement": "有 $1 个对话正在进行。更新会取消其中的任务，您需要手动重新运行。",
+    "sample": "You have 12 conversations in progress. Updating will cancel them and you'll need to manually restart them."
+  },
+  {
+    "source": "No server is listening on port {0} inside the {1} workspace. Start it, or ask the agent to, then retry.",
+    "pattern": "^No server is listening on port (\\d{1,9}) inside the (\\d{1,9}) workspace\\. Start it, or ask the agent to, then retry\\.$",
+    "replacement": "$2 工作区中没有服务器监听端口 $1。请启动服务器或让智能体启动，然后重试。",
+    "sample": "No server is listening on port 12 inside the 12 workspace. Start it, or ask the agent to, then retry."
+  },
+  {
+    "source": "Resume the conversation to start its workspace again, then start the server on port {0} and retry.",
+    "pattern": "^Resume the conversation to start its workspace again, then start the server on port ([^\\r\\n<>{}]{1,160}) and retry\\.$",
+    "replacement": "恢复对话以重新启动工作区，再启动端口 $1 上的服务器，然后重试。",
+    "sample": "Resume the conversation to start its workspace again, then start the server on port Example and retry."
+  },
+  {
+    "source": "These plugins in {0} may have looser code review. Review their contents before adding the bundle.",
+    "pattern": "^These plugins in ([^\\r\\n<>{}]{1,160}) may have looser code review\\. Review their contents before adding the bundle\\.$",
+    "replacement": "$1 内的这些插件可能没有经过严格的代码审查。请先审查内容，再添加插件包。",
+    "sample": "These plugins in Example may have looser code review. Review their contents before adding the bundle."
+  },
+  {
+    "source": "This plugin in {0} may have looser code review. Review its contents before adding the bundle.",
+    "pattern": "^This plugin in ([^\\r\\n<>{}]{1,160}) may have looser code review\\. Review its contents before adding the bundle\\.$",
+    "replacement": "$1 内的此插件可能没有经过严格的代码审查。请先审查内容，再添加插件包。",
+    "sample": "This plugin in Example may have looser code review. Review its contents before adding the bundle."
+  },
+  {
+    "source": "{0} waits while you use its tab; other agents keep working. Select Done to hand the tab back.",
+    "pattern": "^([^\\r\\n<>{}]{1,160}) waits while you use its tab; other agents keep working\\. Select Done to hand the tab back\\.$",
+    "replacement": "你使用此标签页时，$1 会等待，其他智能体会继续工作。选择“完成”即可交还标签页。",
+    "sample": "Example waits while you use its tab; other agents keep working. Select Done to hand the tab back."
+  },
+  {
+    "source": "{0} {1} exceeded the rules budget and {2} demoted from full inline content to a file-path pointer.",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) ([^\\s<>{}][^\\r\\n<>{}]{0,59}) exceeded the rules budget and ([^\\s<>{}][^\\r\\n<>{}]{0,59}) demoted from full inline content to a file-path pointer\\.$",
+    "replacement": "$1 $2 超出规则预算，$3从内嵌全文改为仅保留文件路径引用。",
+    "sample": "Example Example exceeded the rules budget and Example demoted from full inline content to a file-path pointer."
+  },
+  {
+    "source": "MCP server {0} requires authentication: sign in to \"{1}\" in the Accounts section of plugin \"{2}\"",
+    "pattern": "^MCP server ([^\\s<>{}][^\\r\\n<>{}]{0,59}) requires authentication: sign in to \"([^\"\\r\\n<>{}]{1,160})\" in the Accounts section of plugin \"([^\"\\r\\n<>{}]{1,160})\"$",
+    "replacement": "MCP 服务器 $1 需要身份验证。请在插件“$3”的“账户”部分登录“$2”。",
+    "sample": "MCP server Example requires authentication: sign in to \"Example\" in the Accounts section of plugin \"Example\""
+  },
+  {
+    "source": "When toggled on, {0} collects usage data to help Google enhance performance and features.",
+    "pattern": "^When toggled on, ([^\\r\\n<>{}]{1,160}) collects usage data to help Google enhance performance and features\\.$",
+    "replacement": "启用后，$1 会收集使用数据，帮助 Google 改善性能和功能。",
+    "sample": "When toggled on, Example collects usage data to help Google enhance performance and features."
+  },
+  {
+    "source": "Configure global network secrets and environment variables for your {0} environments.",
+    "pattern": "^Configure global network secrets and environment variables for your ([^\\r\\n<>{}]{1,160}) environments\\.$",
+    "replacement": "为 $1 环境配置全局网络密钥和环境变量。",
+    "sample": "Configure global network secrets and environment variables for your Example environments."
+  },
+  {
+    "source": "{0} folders in this project could not be loaded because their locations are invalid.",
+    "pattern": "^(\\d{1,9}) folders in this project could not be loaded because their locations are invalid\\.$",
+    "replacement": "此项目中有 $1 个文件夹的位置无效，无法加载。",
+    "sample": "12 folders in this project could not be loaded because their locations are invalid."
+  },
+  {
+    "source": "{0} has stopped; other agents keep working. The tab is yours until you select Done.",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) has stopped; other agents keep working\\. The tab is yours until you select Done\\.$",
+    "replacement": "$1 已停止，其他智能体将继续工作。选择「完成」前，您可以继续操作该标签页。",
+    "sample": "Example has stopped; other agents keep working. The tab is yours until you select Done."
+  },
+  {
+    "source": "Exceeded the customization token budget ({0} tokens) and was excluded from context.",
+    "pattern": "^Exceeded the customization token budget \\((\\d{1,9}) tokens\\) and was excluded from context\\.$",
+    "replacement": "因超出自定义配置的 Token 预算（$1 Token），未加入上下文。",
+    "sample": "Exceeded the customization token budget (12 tokens) and was excluded from context."
+  },
+  {
+    "source": "Connect an account for {0} so the agent can run automations while you're offline.",
+    "pattern": "^Connect an account for ([^\\s<>{}][^\\r\\n<>{}]{0,59}) so the agent can run automations while you're offline\\.$",
+    "replacement": "关联 $1 的账号，让智能体在您离线时也能运行自动化任务。",
+    "sample": "Connect an account for Example so the agent can run automations while you're offline."
+  },
+  {
+    "source": "Microphone access for {0} was denied. Quit and reopen the app to be asked again.",
+    "pattern": "^Microphone access for ([^\\s<>{}][^\\r\\n<>{}]{0,59}) was denied\\. Quit and reopen the app to be asked again\\.$",
+    "replacement": "$1 的麦克风访问权限已被拒绝。退出并重新打开该应用可再次请求授权。",
+    "sample": "Microphone access for Example was denied. Quit and reopen the app to be asked again."
+  },
+  {
+    "source": "Allow stays disabled until {0} verifies this app. You can wait, retry, or deny.",
+    "pattern": "^Allow stays disabled until ([^\\s<>{}][^\\r\\n<>{}]{0,59}) verifies this app\\. You can wait, retry, or deny\\.$",
+    "replacement": "在 $1 验证应用前，「允许」按钮不可用。您可以等待、重试或拒绝请求。",
+    "sample": "Allow stays disabled until Example verifies this app. You can wait, retry, or deny."
+  },
+  {
+    "source": "The {0} MCP server requires configuration parameters before it can be started.",
+    "pattern": "^The ([^\\r\\n<>{}]{1,160}) MCP server requires configuration parameters before it can be started\\.$",
+    "replacement": "MCP 服务器 $1 需要配置参数才能启动。",
+    "sample": "The Example MCP server requires configuration parameters before it can be started."
+  },
+  {
+    "source": "{0}. Managed by your organization. Disabling the bundle turns off its plugins.",
+    "pattern": "^([^\\r\\n<>{}]{1,160})\\. Managed by your organization\\. Disabling the bundle turns off its plugins\\.$",
+    "replacement": "$1。由您的组织管理。停用配置包也会停用其中的插件。",
+    "sample": "Example. Managed by your organization. Disabling the bundle turns off its plugins."
+  },
+  {
+    "source": "{0}. Disabling or removing the bundle applies only to the ones it installed.",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59})\\. Disabling or removing the bundle applies only to the ones it installed\\.$",
+    "replacement": "$1。停用或移除配置包只会影响通过该配置包安装的插件。",
+    "sample": "Example. Disabling or removing the bundle applies only to the ones it installed."
+  },
+  {
+    "source": "Couldn’t verify this app with {0}. Allow stays disabled — deny this request.",
+    "pattern": "^Couldn’t verify this app with ([^\\r\\n<>{}]{1,160})\\. Allow stays disabled — deny this request\\.$",
+    "replacement": "无法通过 $1 验证此应用。“允许”仍不可用，请拒绝此请求。",
+    "sample": "Couldn’t verify this app with Example. Allow stays disabled — deny this request."
+  },
+  {
+    "source": "Couldn’t verify this app with {0}. Allow stays disabled — retry or deny.",
+    "pattern": "^Couldn’t verify this app with ([^\\r\\n<>{}]{1,160})\\. Allow stays disabled — retry or deny\\.$",
+    "replacement": "无法通过 $1 验证此应用。「允许」仍不可用，请重试或拒绝请求。",
+    "sample": "Couldn’t verify this app with Example. Allow stays disabled — retry or deny."
+  },
+  {
+    "source": "Receive product updates, tips, and promotions from Google {0} via email.",
+    "pattern": "^Receive product updates, tips, and promotions from Google ([^\\r\\n<>{}]{1,160}) via email\\.$",
+    "replacement": "通过电子邮件接收 Google $1 的产品更新、提示和促销消息。",
+    "sample": "Receive product updates, tips, and promotions from Google Example via email."
+  },
+  {
+    "source": "Compare responses from {0} models side-by-side to find the best result.",
+    "pattern": "^Compare responses from (\\d{1,9}) models side-by-side to find the best result\\.$",
+    "replacement": "并排比较 $1 个模型的回复，找出最佳结果。",
+    "sample": "Compare responses from 12 models side-by-side to find the best result."
+  },
+  {
+    "source": "{0}. This commit is already pushed; amending will require a force push.",
+    "pattern": "^([^\\r\\n<>{}]{1,160})\\. This commit is already pushed; amending will require a force push\\.$",
+    "replacement": "$1。此提交已推送，修订后需要强制推送。",
+    "sample": "Example. This commit is already pushed; amending will require a force push."
+  },
+  {
+    "source": "{0} {1} in {2} exceeded the customization budget and {3} excluded from context.",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) ([^\\s<>{}][^\\r\\n<>{}]{0,59}) in ([^\\s<>{}][^\\r\\n<>{}]{0,59}) exceeded the customization budget and ([^\\s<>{}][^\\r\\n<>{}]{0,59}) excluded from context\\.$",
+    "replacement": "$3 中的 $1 $2 超出了自定义配置预算，$4被排除在上下文之外。",
+    "sample": "Example Example in Example exceeded the customization budget and Example excluded from context."
+  },
+  {
+    "source": "All {0} will be revoked. The plugin will ask before doing this again.",
+    "pattern": "^All ([^\\r\\n<>{}]{1,160}) will be revoked\\. The plugin will ask before doing this again\\.$",
+    "replacement": "将撤销所有 $1。插件再次执行此操作前会向您确认。",
+    "sample": "All Example will be revoked. The plugin will ask before doing this again."
+  },
+  {
+    "source": "You don't have access to this {0}, so its title couldn't be added.",
+    "pattern": "^You don't have access to this ([^,\\r\\n<>{}]{1,100}), so its title couldn't be added\\.$",
+    "replacement": "您无权访问此 $1，因此无法添加其标题。",
+    "sample": "You don't have access to this Example, so its title couldn't be added."
+  },
+  {
+    "source": "A project's private resources must all belong to one owner ({0}).",
+    "pattern": "^A project's private resources must all belong to one owner \\(([^\\)\\r\\n<>{}]{1,100})\\)\\.$",
+    "replacement": "项目的私有资源必须属于同一所有者（$1）。",
+    "sample": "A project's private resources must all belong to one owner (Example)."
+  },
+  {
+    "source": "Honors standard VS Code shortcuts without collisions (e.g. {0}).",
+    "pattern": "^Honors standard VS Code shortcuts without collisions \\(e\\.g\\. ([^\\)\\r\\n<>{}]{1,100})\\)\\.$",
+    "replacement": "沿用不冲突的 VS Code 标准快捷键（例如 $1）。",
+    "sample": "Honors standard VS Code shortcuts without collisions (e.g. Example)."
+  },
+  {
+    "source": "Agent settings and permissions for conversations outside of {0}.",
+    "pattern": "^Agent settings and permissions for conversations outside of (projects|workspaces)\\.$",
+    "replacement": "配置$1之外对话的智能体设置和权限。",
+    "sample": "Agent settings and permissions for conversations outside of workspaces.",
+    "expected": "配置工作区之外对话的智能体设置和权限。",
+    "captures": {
+      "1": {
+        "projects": "项目",
+        "workspaces": "工作区"
+      }
+    }
+  },
+  {
+    "source": "You're signing in on {0}. Your sign-in stays on that machine.",
+    "pattern": "^You're signing in on ([^\\s<>{}][^\\r\\n<>{}]{0,59})\\. Your sign-in stays on that machine\\.$",
+    "replacement": "你正在 $1 上登录。登录状态保留在该机器上。",
+    "sample": "You're signing in on Example. Your sign-in stays on that machine."
+  },
+  {
+    "source": "Messaging subagents isn't supported in {0} conversations yet.",
+    "pattern": "^Messaging subagents isn't supported in ([^\\s<>{}][^\\r\\n<>{}]{0,59}) conversations yet\\.$",
+    "replacement": "$1对话暂不支持向子智能体发送消息。",
+    "sample": "Messaging subagents isn't supported in remote conversations yet.",
+    "expected": "远程对话暂不支持向子智能体发送消息。",
+    "captures": {
+      "1": {
+        "remote": "远程",
+        "*": "preserve"
+      }
+    }
+  },
+  {
+    "source": "The folder “{0}” does not exist. Would you like to create it?",
+    "pattern": "^The folder “([^”\\r\\n<>{}]{1,160})” does not exist\\. Would you like to create it\\?$",
+    "replacement": "文件夹“$1”不存在，要创建吗？",
+    "sample": "The folder “Example” does not exist. Would you like to create it?"
+  },
+  {
+    "source": "This deletes {0} ({1}) from your machine. You can't undo this.",
+    "pattern": "^This deletes ([^\\s<>{}][^\\r\\n<>{}]{0,59}) \\(([^\\)\\r\\n<>{}]{1,100})\\) from your machine\\. You can't undo this\\.$",
+    "replacement": "这会将 $1（$2）从您的设备中删除。此操作无法撤销。",
+    "sample": "This deletes Example (Example) from your machine. You can't undo this."
+  },
+  {
+    "source": "Configure global network secrets for your {0} environments.",
+    "pattern": "^Configure global network secrets for your ([^\\r\\n<>{}]{1,160}) environments\\.$",
+    "replacement": "为 $1 环境配置全局网络密钥。",
+    "sample": "Configure global network secrets for your Example environments."
+  },
+  {
+    "source": "Always allow {0} (still asks before deleting or sending)",
+    "pattern": "^Always allow ([^\\r\\n<>{}]{1,160}) \\(still asks before deleting or sending\\)$",
+    "replacement": "始终允许 $1（删除或发送前仍会询问）",
+    "sample": "Always allow Example (still asks before deleting or sending)"
+  },
+  {
+    "source": "On top of those defaults, {0} requests the access below.",
+    "pattern": "^On top of those defaults, ([^\\r\\n<>{}]{1,160}) requests the access below\\.$",
+    "replacement": "除默认权限外，$1 还请求下列访问权限。",
+    "sample": "On top of those defaults, Example requests the access below."
+  },
+  {
+    "source": "Can’t create this path — “{0}” is a file, not a folder.",
+    "pattern": "^Can’t create this path — “([^”\\r\\n<>{}]{1,160})” is a file, not a folder\\.$",
+    "replacement": "无法创建此路径，“$1”是文件而非文件夹。",
+    "sample": "Can’t create this path — “Example” is a file, not a folder."
+  },
+  {
+    "source": "This window's agents, files, and terminals are on {0}.",
+    "pattern": "^This window's agents, files, and terminals are on ([^\\r\\n<>{}]{1,160})\\.$",
+    "replacement": "此窗口中的智能体、文件和终端位于 $1。",
+    "sample": "This window's agents, files, and terminals are on Example."
+  },
+  {
+    "source": "Your connection expired. Enter your {0} to reconnect.",
+    "pattern": "^Your connection expired\\. Enter your ([^\\r\\n<>{}]{1,160}) to reconnect\\.$",
+    "replacement": "连接已过期。请输入 $1 以重新连接。",
+    "sample": "Your connection expired. Enter your Example to reconnect."
+  },
+  {
+    "source": "Low contrast ratio ({0}:1). Text may be hard to read.",
+    "pattern": "^Low contrast ratio \\((\\d{1,3}(?:\\.\\d{1,3})?):1\\)\\. Text may be hard to read\\.$",
+    "replacement": "对比度较低（$1:1），文字可能难以阅读。",
+    "sample": "Low contrast ratio (4.5:1). Text may be hard to read."
+  },
+  {
+    "source": "This {0} overrides your global permission settings.",
+    "pattern": "^This (project|workspace|Project|Workspace|\\*) overrides your global permission settings\\.$",
+    "replacement": "此$1的权限设置会覆盖全局设置。",
+    "sample": "This project overrides your global permission settings.",
+    "expected": "此项目的权限设置会覆盖全局设置。",
+    "captures": {
+      "1": {
+        "project": "项目",
+        "workspace": "工作区",
+        "Project": "项目",
+        "Workspace": "工作区",
+        "*": "preserve"
+      }
+    }
+  },
+  {
+    "source": "Waiting for command completion (up to {0} seconds)",
+    "pattern": "^Waiting for command completion \\(up to (\\d{1,9}) seconds\\)$",
+    "replacement": "正在等待命令完成（最多 $1 秒）",
+    "sample": "Waiting for command completion (up to 12 seconds)"
+  },
+  {
+    "source": "Failed to save project Google3 configuration: {0}",
+    "pattern": "^Failed to save project Google3 configuration: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "无法保存项目的 Google3 配置：$1",
+    "sample": "Failed to save project Google3 configuration: Example"
+  },
+  {
+    "source": "Are you sure you want to delete the hook \"{0}\"?",
+    "pattern": "^Are you sure you want to delete the hook \"([^\"\\r\\n<>{}]{1,160})\"\\?$",
+    "replacement": "确定要删除 Hook「$1」吗？",
+    "sample": "Are you sure you want to delete the hook \"Example\"?"
+  },
+  {
+    "source": "{0} is currently unable to handle this request.",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) is currently unable to handle this request\\.$",
+    "replacement": "$1 目前无法处理此请求。",
+    "sample": "Example is currently unable to handle this request."
+  },
+  {
+    "source": "Opens the New Conversation screen for this {0}",
+    "pattern": "^Opens the New Conversation screen for this (project|workspace|Project|Workspace|\\*)$",
+    "replacement": "打开此$1的新建对话界面",
+    "sample": "Opens the New Conversation screen for this workspace",
+    "expected": "打开此工作区的新建对话界面",
+    "captures": {
+      "1": {
+        "project": "项目",
+        "workspace": "工作区",
+        "Project": "项目",
+        "Workspace": "工作区",
+        "*": "preserve"
+      }
+    }
+  },
+  {
+    "source": "Cancel Questionnaire and Stop the Agent ({0})",
+    "pattern": "^Cancel Questionnaire and Stop the Agent \\((\\d{1,9})\\)$",
+    "replacement": "取消问卷并停止智能体（$1）",
+    "sample": "Cancel Questionnaire and Stop the Agent (12)"
+  },
+  {
+    "source": "Enter your {0} to continue to OAuth sign-in.",
+    "pattern": "^Enter your ([^\\s<>{}][^\\r\\n<>{}]{0,59}) to continue to OAuth sign-in\\.$",
+    "replacement": "输入 $1 以继续使用 OAuth 登录。",
+    "sample": "Enter your Example to continue to OAuth sign-in."
+  },
+  {
+    "source": "Sorry, this account is ineligible to use {0}",
+    "pattern": "^Sorry, this account is ineligible to use ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "此账号暂不符合使用 $1 的条件",
+    "sample": "Sorry, this account is ineligible to use Example"
+  },
+  {
+    "source": "Couldn't import cookies for {0}. Try again.",
+    "pattern": "^Couldn't import cookies for ([^\\s<>{}][^\\r\\n<>{}]{0,59})\\. Try again\\.$",
+    "replacement": "无法为 $1 导入 Cookie。请重试。",
+    "sample": "Couldn't import cookies for Example. Try again."
+  },
+  {
+    "source": "Controls permissions for {0} conversations.",
+    "pattern": "^Controls permissions for ([^\\s<>{}][^\\r\\n<>{}]{0,59}) conversations\\.$",
+    "replacement": "设置 $1 对话的权限。",
+    "sample": "Controls permissions for Example conversations."
+  },
+  {
+    "source": "{0} · {1} · thinking · waiting for the pointer",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) · ([^\\s<>{}][^\\r\\n<>{}]{0,59}) · thinking · waiting for the pointer$",
+    "replacement": "$1 · $2 · 正在思考 · 等待指针",
+    "sample": "Example · Example · thinking · waiting for the pointer"
+  },
+  {
+    "source": "Settings for conversations outside of {0}.",
+    "pattern": "^Settings for conversations outside of (projects|workspaces)\\.$",
+    "replacement": "配置$1之外的对话。",
+    "sample": "Settings for conversations outside of projects.",
+    "expected": "配置项目之外的对话。",
+    "captures": {
+      "1": {
+        "projects": "项目",
+        "workspaces": "工作区"
+      }
+    }
+  },
+  {
+    "source": "No messages in last {0} steps · Load more",
+    "pattern": "^No messages in last (\\d{1,9}) steps · Load more$",
+    "replacement": "最近 $1 个步骤中没有消息 · 加载更多",
+    "sample": "No messages in last 12 steps · Load more"
+  },
+  {
+    "source": "Changes take effect after restarting {0}.",
+    "pattern": "^Changes take effect after restarting ([^\\s<>{}][^\\r\\n<>{}]{0,59})\\.$",
+    "replacement": "重启 $1 后更改生效。",
+    "sample": "Changes take effect after restarting Example."
+  },
+  {
+    "source": "Relaunch {0} to finish Screen Recording.",
+    "pattern": "^Relaunch ([^\\s<>{}][^\\r\\n<>{}]{0,59}) to finish Screen Recording\\.$",
+    "replacement": "重启 $1 以完成屏幕录制设置。",
+    "sample": "Relaunch Example to finish Screen Recording."
+  },
+  {
+    "source": "The preview did not respond on port {0}.",
+    "pattern": "^The preview did not respond on port (\\d{1,9})\\.$",
+    "replacement": "预览未在端口 $1 上响应。",
+    "sample": "The preview did not respond on port 12."
+  },
+  {
+    "source": "{0} · thinking · waiting for the pointer",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) · thinking · waiting for the pointer$",
+    "replacement": "$1 · 正在思考 · 等待指针",
+    "sample": "Example · thinking · waiting for the pointer"
+  },
+  {
+    "source": "Failed to save project permissions: {0}",
+    "pattern": "^Failed to save project permissions: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "保存项目权限失败：$1",
+    "sample": "Failed to save project permissions: Example"
+  },
+  {
+    "source": "MCP server {0} requires authentication",
+    "pattern": "^MCP server ([^\\s<>{}][^\\r\\n<>{}]{0,59}) requires authentication$",
+    "replacement": "MCP 服务器 $1 需要认证",
+    "sample": "MCP server Example requires authentication"
+  },
+  {
+    "source": "Remove this conversation from its {0}?",
+    "pattern": "^Remove this conversation from its (project|workspace|Project|Workspace|\\*)\\?$",
+    "replacement": "要将此对话从所属$1中移除吗？",
+    "sample": "Remove this conversation from its project?",
+    "expected": "要将此对话从所属项目中移除吗？",
+    "captures": {
+      "1": {
+        "project": "项目",
+        "workspace": "工作区",
+        "Project": "项目",
+        "Workspace": "工作区",
+        "*": "preserve"
+      }
+    }
+  },
+  {
+    "source": "{0} {1} working, live preview unavailable",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) ([^\\s<>{}][^\\r\\n<>{}]{0,59}) working, live preview unavailable$",
+    "replacement": "$1 $2 正在运行，实时预览不可用",
+    "sample": "Example Example working, live preview unavailable"
+  },
+  {
+    "source": "Install folder \"{0}\" is already in use",
+    "pattern": "^Install folder \"([^\"\\r\\n<>{}]{1,160})\" is already in use$",
+    "replacement": "文件夹“$1”已在使用中",
+    "sample": "Install folder \"Example\" is already in use",
+    "expected": "文件夹“Example”已在使用中"
+  },
+  {
+    "source": "{0} could not find the requested page.",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) could not find the requested page\\.$",
+    "replacement": "$1 找不到您请求的页面。",
+    "sample": "Example could not find the requested page."
+  },
+  {
+    "source": "Enter your {0} to connect an account.",
+    "pattern": "^Enter your ([^\\s<>{}][^\\r\\n<>{}]{0,59}) to connect an account\\.$",
+    "replacement": "输入 $1 以关联账号。",
+    "sample": "Enter your Example to connect an account."
+  },
+  {
+    "source": "Further action is required to use {0}",
+    "pattern": "^Further action is required to use ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "完成后续操作才能使用 $1",
+    "sample": "Further action is required to use Example"
+  },
+  {
+    "source": "Retrying transcription (attempt {0})…",
+    "pattern": "^Retrying transcription \\(attempt (\\d{1,9})\\)…$",
+    "replacement": "正在重试转录（第 $1 次）…",
+    "sample": "Retrying transcription (attempt 12)…"
+  },
+  {
+    "source": "Imported {0} for {1}; couldn't import {2}.",
+    "pattern": "^Imported ([^\\s<>{}][^\\r\\n<>{}]{0,59}) for ([^;\\r\\n<>{}]{1,100}); couldn't import ([^\\s<>{}][^\\r\\n<>{}]{0,59})\\.$",
+    "replacement": "已为 $2 导入 $1，未能导入 $3。",
+    "sample": "Imported Example for Example; couldn't import Example."
+  },
+  {
+    "source": "No cookies found for {0} in Chrome.",
+    "pattern": "^No cookies found for ([^\\s<>{}][^\\r\\n<>{}]{0,59}) in Chrome\\.$",
+    "replacement": "未在 Chrome 中找到 $1 的 Cookie。",
+    "sample": "No cookies found for Example in Chrome."
+  },
+  {
+    "source": "Timed out fetching the {0}'s title.",
+    "pattern": "^Timed out fetching the ([^\\s<>{}][^\\r\\n<>{}]{0,59})'s title\\.$",
+    "replacement": "获取 $1 的标题超时。",
+    "sample": "Timed out fetching the Example's title."
+  },
+  {
+    "source": "Saved Gemini API key ending in {0}",
+    "pattern": "^Saved Gemini API key ending in ([A-Za-z0-9]{2,12})$",
+    "replacement": "已保存末尾为 $1 的 Gemini API 密钥",
+    "sample": "Saved Gemini API key ending in Ab12"
+  },
+  {
+    "source": "{0}. Managed by your organization.",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59})\\. Managed by your organization\\.$",
+    "replacement": "$1。由您的组织管理。",
+    "sample": "Example. Managed by your organization."
+  },
+  {
+    "source": "Microphone blocked. Allow in {0}.",
+    "pattern": "^Microphone blocked\\. Allow in ([^\\s<>{}][^\\r\\n<>{}]{0,59})\\.$",
+    "replacement": "麦克风已被阻止，请在 $1 中允许访问。",
+    "sample": "Microphone blocked. Allow in Example."
+  },
+  {
+    "source": "{0} customizations failed to load",
+    "pattern": "^(\\d{1,9}) customizations failed to load$",
+    "replacement": "有 $1 项自定义配置加载失败",
+    "sample": "12 customizations failed to load"
+  },
+  {
+    "source": "Replace environment variable: {0}",
+    "pattern": "^Replace environment variable: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "替换环境变量：$1",
+    "sample": "Replace environment variable: Example"
+  },
+  {
+    "source": "{0}. Starting in local workspace.",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59})\\. Starting in local workspace\\.$",
+    "replacement": "$1。正在启动本地工作区。",
+    "sample": "Example. Starting in local workspace."
+  },
+  {
+    "source": "Failed to delete recordings: {0}",
+    "pattern": "^Failed to delete recordings: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "删除录音失败：$1",
+    "sample": "Failed to delete recordings: Example"
+  },
+  {
+    "source": "Marked {0} conversations as read",
+    "pattern": "^Marked (\\d{1,9}) conversations as read$",
+    "replacement": "已将 $1 个对话标为已读",
+    "sample": "Marked 12 conversations as read"
+  },
+  {
+    "source": "Move this conversation to \"{0}\"?",
+    "pattern": "^Move this conversation to \"([^\"\\r\\n<>{}]{1,160})\"\\?$",
+    "replacement": "将此对话移至“$1”？",
+    "sample": "Move this conversation to \"Example\"?"
+  },
+  {
+    "source": "“{0}” isn’t a valid folder name.",
+    "pattern": "^“([^”\\r\\n<>{}]{1,160})” isn’t a valid folder name\\.$",
+    "replacement": "“$1”不是有效的文件夹名称。",
+    "sample": "“New folder” isn’t a valid folder name.",
+    "expected": "“New folder”不是有效的文件夹名称。"
+  },
+  {
+    "source": "Failed to unarchive project: {0}",
+    "pattern": "^Failed to unarchive project: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "取消归档项目失败：$1",
+    "sample": "Failed to unarchive project: Example"
+  },
+  {
+    "source": "{0} · {1} · waiting for the pointer",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) · ([^\\s<>{}][^\\r\\n<>{}]{0,59}) · waiting for the pointer$",
+    "replacement": "$1 · $2 · 等待指针",
+    "sample": "Example · Example · waiting for the pointer"
+  },
+  {
+    "source": "Failed to resolve folder: {0} ({1})",
+    "pattern": "^Failed to resolve folder: ([^\\s<>{}][^\\r\\n<>{}]{0,59}) \\(([^\\)\\r\\n<>{}]{1,100})\\)$",
+    "replacement": "无法解析文件夹：$1（$2）",
+    "sample": "Failed to resolve folder: Example (Example)"
+  },
+  {
+    "source": "The {0} workspace is not running",
+    "pattern": "^The ([^\\s<>{}][^\\r\\n<>{}]{0,59}) workspace is not running$",
+    "replacement": "$1 工作区未运行",
+    "sample": "The Example workspace is not running"
+  },
+  {
+    "source": "Couldn't fetch the {0}'s title.",
+    "pattern": "^Couldn't fetch the ([^\\s<>{}][^\\r\\n<>{}]{0,59})'s title\\.$",
+    "replacement": "无法获取 $1 的标题。",
+    "sample": "Couldn't fetch the Example's title."
+  },
+  {
+    "source": "Maximum {0} attachments reached",
+    "pattern": "^Maximum (\\d{1,9}) attachments reached$",
+    "replacement": "最多可添加 $1 个附件",
+    "sample": "Maximum 12 attachments reached"
+  },
+  {
+    "source": "No matching languages for \"{0}\"",
+    "pattern": "^No matching languages for \"([^\"\\r\\n<>{}]{1,160})\"$",
+    "replacement": "没有与“$1”匹配的语言",
+    "sample": "No matching languages for \"Example\""
+  },
+  {
+    "source": "Failed to select workspace: {0}",
+    "pattern": "^Failed to select workspace: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "无法选择工作区：$1",
+    "sample": "Failed to select workspace: Example"
+  },
+  {
+    "source": "No MCP servers found for \"{0}\"",
+    "pattern": "^No MCP servers found for \"([^\"\\r\\n<>{}]{1,160})\"$",
+    "replacement": "找不到与“$1”匹配的 MCP 服务器",
+    "sample": "No MCP servers found for \"Example\""
+  },
+  {
+    "source": "Live preview unavailable · {0}",
+    "pattern": "^Live preview unavailable · ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "实时预览不可用 · $1",
+    "sample": "Live preview unavailable · Example"
+  },
+  {
+    "source": "Conflict: also assigned to {0}",
+    "pattern": "^Conflict: also assigned to ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "冲突：此项也分配给了 $1",
+    "sample": "Conflict: also assigned to Example"
+  },
+  {
+    "source": "Nothing is running on port {0}",
+    "pattern": "^Nothing is running on port (\\d{1,9})$",
+    "replacement": "端口 $1 上没有服务运行",
+    "sample": "Nothing is running on port 12"
+  },
+  {
+    "source": "A file already exists at {0}.",
+    "pattern": "^A file already exists at ([^\\s<>{}][^\\r\\n<>{}]{0,59})\\.$",
+    "replacement": "$1 处已存在文件。",
+    "sample": "A file already exists at Example."
+  },
+  {
+    "source": "Failed to load instances: {0}",
+    "pattern": "^Failed to load instances: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "加载实例失败：$1",
+    "sample": "Failed to load instances: Example"
+  },
+  {
+    "source": "{0} · waiting for the pointer",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) · waiting for the pointer$",
+    "replacement": "$1 · 等待指针",
+    "sample": "Example · waiting for the pointer"
+  },
+  {
+    "source": "Failed to create project: {0}",
+    "pattern": "^Failed to create project: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "创建项目失败：$1",
+    "sample": "Failed to create project: Example"
+  },
+  {
+    "source": "Endpoint {0} not implemented",
+    "pattern": "^Endpoint ([^\\s<>{}][^\\r\\n<>{}]{0,59}) not implemented$",
+    "replacement": "尚未实现端点 $1",
+    "sample": "Endpoint Example not implemented"
+  },
+  {
+    "source": "Failed to create {0} project",
+    "pattern": "^Failed to create ([^\\s<>{}][^\\r\\n<>{}]{0,59}) project$",
+    "replacement": "创建 $1 项目失败",
+    "sample": "Failed to create Example project"
+  },
+  {
+    "source": "script timed out after {0}ms",
+    "pattern": "^script timed out after (\\d{1,9})ms$",
+    "replacement": "脚本在 $1 毫秒后超时",
+    "sample": "script timed out after 12ms"
+  },
+  {
+    "source": "Review {0} before installing",
+    "pattern": "^Review ([^\\s<>{}][^\\r\\n<>{}]{0,59}) before installing$",
+    "replacement": "安装前请先审查 $1",
+    "sample": "Review Example before installing"
+  },
+  {
+    "source": "Showing first {0} references",
+    "pattern": "^Showing first (\\d{1,9}) references$",
+    "replacement": "正在显示前 $1 条参考资料",
+    "sample": "Showing first 12 references"
+  },
+  {
+    "source": "Use banked reset ({0} left)",
+    "pattern": "^Use banked reset \\((\\d{1,9}) left\\)$",
+    "replacement": "使用积攒的额度重置（剩余 $1 次）",
+    "sample": "Use banked reset (12 left)"
+  },
+  {
+    "source": "Approved · Code-Review +{0}",
+    "pattern": "^Approved · Code-Review \\+(\\d{1,9})$",
+    "replacement": "已批准 · 代码审查 +$1",
+    "sample": "Approved · Code-Review +12"
+  },
+  {
+    "source": "No plugins found for \"{0}\".",
+    "pattern": "^No plugins found for \"([^\"\\r\\n<>{}]{1,160})\"\\.$",
+    "replacement": "找不到与“$1”匹配的插件。",
+    "sample": "No plugins found for \"Example\"."
+  },
+  {
+    "source": "Matches {0} of {1} event types",
+    "pattern": "^Matches (\\d{1,9}) of (\\d{1,9}) event types$",
+    "replacement": "匹配 $2 种事件类型中的 $1 种",
+    "sample": "Matches 12 of 12 event types"
+  },
+  {
+    "source": "Failed to {0} conversation",
+    "pattern": "^Failed to ([^\\s<>{}][^\\r\\n<>{}]{0,59}) conversation$",
+    "replacement": "$1 对话失败",
+    "sample": "Failed to Example conversation"
+  },
+  {
+    "source": "Show {0} more ({1} remaining)",
+    "pattern": "^Show (\\d{1,9}) more \\((\\d{1,9}) remaining\\)$",
+    "replacement": "再显示 $1 项（剩余 $2 项）",
+    "sample": "Show 12 more (12 remaining)"
+  },
+  {
+    "source": "Review permissions for {0}",
+    "pattern": "^Review permissions for ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "审查 $1 的权限",
+    "sample": "Review permissions for Example"
+  },
+  {
+    "source": "Show {0} in the list again",
+    "pattern": "^Show ([^\\s<>{}][^\\r\\n<>{}]{0,59}) in the list again$",
+    "replacement": "在列表中重新显示 $1",
+    "sample": "Show Example in the list again"
+  },
+  {
+    "source": "Created automation \"{0}\".",
+    "pattern": "^Created automation \"([^\"\\r\\n<>{}]{1,160})\"\\.$",
+    "replacement": "已创建自动化任务“$1”。",
+    "sample": "Created automation \"Example\"."
+  },
+  {
+    "source": "Couldn't {0} conversation",
+    "pattern": "^Couldn't (pin|unpin|archive|restore|move|rename|delete|stop|respond to|revert) conversation$",
+    "replacement": "无法$1对话",
+    "sample": "Couldn't archive conversation",
+    "expected": "无法归档对话",
+    "captures": {
+      "1": {
+        "pin": "置顶",
+        "unpin": "取消置顶",
+        "archive": "归档",
+        "restore": "恢复",
+        "move": "移动",
+        "rename": "重命名",
+        "delete": "删除",
+        "stop": "停止",
+        "respond to": "回复",
+        "revert": "还原"
+      }
+    }
+  },
+  {
+    "source": "{0} Queues after the turn",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) Queues after the turn$",
+    "replacement": "$1 加入队列，在本轮结束后发送",
+    "sample": "Example Queues after the turn"
+  },
+  {
+    "source": "Preview unavailable — {0}",
+    "pattern": "^Preview unavailable — ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "预览不可用 — $1",
+    "sample": "Preview unavailable — Example"
+  },
+  {
+    "source": "Available AI credits: {0}",
+    "pattern": "^Available AI credits: (\\d{1,9})$",
+    "replacement": "可用 AI 点数：$1",
+    "sample": "Available AI credits: 12"
+  },
+  {
+    "source": "Couldn't disconnect {0}: {1}",
+    "pattern": "^Couldn't disconnect ([^:\\r\\n<>{}]{1,100}): ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "断开 $1 失败：$2",
+    "sample": "Couldn't disconnect Example: Example"
+  },
+  {
+    "source": "No connectors match “{0}”",
+    "pattern": "^No connectors match “([^”\\r\\n<>{}]{1,160})”$",
+    "replacement": "没有与“$1”匹配的连接器",
+    "sample": "No connectors match “Example”"
+  },
+  {
+    "source": "{0} Help · {1} Side Question{2}",
+    "pattern": "^(\\d{1,9}) Help · (\\d{1,9}) Side Question(s?)$",
+    "replacement": "$1 条帮助 · $2 个追问",
+    "sample": "12 Help · 12 Side Questions",
+    "grammar_only": [
+      3
+    ]
+  },
+  {
+    "source": "Imported {0} for {1} from {2}.{3}",
+    "pattern": "^Imported ([^\\s<>{}][^\\r\\n<>{}]{0,59}) for ([^\\s<>{}][^\\r\\n<>{}]{0,59}) from ([^\\s<>{}][^\\r\\n<>{}]{0,59})\\.([^\\r\\n<>{}]{0,100})$",
+    "replacement": "已从 $3 为 $2 导入 $1。$4",
+    "sample": "Imported Example for Example from Example.Example"
+  },
+  {
+    "source": "Published {0} to origin.",
+    "pattern": "^Published ([^\\s<>{}][^\\r\\n<>{}]{0,59}) to origin\\.$",
+    "replacement": "已将 $1 发布到 origin。",
+    "sample": "Published Example to origin."
+  },
+  {
+    "source": "No apps found for \"{0}\".",
+    "pattern": "^No apps found for \"([^\"\\r\\n<>{}]{1,160})\"\\.$",
+    "replacement": "找不到与“$1”匹配的应用。",
+    "sample": "No apps found for \"Example\"."
+  },
+  {
+    "source": "Typing '{0}' in Browser",
+    "pattern": "^Typing '([^'\\r\\n<>{}]{1,160})' in Browser$",
+    "replacement": "正在浏览器中输入“$1”",
+    "sample": "Typing 'Example' in Browser"
+  },
+  {
+    "source": "Using browser · {0} ({1}s)",
+    "pattern": "^Using browser · ([^\\s<>{}][^\\r\\n<>{}]{0,59}) \\((\\d{1,9})s\\)$",
+    "replacement": "正在使用浏览器 · $1（$2 秒）",
+    "sample": "Using browser · Example (12s)"
+  },
+  {
+    "source": "{0}. Switch microphone.",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59})\\. Switch microphone\\.$",
+    "replacement": "$1。切换麦克风。",
+    "sample": "Example. Switch microphone."
+  },
+  {
+    "source": "Couldn't connect to {0}",
+    "pattern": "^Couldn't connect to ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "无法连接到 $1",
+    "sample": "Couldn't connect to Example"
+  },
+  {
+    "source": "Couldn't load {0} title",
+    "pattern": "^Couldn't load (?![^\\r\\n]* link title$)([^\\s<>{}][^\\r\\n<>{}]{0,59}) title$",
+    "replacement": "无法加载 $1 的标题",
+    "sample": "Couldn't load Example title"
+  },
+  {
+    "source": "Skip ({0}), Skip All ({1})",
+    "pattern": "^Skip \\((\\d{1,9})\\), Skip All \\((\\d{1,9})\\)$",
+    "replacement": "跳过（$1），全部跳过（$2）",
+    "sample": "Skip (12), Skip All (12)"
+  },
+  {
+    "source": "Hide {0} from this list",
+    "pattern": "^Hide ([^\\s<>{}][^\\r\\n<>{}]{0,59}) from this list$",
+    "replacement": "从此列表中隐藏 $1",
+    "sample": "Hide Example from this list"
+  },
+  {
+    "source": "Search Google for \"{0}\"",
+    "pattern": "^Search Google for \"([^\"\\r\\n<>{}]{1,160})\"$",
+    "replacement": "在 Google 中搜索“$1”",
+    "sample": "Search Google for \"Example\""
+  },
+  {
+    "source": "{0} (disabled by admin)",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) \\(disabled by admin\\)$",
+    "replacement": "$1（已被管理员禁用）",
+    "sample": "Example (disabled by admin)"
+  },
+  {
+    "source": "Show {0} earlier steps",
+    "pattern": "^Show (\\d{1,9}) earlier steps$",
+    "replacement": "显示此前的 $1 个步骤",
+    "sample": "Show 12 earlier steps"
+  },
+  {
+    "source": "Typed '{0}' in Browser",
+    "pattern": "^Typed '([^'\\r\\n<>{}]{1,160})' in Browser$",
+    "replacement": "在浏览器中输入了“$1”",
+    "sample": "Typed 'Example' in Browser"
+  },
+  {
+    "source": "Amended commit on {0}.",
+    "pattern": "^Amended commit on ([^\\s<>{}][^\\r\\n<>{}]{0,59})\\.$",
+    "replacement": "已修订 $1 上的提交。",
+    "sample": "Amended commit on Example."
+  },
+  {
+    "source": "Pushed {0} commit{1} to {2}.",
+    "pattern": "^Pushed (\\d{1,9}) commit(s?) to ([^\\s<>{}][^\\r\\n<>{}]{0,59})\\.$",
+    "replacement": "已将 $1 个提交推送到 $3。",
+    "sample": "Pushed 12 commits to Example.",
+    "grammar_only": [
+      2
+    ]
+  },
+  {
+    "source": "Show in Sidebar ({0}/{1})",
+    "pattern": "^Show in Sidebar \\((\\d{1,9})/(\\d{1,9})\\)$",
+    "replacement": "在侧栏中显示（$1/$2）",
+    "sample": "Show in Sidebar (12/12)"
+  },
+  {
+    "source": "Using default {0} name",
+    "pattern": "^Using default ([^\\s<>{}][^\\r\\n<>{}]{0,59}) name$",
+    "replacement": "使用默认的 $1 名称",
+    "sample": "Using default Example name"
+  },
+  {
+    "source": "Upload all local ({0})",
+    "pattern": "^Upload all local \\((\\d{1,9})\\)$",
+    "replacement": "上传所有本地项（$1）",
+    "sample": "Upload all local (12)"
+  },
+  {
+    "source": "Build with {0} Plugins",
+    "pattern": "^Build with ([^\\s<>{}][^\\r\\n<>{}]{0,59}) Plugins$",
+    "replacement": "使用 $1 插件进行开发",
+    "sample": "Build with Example Plugins"
+  },
+  {
+    "source": "Failed to delete {0}: {1}",
+    "pattern": "^Failed to delete ([^:\\r\\n<>{}]{1,100}): ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "删除$1失败：$2",
+    "sample": "Failed to delete project: Access denied",
+    "expected": "删除项目失败：Access denied",
+    "captures": {
+      "1": {
+        "project": "项目",
+        "workspace": "工作区",
+        "Project": "项目",
+        "Workspace": "工作区",
+        "*": "preserve"
+      }
+    }
+  },
+  {
+    "source": "Remove {0} from Recent",
+    "pattern": "^Remove ([^\\r\\n<>{}]{1,120}) from Recent$",
+    "replacement": "从最近记录中移除 $1",
+    "sample": "Remove project-alpha from Recent",
+    "expected": "从最近记录中移除 project-alpha"
+  },
+  {
+    "source": "{0} needing your input",
+    "pattern": "^(\\d{1,9}) needing your input$",
+    "replacement": "$1 项需要您处理",
+    "sample": "12 needing your input"
+  },
+  {
+    "source": "· Expires {0} ({1}d left)",
+    "pattern": "^· Expires ([^\\s<>{}][^\\r\\n<>{}]{0,59}) \\((\\d{1,9})d left\\)$",
+    "replacement": "· 到期时间：$1（剩余 $2 天）",
+    "sample": "· Expires Example (12d left)"
+  },
+  {
+    "source": "No sites match “{0}”.",
+    "pattern": "^No sites match “([^”\\r\\n<>{}]{1,160})”\\.$",
+    "replacement": "没有与“$1”匹配的网站。",
+    "sample": "No sites match “Example”."
+  },
+  {
+    "source": "{0} Sends immediately",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) Sends immediately$",
+    "replacement": "$1 立即发送",
+    "sample": "Example Sends immediately"
+  },
+  {
+    "source": "Exited with code {0}.",
+    "pattern": "^Exited with code (\\d{1,9})\\.$",
+    "replacement": "已退出，退出码为 $1。",
+    "sample": "Exited with code 12."
+  },
+  {
+    "source": "Open conversation {0}",
+    "pattern": "^Open conversation ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "打开对话 $1",
+    "sample": "Open conversation Example"
+  },
+  {
+    "source": "{0} File{1} With Changes",
+    "pattern": "^(\\d{1,9}) File(s?) With Changes$",
+    "replacement": "$1 个文件有更改",
+    "sample": "12 Files With Changes",
+    "grammar_only": [
+      2
+    ]
+  },
+  {
+    "source": "Select model with {0}",
+    "pattern": "^Select model with ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "选择具备 $1 能力的模型",
+    "sample": "Select model with Example"
+  },
+  {
+    "source": "Failed to archive {0}",
+    "pattern": "^Failed to archive ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "归档$1失败",
+    "sample": "Failed to archive project",
+    "expected": "归档项目失败",
+    "captures": {
+      "1": {
+        "project": "项目",
+        "workspace": "工作区",
+        "Project": "项目",
+        "Workspace": "工作区",
+        "*": "preserve"
+      }
+    }
+  },
+  {
+    "source": "Open Subagent: {0} ({1})",
+    "pattern": "^Open Subagent: ([^\\s<>{}][^\\r\\n<>{}]{0,59}) \\(([^\\)\\r\\n<>{}]{1,100})\\)$",
+    "replacement": "打开子智能体：$1（$2）",
+    "sample": "Open Subagent: Example (Example)"
+  },
+  {
+    "source": "All changes since {0}",
+    "pattern": "^All changes since ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "$1 以来的所有更改",
+    "sample": "All changes since Example"
+  },
+  {
+    "source": "Publish {0} to origin",
+    "pattern": "^Publish ([^\\s<>{}][^\\r\\n<>{}]{0,59}) to origin$",
+    "replacement": "将 $1 发布到 origin",
+    "sample": "Publish Example to origin"
+  },
+  {
+    "source": "Trust folders in {0}?",
+    "pattern": "^Trust folders in ([^\\s<>{}][^\\r\\n<>{}]{0,59})\\?$",
+    "replacement": "信任 $1 中的文件夹？",
+    "sample": "Trust folders in Example?"
+  },
+  {
+    "source": "Using browser ({0}s)",
+    "pattern": "^Using browser \\((\\d{1,9})s\\)$",
+    "replacement": "正在使用浏览器（$1 秒）",
+    "sample": "Using browser (12s)"
+  },
+  {
+    "source": "Failed to create {0}",
+    "pattern": "^Failed to create ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "创建 $1 失败",
+    "sample": "Failed to create Example"
+  },
+  {
+    "source": "+{0} more (Show all)",
+    "pattern": "^\\+(\\d{1,9}) more \\(Show all\\)$",
+    "replacement": "另有 $1 项（全部显示）",
+    "sample": "+12 more (Show all)"
+  },
+  {
+    "source": "Send feedback as {0}",
+    "pattern": "^Send feedback as ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "以 $1 的身份发送反馈",
+    "sample": "Send feedback as Example"
+  },
+  {
+    "source": "Delete All {0} Data?",
+    "pattern": "^Delete All ([^\\s<>{}][^\\r\\n<>{}]{0,59}) Data\\?$",
+    "replacement": "删除所有 $1 数据？",
+    "sample": "Delete All Example Data?"
+  },
+  {
+    "source": "Help us improve {0}.",
+    "pattern": "^Help us improve ([^\\s<>{}][^\\r\\n<>{}]{0,59})\\.$",
+    "replacement": "帮助我们改进 $1。",
+    "sample": "Help us improve Example."
+  },
+  {
+    "source": "System default ({0})",
+    "pattern": "^System default \\(([^\\)\\r\\n<>{}]{1,100})\\)$",
+    "replacement": "系统默认值（$1）",
+    "sample": "System default (Example)"
+  },
+  {
+    "source": "Failed to delete {0}",
+    "pattern": "^Failed to delete ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "无法删除$1",
+    "sample": "Failed to delete project",
+    "expected": "删除项目失败",
+    "captures": {
+      "1": {
+        "project": "项目",
+        "workspace": "工作区",
+        "Project": "项目",
+        "Workspace": "工作区",
+        "*": "preserve"
+      }
+    }
+  },
+  {
+    "source": "Sign in to use {0}!",
+    "pattern": "^Sign in to use ([^\\s<>{}][^\\r\\n<>{}]{0,59})!$",
+    "replacement": "登录后即可使用 $1！",
+    "sample": "Sign in to use Example!"
+  },
+  {
+    "source": "Delete all {0} data",
+    "pattern": "^Delete all ([^\\s<>{}][^\\r\\n<>{}]{0,59}) data$",
+    "replacement": "删除所有 $1 数据",
+    "sample": "Delete all Example data"
+  },
+  {
+    "source": "Using browser · {0}",
+    "pattern": "^Using browser · ([^\\s<>{}][^()\\r\\n<>{}]{0,59})$",
+    "replacement": "正在使用浏览器 · $1",
+    "sample": "Using browser · Example"
+  },
+  {
+    "source": "Trusted through {0}",
+    "pattern": "^Trusted through ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "通过 $1 设置为受信任",
+    "sample": "Trusted through Example"
+  },
+  {
+    "source": "Open the {0} plugin",
+    "pattern": "^Open the ([^\\s<>{}][^\\r\\n<>{}]{0,59}) plugin$",
+    "replacement": "打开 $1 插件",
+    "sample": "Open the Example plugin"
+  },
+  {
+    "source": "Replace secret: {0}",
+    "pattern": "^Replace secret: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "替换密钥：$1",
+    "sample": "Replace secret: Example"
+  },
+  {
+    "source": "Push {0} commit{1} to {2}",
+    "pattern": "^Push (\\d{1,9}) commit(s?) to ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "将 $1 个提交推送到 $3",
+    "sample": "Push 12 commits to Example",
+    "grammar_only": [
+      2
+    ]
+  },
+  {
+    "source": "Work locally on {0}",
+    "pattern": "^Work locally on ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "在本地处理 $1",
+    "sample": "Work locally on Example"
+  },
+  {
+    "source": "Choose {0}'s Voice",
+    "pattern": "^Choose ([^\\s<>{}][^\\r\\n<>{}]{0,59})'s Voice$",
+    "replacement": "选择 $1 的声音",
+    "sample": "Choose Example's Voice"
+  },
+  {
+    "source": "Move to Group: {0}",
+    "pattern": "^Move to Group: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "移至群组：$1",
+    "sample": "Move to Group: Example"
+  },
+  {
+    "source": "Side Question: {0}",
+    "pattern": "^Side Question: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "追问：$1",
+    "sample": "Side Question: Example"
+  },
+  {
+    "source": "{0} notebook cells",
+    "pattern": "^(\\d{1,9}) notebook cells$",
+    "replacement": "$1 个笔记本单元格",
+    "sample": "12 notebook cells"
+  },
+  {
+    "source": "Duplicate {0} name",
+    "pattern": "^Duplicate (project|workspace|Project|Workspace|\\*) name$",
+    "replacement": "$1名称重复",
+    "sample": "Duplicate project name",
+    "expected": "项目名称重复",
+    "captures": {
+      "1": {
+        "project": "项目",
+        "workspace": "工作区",
+        "Project": "项目",
+        "Workspace": "工作区",
+        "*": "preserve"
+      }
+    }
+  },
+  {
+    "source": "Thinking for {0}s…",
+    "pattern": "^Thinking for (\\d{1,9})s…$",
+    "replacement": "已思考 $1 秒…",
+    "sample": "Thinking for 12s…"
+  },
+  {
+    "source": "Open Subagent: {0}",
+    "pattern": "^Open Subagent: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "打开子智能体：$1",
+    "sample": "Open Subagent: Example"
+  },
+  {
+    "source": "Organization: {0}",
+    "pattern": "^Organization: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "组织：$1",
+    "sample": "Organization: Example"
+  },
+  {
+    "source": "{0} (unavailable)",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) \\(unavailable\\)$",
+    "replacement": "$1（不可用）",
+    "sample": "Example (unavailable)"
+  },
+  {
+    "source": "Committed to {0}.",
+    "pattern": "^Committed to ([^\\s<>{}][^\\r\\n<>{}]{0,59})\\.$",
+    "replacement": "已提交到 $1。",
+    "sample": "Committed to Example."
+  },
+  {
+    "source": "Thinking for {0}s",
+    "pattern": "^Thinking for (\\d{1,9})s$",
+    "replacement": "已思考 $1 秒",
+    "sample": "Thinking for 12s"
+  },
+  {
+    "source": "· verified by {0}",
+    "pattern": "^· verified by ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "· 由 $1 验证",
+    "sample": "· verified by Example"
+  },
+  {
+    "source": "Required to {0}: {1}",
+    "pattern": "^Required to ([^:\\r\\n<>{}]{1,100}): ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "执行 $1 需要：$2",
+    "sample": "Required to Example: Example"
+  },
+  {
+    "source": "{0} Side Question{1}",
+    "pattern": "^(\\d{1,9}) Side Question(s?)$",
+    "replacement": "$1 个追问",
+    "sample": "12 Side Questions",
+    "grammar_only": [
+      2
+    ]
+  },
+  {
+    "source": "{0} · {1} · thinking",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) · ([^\\s<>{}][^\\r\\n<>{}]{0,59}) · thinking$",
+    "replacement": "$1 · $2 · 正在思考",
+    "sample": "Example · Example · thinking"
+  },
+  {
+    "source": "Enter {0} name...",
+    "pattern": "^Enter ([^\\s<>{}][^\\r\\n<>{}]{0,59}) name\\.\\.\\.$",
+    "replacement": "输入 $1 名称…",
+    "sample": "Enter Example name..."
+  },
+  {
+    "source": "Connected to {0}",
+    "pattern": "^Connected to ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "已连接到 $1",
+    "sample": "Connected to Example"
+  },
+  {
+    "source": "Conversation {0}",
+    "pattern": "^Conversation ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "对话 $1",
+    "sample": "Conversation Example"
+  },
+  {
+    "source": "{0} task{1} running",
+    "pattern": "^(\\d{1,9}) task(s?) running$",
+    "replacement": "有 $1 个任务正在运行",
+    "sample": "12 tasks running",
+    "grammar_only": [
+      2
+    ]
+  },
+  {
+    "source": "App view for {0}",
+    "pattern": "^App view for ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "$1 的应用视图",
+    "sample": "App view for Example"
+  },
+  {
+    "source": "Message from {0}",
+    "pattern": "^Message from ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "来自 $1 的消息",
+    "sample": "Message from Example"
+  },
+  {
+    "source": "{0} hidden hosts",
+    "pattern": "^(\\d{1,9}) hidden hosts$",
+    "replacement": "$1 个隐藏的主机",
+    "sample": "12 hidden hosts"
+  },
+  {
+    "source": "Your {0} setting",
+    "pattern": "^Your ([^\\s<>{}][^\\r\\n<>{}]{0,59}) setting$",
+    "replacement": "您的 $1 设置",
+    "sample": "Your Example setting"
+  },
+  {
+    "source": "No {0} found for",
+    "pattern": "^No ([^\\s<>{}][^\\r\\n<>{}]{0,59}) found for$",
+    "replacement": "未找到对应的$1，编号为",
+    "sample": "No conversation found for",
+    "captures": {
+      "1": {
+        "conversation": "对话",
+        "project": "项目",
+        "workspace": "工作区",
+        "*": "preserve"
+      }
+    },
+    "expected": "未找到对应的对话，编号为"
+  },
+  {
+    "source": "Thought for {0}s",
+    "pattern": "^Thought for (\\d{1,9})s$",
+    "replacement": "已思考 $1 秒",
+    "sample": "Thought for 12s"
+  },
+  {
+    "source": "Project ID: {0}",
+    "pattern": "^Project ID: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "项目 ID：$1",
+    "sample": "Project ID: Example"
+  },
+  {
+    "source": "{0} {1} in Browser",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) ([^\\s<>{}][^\\r\\n<>{}]{0,59}) in Browser$",
+    "replacement": "浏览器中的 $1 $2",
+    "sample": "Example Example in Browser"
+  },
+  {
+    "source": "Remove from {0}",
+    "pattern": "^Remove from ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "从$1移除",
+    "sample": "Remove from Project",
+    "expected": "从项目移除",
+    "captures": {
+      "1": {
+        "project": "项目",
+        "workspace": "工作区",
+        "Project": "项目",
+        "Workspace": "工作区",
+        "*": "preserve"
+      }
+    }
+  },
+  {
+    "source": "Forked from {0}",
+    "pattern": "^Forked from ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "创建自 $1",
+    "sample": "Forked from Example"
+  },
+  {
+    "source": "Permission: {0}",
+    "pattern": "^Permission: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "权限：$1",
+    "sample": "Permission: Example"
+  },
+  {
+    "source": "Revoke all: {0}",
+    "pattern": "^Revoke all: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "全部撤销：$1",
+    "sample": "Revoke all: Example"
+  },
+  {
+    "source": "Error while {0}",
+    "pattern": "^Error while ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "$1时出错",
+    "sample": "Error while Example"
+  },
+  {
+    "source": "Fold lines {0}-{1}",
+    "pattern": "^Fold lines (\\d{1,9})-(\\d{1,9})$",
+    "replacement": "折叠第 $1–$2 行",
+    "sample": "Fold lines 12-12"
+  },
+  {
+    "source": "Never allow {0}",
+    "pattern": "^Never allow ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "始终禁止 $1",
+    "sample": "Never allow Example"
+  },
+  {
+    "source": "See less in {0}",
+    "pattern": "^See less in ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "收起 $1 中的内容",
+    "sample": "See less in Example"
+  },
+  {
+    "source": "See more in {0}",
+    "pattern": "^See more in ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "在 $1 中查看更多",
+    "sample": "See more in Example"
+  },
+  {
+    "source": "Verified by {0}",
+    "pattern": "^Verified by ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "由 $1 验证",
+    "sample": "Verified by Example"
+  },
+  {
+    "source": "Running for {0}",
+    "pattern": "^Running for ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "已运行 $1",
+    "sample": "Running for Example"
+  },
+  {
+    "source": "Detached at {0}",
+    "pattern": "^Detached at ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "已在 $1 处分离 HEAD",
+    "sample": "Detached at Example"
+  },
+  {
+    "source": "Sign in to {0}",
+    "pattern": "^Sign in to ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "登录 $1",
+    "sample": "Sign in to Example"
+  },
+  {
+    "source": "Your plan: {0}",
+    "pattern": "^Your plan: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "您的套餐：$1",
+    "sample": "Your plan: Example"
+  },
+  {
+    "source": "Open in {0}",
+    "pattern": "^Open in (Side Panel|Built-in Browser|External Browser|New Tab|Browser|Editor|Terminal|IDE)$",
+    "replacement": "在$1中打开",
+    "sample": "Open in Browser",
+    "captures": {
+      "1": {
+        "Side Panel": "侧边面板",
+        "Built-in Browser": "内置浏览器",
+        "External Browser": "外部浏览器",
+        "New Tab": "新标签页",
+        "Browser": "浏览器",
+        "Editor": "编辑器",
+        "Terminal": "终端",
+        "IDE": " IDE "
+      }
+    },
+    "expected": "在浏览器中打开"
+  },
+  {
+    "source": "{0} in Browser",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) in Browser$",
+    "replacement": "浏览器中的 $1",
+    "sample": "Example in Browser"
+  },
+  {
+    "source": "{0} is offline",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) is offline$",
+    "replacement": "$1 已离线",
+    "sample": "Example is offline"
+  },
+  {
+    "source": "Open {0} skill",
+    "pattern": "^Open ([^\\s<>{}][^\\r\\n<>{}]{0,59}) skill$",
+    "replacement": "打开 $1 技能",
+    "sample": "Open Example skill"
+  },
+  {
+    "source": "Waiting on {0}",
+    "pattern": "^Waiting on ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "正在等待 $1",
+    "sample": "Waiting on Example"
+  },
+  {
+    "source": "Enabled \"{0}\".",
+    "pattern": "^Enabled \"([^\"\\r\\n<>{}]{1,160})\"\\.$",
+    "replacement": "已启用“$1”。",
+    "sample": "Enabled \"Example\"."
+  },
+  {
+    "source": "Loading {0}...",
+    "pattern": "^Loading ([^\\s<>{}][^\\r\\n<>{}]{0,59})\\.\\.\\.$",
+    "replacement": "正在加载 $1…",
+    "sample": "Loading Example..."
+  },
+  {
+    "source": "Open {0} link?",
+    "pattern": "^Open ([^\\s<>{}][^\\r\\n<>{}]{0,59}) link\\?$",
+    "replacement": "打开 $1 链接？",
+    "sample": "Open Example link?"
+  },
+  {
+    "source": "React with {0}",
+    "pattern": "^React with ([^\\s\\r\\n<>]{1,24})$",
+    "replacement": "用 $1 回应",
+    "sample": "React with 👍"
+  },
+  {
+    "source": "{0} (Disabled)",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) \\(Disabled\\)$",
+    "replacement": "$1（已停用）",
+    "sample": "Example (Disabled)"
+  },
+  {
+    "source": "{0} · thinking",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) · thinking$",
+    "replacement": "$1 · 正在思考",
+    "sample": "Example · thinking"
+  },
+  {
+    "source": "Worked for {0}",
+    "pattern": "^Worked for ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "已运行 $1",
+    "sample": "Worked for Example"
+  },
+  {
+    "source": "Clone from {0}",
+    "pattern": "^Clone from ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "从 $1 克隆",
+    "sample": "Clone from Example"
+  },
+  {
+    "source": "Pin Entire {0}",
+    "pattern": "^Pin Entire (project|workspace|Project|Workspace|\\*)$",
+    "replacement": "置顶整个$1",
+    "sample": "Pin Entire Workspace",
+    "expected": "置顶整个工作区",
+    "captures": {
+      "1": {
+        "project": "项目",
+        "workspace": "工作区",
+        "Project": "项目",
+        "Workspace": "工作区",
+        "*": "preserve"
+      }
+    }
+  },
+  {
+    "source": "Pushed to {0}.",
+    "pattern": "^Pushed to ([^\\s<>{}][^\\r\\n<>{}]{0,59})\\.$",
+    "replacement": "已推送到 $1。",
+    "sample": "Pushed to Example."
+  },
+  {
+    "source": "Send all ({0})",
+    "pattern": "^Send all \\((\\d{1,9})\\)$",
+    "replacement": "全部发送（$1）",
+    "sample": "Send all (12)"
+  },
+  {
+    "source": "{0} unresolved",
+    "pattern": "^(\\d{1,9}) unresolved$",
+    "replacement": "$1 项未解决",
+    "sample": "12 unresolved"
+  },
+  {
+    "source": "Show {0} more",
+    "pattern": "^Show (\\d{1,9}) more$",
+    "replacement": "再显示 $1 项",
+    "sample": "Show 12 more"
+  },
+  {
+    "source": "{0} terminal:",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) terminal:$",
+    "replacement": "$1 终端：",
+    "sample": "Example terminal:"
+  },
+  {
+    "source": "Comment ({0})",
+    "pattern": "^Comment \\((\\d{1,9}|(?:Ctrl|Alt|Shift|Cmd|Meta)(?:\\+(?:Ctrl|Alt|Shift|Cmd|Meta)){0,3}\\+[A-Za-z0-9]|[⌘⌃⌥⇧]{1,4}[A-Za-z0-9])\\)$",
+    "replacement": "评论（$1）",
+    "sample": "Comment (12)"
+  },
+  {
+    "source": ", expires {0}",
+    "pattern": "^, expires ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "，到期时间为 $1",
+    "sample": ", expires Example"
+  },
+  {
+    "source": "Location: {0}",
+    "pattern": "^Location: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "位置：$1",
+    "sample": "Location: Example"
+  },
+  {
+    "source": "Uploading {0}",
+    "pattern": "^Uploading ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "正在上传 $1",
+    "sample": "Uploading Example"
+  },
+  {
+    "source": "{0} accounts",
+    "pattern": "^(\\d{1,9}) accounts$",
+    "replacement": "$1 个账号",
+    "sample": "12 accounts"
+  },
+  {
+    "source": "{0} (latest)",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) \\(latest\\)$",
+    "replacement": "$1（最新版）",
+    "sample": "Example (latest)"
+  },
+  {
+    "source": "{0} Comments",
+    "pattern": "^(\\d{1,9}) Comments$",
+    "replacement": "$1 条评论",
+    "sample": "12 Comments"
+  },
+  {
+    "source": "See {0} more",
+    "pattern": "^See (\\d{1,9}) more$",
+    "replacement": "另有 $1 项",
+    "sample": "See 12 more"
+  },
+  {
+    "source": "{0} notebook",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) notebook$",
+    "replacement": "$1 笔记本",
+    "sample": "Example notebook"
+  },
+  {
+    "source": "{0} · target",
+    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) · target$",
+    "replacement": "$1 · 目标",
+    "sample": "Example · target"
+  },
+  {
+    "source": "Step {0} of {1}",
+    "pattern": "^Step (\\d{1,9}) of (\\d{1,9})$",
+    "replacement": "第 $1 步，共 $2 步",
+    "sample": "Step 12 of 12"
+  },
+  {
+    "source": "Failed: {0}",
+    "pattern": "^Failed: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "失败：$1",
+    "sample": "Failed: Example"
+  },
+  {
+    "source": "Move to {0}",
+    "pattern": "^Move to ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "移至 $1",
+    "sample": "Move to Example"
+  },
+  {
+    "source": "Thread: {0}",
+    "pattern": "^Thread: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "讨论串：$1",
+    "sample": "Thread: Example"
+  },
+  {
+    "source": "· +{0} more",
+    "pattern": "^· \\+(\\d{1,9}) more$",
+    "replacement": "· 另有 $1 项",
+    "sample": "· +12 more"
+  },
+  {
+    "source": "Plugin: {0}",
+    "pattern": "^Plugin: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "插件：$1",
+    "sample": "Plugin: Example"
+  },
+  {
+    "source": "Matches {0}",
+    "pattern": "^Matches ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "匹配 $1",
+    "sample": "Matches Example"
+  },
+  {
+    "source": "{0} / {1} rows",
+    "pattern": "^(\\d{1,9}) / (\\d{1,9}) rows$",
+    "replacement": "$1 / $2 行",
+    "sample": "12 / 12 rows"
+  },
+  {
+    "source": "{0} seconds",
+    "pattern": "^(\\d{1,9}) seconds$",
+    "replacement": "$1 秒",
+    "sample": "12 seconds"
+  },
+  {
+    "source": "Search {0}…",
+    "pattern": "^Search ([^\\s<>{}][^\\r\\n<>{}]{0,59})…$",
+    "replacement": "搜索 $1…",
+    "sample": "Search Example…"
+  },
+  {
+    "source": "{0} chunks",
+    "pattern": "^(\\d{1,9}) chunks$",
+    "replacement": "$1 个内容块",
+    "sample": "12 chunks"
+  },
+  {
+    "source": "Allow {0}?",
+    "pattern": "^Allow ([^\\s<>{}][^\\r\\n<>{}]{0,59})\\?$",
+    "replacement": "允许 $1？",
+    "sample": "Allow Example?"
+  },
+  {
+    "source": "Set up {0}",
+    "pattern": "^Set up ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "设置 $1",
+    "sample": "Set up Example"
+  },
+  {
+    "source": "({0} step{1})",
+    "pattern": "^\\((\\d{1,9}) step(s?)\\)$",
+    "replacement": "（$1 个步骤）",
+    "sample": "(12 steps)",
+    "grammar_only": [
+      2
+    ]
+  },
+  {
+    "source": "Source {0}",
+    "pattern": "^Source ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "来源 $1",
+    "sample": "Source Example"
+  },
+  {
+    "source": "Stop {0}?",
+    "pattern": "^Stop ([^\\s<>{}][^\\r\\n<>{}]{0,59})\\?$",
+    "replacement": "停止 $1？",
+    "sample": "Stop Example?"
+  },
+  {
+    "source": "Chunk {0}",
+    "pattern": "^Chunk ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "内容块 $1",
+    "sample": "Chunk Example"
+  },
+  {
+    "source": "+{0} more",
+    "pattern": "^\\+(\\d{1,9}) more$",
+    "replacement": "另有 $1 项",
+    "sample": "+12 more"
+  },
+  {
+    "source": "Add ({0})",
+    "pattern": "^Add \\((\\d{1,9})\\)$",
+    "replacement": "添加（$1）",
+    "sample": "Add (12)"
+  },
+  {
+    "source": "Add {0}: {1}",
+    "pattern": "^Add ([^:\\r\\n<>{}]{1,100}): ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "添加 $1：$2",
+    "sample": "Add Example: Example"
+  },
+  {
+    "source": "Keep: {0}",
+    "pattern": "^Keep: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "保留：$1",
+    "sample": "Keep: Example"
+  },
+  {
+    "source": "{0} tools",
+    "pattern": "^(\\d{1,9}) tools$",
+    "replacement": "$1 个工具",
+    "sample": "12 tools"
+  },
+  {
+    "source": "{0} users",
+    "pattern": "^(\\d{1,9}) users$",
+    "replacement": "$1 位用户",
+    "sample": "12 users"
+  },
+  {
+    "source": "See {0}: {1}",
+    "pattern": "^See ([^:\\r\\n<>{}]{1,100}): ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "查看 $1：$2",
+    "sample": "See Example: Example"
+  },
+  {
+    "source": "Unpin {0}",
+    "pattern": "^Unpin ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "取消置顶$1",
+    "sample": "Unpin Project",
+    "expected": "取消置顶项目",
+    "captures": {
+      "1": {
+        "project": "项目",
+        "workspace": "工作区",
+        "Project": "项目",
+        "Workspace": "工作区",
+        "*": "preserve"
+      }
+    }
+  },
+  {
+    "source": "Rule {0}",
+    "pattern": "^Rule (\\d{1,9})$",
+    "replacement": "规则 $1",
+    "sample": "Rule 12"
+  },
+  {
+    "source": "Hey {0}!",
+    "pattern": "^Hey ([^\\s<>{}][^\\r\\n<>{}]{0,59})!$",
+    "replacement": "你好，$1！",
+    "sample": "Hey Example!"
+  },
+  {
+    "source": "Line {0}",
+    "pattern": "^Line (\\d{1,9})$",
+    "replacement": "第 $1 行",
+    "sample": "Line 12"
+  },
+  {
+    "source": "Turn {0}",
+    "pattern": "^Turn (\\d{1,9})$",
+    "replacement": "第 $1 轮",
+    "sample": "Turn 12"
+  },
+  {
+    "source": "{0} Help",
+    "pattern": "^(\\d{1,9}) Help$",
+    "replacement": "$1 条帮助",
+    "sample": "12 Help"
+  },
+  {
+    "source": "{0} left",
+    "pattern": "^(\\d{1,9}) left$",
+    "replacement": "剩余 $1 项",
+    "sample": "12 left"
+  },
+  {
+    "source": "{0} rows",
+    "pattern": "^(\\d{1,9}) rows$",
+    "replacement": "$1 行",
+    "sample": "12 rows"
+  },
+  {
+    "source": "Submit{0}",
+    "pattern": "^Submit( \\([^()\\r\\n]{1,32}\\))$",
+    "replacement": "提交$1",
+    "sample": "Submit (Alt+Enter)"
+  },
+  {
+    "source": "Continue{0}",
+    "pattern": "^Continue( \\([^()\\r\\n]{1,32}\\))$",
+    "replacement": "继续$1",
+    "sample": "Continue (Alt+Enter)"
+  },
+  {
+    "source": "Disable Word Wrap{0}",
+    "pattern": "^Disable Word Wrap( \\([^()\\r\\n]{1,32}\\))$",
+    "replacement": "禁用自动换行$1",
+    "sample": "Disable Word Wrap (Alt+Enter)"
+  },
+  {
+    "source": "Enable Word Wrap{0}",
+    "pattern": "^Enable Word Wrap( \\([^()\\r\\n]{1,32}\\))$",
+    "replacement": "启用自动换行$1",
+    "sample": "Enable Word Wrap (Alt+Enter)"
+  },
+  {
+    "source": "Waiting for your input{0}",
+    "pattern": "^Waiting for your input(: [^\\r\\n<>{}]{1,100})$",
+    "replacement": "正在等待您输入$1",
+    "sample": "Waiting for your input: Example"
+  },
+  {
+    "source": "Running{0}",
+    "pattern": "^Running(: [^\\r\\n<>{}]{1,100})$",
+    "replacement": "正在运行$1",
+    "sample": "Running: Example"
+  },
+  {
+    "source": "Bookmarked {0}",
+    "pattern": "^Bookmarked ([^\\s\\r\\n<>{}]{1,60})$",
+    "replacement": "已收藏 $1",
+    "sample": "Bookmarked README.md"
+  },
+  {
+    "source": "Bar {0}",
+    "pattern": "^Bar (\\d{1,9})$",
+    "replacement": "柱形系列 $1",
+    "sample": "Bar 12"
+  },
+  {
+    "source": "Line {0} → {1}",
+    "pattern": "^Line (\\d{1,9}) → (\\d{1,9})$",
+    "replacement": "第 $1 行 → 第 $2 行",
+    "sample": "Line 12 → 18"
+  },
+  {
+    "source": "Show {0} breakdown{1}",
+    "pattern": "^Show (\\d{1,9}) breakdown(s?)$",
+    "replacement": "显示 $1 项明细",
+    "sample": "Show 12 breakdowns",
+    "grammar_only": [
+      2
+    ]
+  },
+  {
+    "source": "Reset {0} override{1}",
+    "pattern": "^Reset (\\d{1,9}) override(s?)$",
+    "replacement": "重置 $1 项覆盖设置",
+    "sample": "Reset 12 overrides",
+    "grammar_only": [
+      2
+    ]
+  },
+  {
+    "source": "View {0} help{1}",
+    "pattern": "^View (\\d{1,9}) help( items)?$",
+    "replacement": "查看 $1 条帮助",
+    "sample": "View 12 help items",
+    "grammar_only": [
+      2
+    ]
+  },
+  {
+    "source": "View {0} side question{1}",
+    "pattern": "^View (\\d{1,9}) side question(s?)$",
+    "replacement": "查看 $1 个追问",
+    "sample": "View 12 side questions",
+    "grammar_only": [
+      2
+    ]
+  },
+  {
+    "source": "View {0} help{1} and {2} side question{3}",
+    "pattern": "^View (\\d{1,9}) help( items)? and (\\d{1,9}) side question(s?)$",
+    "replacement": "查看 $1 条帮助和 $3 个追问",
+    "sample": "View 12 help items and 12 side questions",
+    "grammar_only": [
+      2,
+      4
+    ]
+  },
+  {
+    "source": "Waiting for approval to {0}{1}",
+    "pattern": "^Waiting for approval to (read|write|run|run \\(unsandboxed\\)|use|download from|grant administrator access for|access)(: [^\\r\\n<>{}]{1,100})?$",
+    "replacement": "正在等待批准$1$2",
+    "sample": "Waiting for approval to read: notes.txt",
+    "captures": {
+      "1": {
+        "read": "读取",
+        "write": "写入",
+        "run": "运行",
+        "run (unsandboxed)": "在沙盒外运行",
+        "use": "使用",
+        "download from": "下载",
+        "grant administrator access for": "授予管理员权限",
+        "access": "访问"
+      },
+      "2": "detail"
+    },
+    "expected": "正在等待批准读取：notes.txt"
+  },
+  {
+    "source": "SSH: {0}",
+    "pattern": "^SSH: ([^\\s\\r\\n<>{}]{1,60})$",
+    "replacement": "SSH：$1",
+    "sample": "SSH: dev-host"
+  },
+  {
+    "source": "Chrome: {0}",
+    "pattern": "^Chrome: ([^\\r\\n<>{}]{1,100})$",
+    "replacement": "Chrome：$1",
+    "sample": "Chrome: Example"
+  },
+  {
+    "source": "Google Chat {0}",
+    "pattern": "^Google Chat ([^\\s\\r\\n<>{}]{1,60})$",
+    "replacement": "Google Chat：$1",
+    "sample": "Google Chat Example"
+  },
+  {
+    "source": "{0} (SSH: {1})",
+    "pattern": "^([^\\r\\n<>{}]{1,100}) \\(SSH: ([^\\s\\r\\n<>{}]{1,60})\\)$",
+    "replacement": "$1（SSH：$2）",
+    "sample": "Example (SSH: dev-host)"
+  },
+  {
+    "source": "{0} (WSL: {1})",
+    "pattern": "^([^\\r\\n<>{}]{1,100}) \\(WSL: ([^\\s\\r\\n<>{}]{1,60})\\)$",
+    "replacement": "$1（WSL：$2）",
+    "sample": "Example (WSL: Ubuntu)"
+  },
+  {
+    "source": "{0} {1} subagents",
+    "pattern": "^(\\d{1,9}) (running|completed|failed|pending|active|inactive) subagents$",
+    "replacement": "$1 个$2子智能体",
+    "sample": "3 running subagents",
+    "captures": {
+      "2": {
+        "running": "运行中的",
+        "completed": "已完成的",
+        "failed": "运行失败的",
+        "pending": "等待中的",
+        "active": "活跃的",
+        "inactive": "不活跃的"
+      }
+    },
+    "expected": "3 个运行中的子智能体"
+  },
+  {
+    "source": "Copy {0}",
+    "pattern": "^Copy (Link|Path|URL|ID|Text|Code|Name|Command)$",
+    "replacement": "复制$1",
+    "sample": "Copy Link",
+    "captures": {
+      "1": {
+        "Link": "链接",
+        "Path": "路径",
+        "URL": " URL",
+        "ID": " ID",
+        "Text": "文本",
+        "Code": "代码",
+        "Name": "名称",
+        "Command": "命令"
+      }
+    },
+    "expected": "复制链接"
+  },
+  {
+    "source": "Delete {0}",
+    "pattern": "^Delete (project|Project|folder|Folder|workspace|Workspace|automation|Automation|plugin|Plugin|account|Account)$",
+    "replacement": "删除$1",
+    "sample": "Delete project",
+    "captures": {
+      "1": {
+        "project": "项目",
+        "folder": "文件夹",
+        "workspace": "工作区",
+        "automation": "自动化任务",
+        "plugin": "插件",
+        "account": "账号",
+        "Project": "项目",
+        "Folder": "文件夹",
+        "Workspace": "工作区",
+        "Automation": "自动化任务",
+        "Plugin": "插件",
+        "Account": "账号"
+      }
+    },
+    "expected": "删除项目"
+  },
+  {
+    "source": "Enter {0}...",
+    "pattern": "^Enter ([A-Za-z0-9][A-Za-z0-9 _-]{0,39})\\.\\.\\.$",
+    "replacement": "请输入 $1…",
+    "sample": "Enter settings..."
+  },
+  {
+    "source": "No {0} found",
+    "pattern": "^No (plugins|projects|conversations|accounts|results|files|folders|matches|tools|models) found$",
+    "replacement": "未找到$1",
+    "sample": "No plugins found",
+    "captures": {
+      "1": {
+        "plugins": "插件",
+        "projects": "项目",
+        "conversations": "对话",
+        "accounts": "账号",
+        "results": "结果",
+        "files": "文件",
+        "folders": "文件夹",
+        "matches": "匹配项",
+        "tools": "工具",
+        "models": "模型"
+      }
+    },
+    "expected": "未找到插件"
+  },
+  {
+    "source": "Up {0}",
+    "pattern": "^Up (\\d{1,6}(?:[dhms]| (?:seconds?|minutes?|hours?|days?))(?: \\d{1,6}(?:[dhms]| (?:seconds?|minutes?|hours?|days?))){0,2})$",
+    "replacement": "已运行 $1",
+    "sample": "Up 12m",
+    "captures": {
+      "1": "duration"
+    },
+    "expected": "已运行 12 分钟"
+  },
+  {
+    "source": "Error: {0}",
+    "pattern": "^Error: ([^\\r\\n<>{}]{1,160})$",
+    "replacement": "错误：$1",
+    "sample": "Error: Example"
+  },
+  {
+    "source": "Worker sandbox initialization failed: {0}",
+    "pattern": "^Worker sandbox initialization failed: ([^\\r\\n<>{}]{1,160})$",
+    "replacement": "Worker 沙盒初始化失败：$1",
+    "sample": "Worker sandbox initialization failed: Example"
+  },
+  {
+    "source": "script return value is not JSON-serializable: {0}",
+    "pattern": "^script return value is not JSON-serializable: ([^\\r\\n<>{}]{1,160})$",
+    "replacement": "脚本返回值无法序列化为 JSON：$1",
+    "sample": "script return value is not JSON-serializable: Example"
+  },
+  {
+    "source": "Failed to evict annotation index for page {0}",
+    "pattern": "^Failed to evict annotation index for page (\\d{1,9})$",
+    "replacement": "无法从缓存中移除第 $1 页的批注索引",
+    "sample": "Failed to evict annotation index for page 12"
+  },
+  {
+    "source": "{0} Failed",
+    "pattern": "^(Pull|Push|Fetch|Merge|Rebase|Commit|Sync|Checkout|Stage|Unstage|Revert|Clone) Failed$",
+    "replacement": "$1失败",
+    "sample": "Pull Failed",
+    "captures": {
+      "1": {
+        "Pull": "拉取",
+        "Push": "推送",
+        "Fetch": "获取",
+        "Merge": "合并",
+        "Rebase": "变基",
+        "Commit": "提交",
+        "Sync": "同步",
+        "Checkout": "签出",
+        "Stage": "暂存",
+        "Unstage": "取消暂存",
+        "Revert": "还原",
+        "Clone": "克隆"
+      }
+    },
+    "expected": "拉取失败"
+  },
+  {
+    "source": "{0} failed",
+    "pattern": "^(Pull|Push|Fetch|Merge|Rebase|Commit|Sync|Checkout|Stage|Unstage|Revert|Clone) failed$",
+    "replacement": "$1失败",
+    "sample": "Pull failed",
+    "captures": {
+      "1": {
+        "Pull": "拉取",
+        "Push": "推送",
+        "Fetch": "获取",
+        "Merge": "合并",
+        "Rebase": "变基",
+        "Commit": "提交",
+        "Sync": "同步",
+        "Checkout": "签出",
+        "Stage": "暂存",
+        "Unstage": "取消暂存",
+        "Revert": "还原",
+        "Clone": "克隆"
+      }
+    },
+    "expected": "拉取失败"
+  },
+  {
+    "source": "You have used some of your {0} limit, it will fully refresh in {1}.",
+    "pattern": "^You have used some of your (weekly|5-hour|daily|monthly) limit, it will fully refresh in (\\d{1,6} (?:days?|hours?|minutes?|seconds?)(?:(?:, and |, | and | )\\d{1,6} (?:days?|hours?|minutes?|seconds?)){0,3})\\.$",
+    "replacement": "您已使用部分$1额度，将在 $2后完全重置。",
+    "sample": "You have used some of your weekly limit, it will fully refresh in 4 days, 7 hours.",
+    "captures": {
+      "1": {
+        "weekly": "每周",
+        "5-hour": " 5 小时",
+        "daily": "每日",
+        "monthly": "每月"
+      },
+      "2": "duration"
+    },
+    "expected": "您已使用部分每周额度，将在 4 天 7 小时后完全重置。"
+  },
+  {
+    "source": "Resets in {0}",
+    "pattern": "^Resets in (<1m|\\d{1,6}[dhms](?: \\d{1,6}[dhms]){0,3})$",
+    "replacement": "将在 $1后重置",
+    "sample": "Resets in 2d 5h",
+    "captures": {
+      "1": "duration"
+    },
+    "expected": "将在 2 天 5 小时后重置"
+  },
+  {
+    "source": "{0} active conversations",
+    "pattern": "^(\\d{1,9}) active conversations?$",
+    "replacement": "$1 个活跃对话",
+    "sample": "3 active conversations"
+  },
+  {
+    "source": "{0} archived conversations",
+    "pattern": "^(\\d{1,9}) archived conversations?$",
+    "replacement": "$1 个已归档对话",
+    "sample": "1 archived conversation"
+  },
+  {
+    "source": "{0} active conversations and {1} archived conversations",
+    "pattern": "^(\\d{1,9}) active conversations?(?:, | and )(\\d{1,9}) archived conversations?$",
+    "replacement": "$1 个活跃对话和 $2 个已归档对话",
+    "sample": "3 active conversations and 1 archived conversation"
+  },
+  {
+    "source": "Permanently delete {0} including {1}.",
+    "pattern": "^Permanently delete ([^\\r\\n]{1,160}) including (\\d{1,9} (?:active|archived) conversations?(?:(?:, | and )\\d{1,9} archived conversations?)?)\\.$",
+    "replacement": "永久删除 $1，同时包含 $2。",
+    "sample": "Permanently delete demo including 3 active conversations.",
+    "captures": {
+      "2": "conversations"
+    },
+    "expected": "永久删除 demo，同时包含 3 个活跃对话。",
+    "scope": "project-danger"
+  },
+  {
+    "source": "{0} limit",
+    "pattern": "^(\\d{1,6}[smhd]) limit$",
+    "replacement": "$1限额",
+    "sample": "15s limit",
+    "captures": {
+      "1": "duration"
+    },
+    "expected": "15 秒限额"
+  },
+  {
+    "source": "{0} limit, resets in {1}",
+    "pattern": "^(Daily|Weekly|Monthly|\\d{1,6}[smhd]) limit, resets in (<1m|\\d{1,6}[dhms](?: \\d{1,6}[dhms]){0,3})$",
+    "replacement": "$1限额，$2后重置",
+    "sample": "Weekly limit, resets in 4d 7h",
+    "captures": {
+      "1": "quota-windows",
+      "2": "duration"
+    },
+    "expected": "每周限额，4 天 7 小时后重置"
+  },
+  {
+    "source": "{0} limit, resets soon",
+    "pattern": "^(Daily|Weekly|Monthly|\\d{1,6}[smhd]) limit, resets soon$",
+    "replacement": "$1限额，即将重置",
+    "sample": "Monthly limit, resets soon",
+    "captures": {
+      "1": "quota-windows"
+    },
+    "expected": "每月限额，即将重置"
+  },
+  {
+    "source": "Gemini {0} limit(s)",
+    "pattern": "^Gemini ((?:\\d{1,6}-(?:second|minute|hour|day)|daily|weekly|monthly)(?:(?:, |, and | and )(?:\\d{1,6}-(?:second|minute|hour|day)|daily|weekly|monthly))*) limits?$",
+    "replacement": "Gemini $1限额",
+    "sample": "Gemini 5-hour and weekly limits",
+    "captures": {
+      "1": "quota-windows"
+    },
+    "expected": "Gemini 5 小时和每周限额"
+  },
+  {
+    "source": "Gemini {0}",
+    "pattern": "^Gemini ((?:\\d{1,6}[smhd]|Daily|Weekly|Monthly)(?: \\+ (?:\\d{1,6}[smhd]|Daily|Weekly|Monthly))*)$",
+    "replacement": "Gemini $1",
+    "sample": "Gemini 5h + Weekly",
+    "captures": {
+      "1": "quota-windows"
+    },
+    "expected": "Gemini 5 小时 + 每周"
+  },
+  {
+    "source": "{0} banked resets",
+    "pattern": "^(\\d{1,6}) banked resets?$",
+    "replacement": "$1 次累计重置",
+    "sample": "3 banked resets"
+  },
+  {
+    "source": "No audio from {0}",
+    "pattern": "^No audio from (.{1,120})$",
+    "replacement": "未检测到来自 $1 的音频",
+    "sample": "No audio from Studio Mic"
+  },
+  {
+    "source": "No messages in last {0} steps — load older",
+    "pattern": "^No messages in last (\\d{1,6}) steps — load older$",
+    "replacement": "最近 $1 步没有消息，点击加载较早的消息",
+    "sample": "No messages in last 50 steps — load older"
+  },
+  {
+    "source": "Started voice chat · {0}",
+    "pattern": "^Started voice chat · (.{1,120})$",
+    "replacement": "已开始语音对话 · $1",
+    "sample": "Started voice chat · 3:21 PM"
+  },
+  {
+    "source": "Stopped voice chat · {0}",
+    "pattern": "^Stopped voice chat · (.{1,120})$",
+    "replacement": "已结束语音对话 · $1",
+    "sample": "Stopped voice chat · 3:24 PM"
+  },
+  {
+    "source": "Exceeded the rules token budget. Full rule content ({0} tokens) was replaced with a lightweight file-path pointer in context.",
+    "pattern": "^Exceeded the rules token budget\\. Full rule content \\(([\\d,]+) tokens\\) was replaced with a lightweight file-path pointer in context\\.$",
+    "replacement": "已超出规则的令牌预算。完整规则内容原占 $1 个令牌，上下文中仅保留文件路径引用。",
+    "sample": "Exceeded the rules token budget. Full rule content (2,341 tokens) was replaced with a lightweight file-path pointer in context."
+  },
+  {
+    "source": "In review · Code-Review {0}",
+    "pattern": "^In review · Code-Review ([+-]?\\d+)$",
+    "replacement": "审核中 · Code-Review $1",
+    "sample": "In review · Code-Review +1"
+  },
+  {
+    "source": "Allowed in {0}",
+    "pattern": "^Allowed in (.{1,160})$",
+    "replacement": "允许用于 $1",
+    "sample": "Allowed in this conversation"
+  },
+  {
+    "source": "UI Plugin {0}",
+    "pattern": "^UI Plugin (.{1,160})$",
+    "replacement": "界面插件 $1",
+    "sample": "UI Plugin Demo Tools"
+  },
+  {
+    "source": "Open image {0} of {1}",
+    "pattern": "^Open image (\\d+) of (\\d+)$",
+    "replacement": "打开第 $1 张图片（共 $2 张）",
+    "sample": "Open image 2 of 3"
+  },
+  {
+    "source": "There was an error determining the code changes that this undo action will make: {0}",
+    "pattern": "^There was an error determining the code changes that this undo action will make: (.{1,500})$",
+    "replacement": "无法确定此撤销操作会改动哪些代码：$1",
+    "sample": "There was an error determining the code changes that this undo action will make: missing diff"
+  },
+  {
+    "source": "{0} demoted",
+    "pattern": "^(\\d+) demoted$",
+    "replacement": "$1 项已降级",
+    "sample": "2 demoted"
+  },
+  {
+    "source": "{0} excluded",
+    "pattern": "^(\\d+) excluded$",
+    "replacement": "$1 项已排除",
+    "sample": "2 excluded"
+  },
+  {
+    "source": "Add label for {0}",
+    "pattern": "^Add label for (.{1,200})$",
+    "replacement": "为 $1 添加标签",
+    "sample": "Add label for Alex"
+  },
+  {
+    "source": "Automation {0}",
+    "pattern": "^Automation ([\\w.-]{1,100})$",
+    "replacement": "自动化任务 $1",
+    "sample": "Automation demo-7"
+  },
+  {
+    "source": "gates {0}",
+    "pattern": "^gates (.{1,120})$",
+    "replacement": "控制 $1",
+    "sample": "gates access to the tool"
+  },
+  {
+    "source": "{0} banked resets available",
+    "pattern": "^(\\d{1,6}) banked resets? available$",
+    "replacement": "$1 次累计重置可用",
+    "sample": "3 banked resets available"
+  },
+  {
+    "source": "{0} models selected",
+    "pattern": "^(\\d{1,6}) models? selected$",
+    "replacement": "已选中 $1 个模型",
+    "sample": "3 models selected"
+  },
+  {
+    "source": "{0} lines above hidden",
+    "pattern": "^(\\d{1,6}) lines? above hidden$",
+    "replacement": "上方已隐藏 $1 行",
+    "sample": "19 lines above hidden"
+  },
+  {
+    "source": "New {0}...",
+    "pattern": "^New (Project|Workspace|Worktree)(?:\\.\\.\\.|…)$",
+    "replacement": "新建$1…",
+    "sample": "New Project...",
+    "captures": {
+      "1": {
+        "Project": "项目",
+        "Workspace": "工作区",
+        "Worktree": "工作树"
+      }
+    },
+    "expected": "新建项目…"
+  },
+  {
+    "source": "{0} Name",
+    "pattern": "^(Worktree|Workspace) Name$",
+    "replacement": "$1名称",
+    "sample": "Worktree Name",
+    "captures": {
+      "1": {
+        "Workspace": "工作区",
+        "Worktree": "工作树"
+      }
+    },
+    "expected": "Worktree（工作树）名称"
+  },
+  {
+    "source": "Manage {0} {1}.",
+    "pattern": "^Manage (project|workspace) (resources|folders)\\.$",
+    "replacement": "管理$1$2。",
+    "sample": "Manage project resources.",
+    "captures": {
+      "1": {
+        "project": "项目",
+        "workspace": "工作区"
+      },
+      "2": {
+        "resources": "资源",
+        "folders": "文件夹"
+      }
+    },
+    "expected": "管理项目资源。"
+  },
+  {
+    "source": "Manage {0} {1} and settings.",
+    "pattern": "^Manage (project|workspace) (resources|folders) and settings\\.$",
+    "replacement": "管理$1$2和设置。",
+    "sample": "Manage workspace folders and settings.",
+    "captures": {
+      "1": {
+        "project": "项目",
+        "workspace": "工作区"
+      },
+      "2": {
+        "resources": "资源",
+        "folders": "文件夹"
+      }
+    },
+    "expected": "管理工作区文件夹和设置。"
+  },
+  {
+    "source": "Manage {0} {1}, agent settings, and permissions.",
+    "pattern": "^Manage (project|workspace) (resources|folders), agent settings, and permissions\\.$",
+    "replacement": "管理$1$2、智能体设置和权限。",
+    "sample": "Manage project resources, agent settings, and permissions.",
+    "captures": {
+      "1": {
+        "project": "项目",
+        "workspace": "工作区"
+      },
+      "2": {
+        "resources": "资源",
+        "folders": "文件夹"
+      }
+    },
+    "expected": "管理项目资源、智能体设置和权限。"
+  },
+  {
+    "source": "{0} archived",
+    "pattern": "^(Project|Workspace) archived$",
+    "replacement": "已归档$1",
+    "sample": "Project archived",
+    "captures": {
+      "1": {
+        "Project": "项目",
+        "Workspace": "工作区"
+      }
+    },
+    "expected": "已归档项目"
+  },
+  {
+    "source": "{0} deleted",
+    "pattern": "^(Project|Workspace) deleted$",
+    "replacement": "已删除$1",
+    "sample": "Workspace deleted",
+    "captures": {
+      "1": {
+        "Project": "项目",
+        "Workspace": "工作区"
+      }
+    },
+    "expected": "已删除工作区"
+  },
+  {
+    "source": "Enter the required configuration values for {0}.",
+    "pattern": "^Enter the required configuration values for ([^\\r\\n]{1,150})\\.$",
+    "replacement": "请输入 $1 所需的配置值。",
+    "sample": "Enter the required configuration values for Example."
+  },
+  {
+    "source": "User denied permission for {0}:\n{1}",
+    "pattern": "^User denied permission for ([^\\r\\n]{1,120}):\\n([\\s\\S]{1,4096})$",
+    "replacement": "用户拒绝授予 $1 的权限：\n$2",
+    "sample": "User denied permission for read file:\nC:\\workspace\\file.txt"
+  },
+  {
+    "source": "User denied permission to run command:\n{0}",
+    "pattern": "^User denied permission to run command:\\n([\\s\\S]{1,4096})$",
+    "replacement": "用户拒绝运行命令：\n$1",
+    "sample": "User denied permission to run command:\ngit status"
+  },
+  {
+    "source": "Your quota for this model will reset on {0}.",
+    "pattern": "^Your quota for this model will reset on (.{1,120})\\.$",
+    "replacement": "此模型的额度将于 $1 重置。",
+    "sample": "Your quota for this model will reset on 3:00 PM."
+  },
+  {
+    "source": "Your {0}-hour usage limit has been reached. It will refresh on {1}.",
+    "pattern": "^Your (\\d+)-hour usage limit has been reached\\. It will refresh on (.{1,120})\\.$",
+    "replacement": "您已达到 $1 小时使用上限，将于 $2 恢复。",
+    "sample": "Your 5-hour usage limit has been reached. It will refresh on 3:00 PM."
+  },
+  {
+    "source": "{0} (click to retry)",
+    "pattern": "^(.{1,120}) \\(click to retry\\)$",
+    "replacement": "$1（点击重试）",
+    "sample": "report.pdf (click to retry)",
+    "captures": {
+      "1": {
+        "*": "preserve"
+      }
+    },
+    "expected": "report.pdf（点击重试）"
+  },
+  {
+    "source": "{0} MCP server requires configuration parameters before it can be started.",
+    "pattern": "^(.{1,100}) MCP server requires configuration parameters before it can be started\\.$",
+    "replacement": "$1 MCP 服务器需要配置参数才能启动。",
+    "sample": "Calendar MCP server requires configuration parameters before it can be started.",
+    "captures": {
+      "1": {
+        "*": "preserve"
+      }
+    },
+    "expected": "Calendar MCP 服务器需要配置参数才能启动。"
+  },
+  {
+    "source": "{0} collects usage data to help Google enhance performance and features.",
+    "pattern": "^(.{1,100}) collects usage data to help Google enhance performance and features\\.$",
+    "replacement": "$1 会收集使用情况数据，以帮助 Google 改进性能和功能。",
+    "sample": "Antigravity collects usage data to help Google enhance performance and features.",
+    "captures": {
+      "1": {
+        "*": "preserve"
+      }
+    },
+    "expected": "Antigravity 会收集使用情况数据，以帮助 Google 改进性能和功能。"
+  },
+  {
+    "source": "{0} may have looser code review. Review its contents before adding the bundle.",
+    "pattern": "^(.{1,100}) may have looser code review\\. Review its contents before adding the bundle\\.$",
+    "replacement": "$1 的代码审查可能不够严格。添加合集前请先检查其内容。",
+    "sample": "Plugin X may have looser code review. Review its contents before adding the bundle.",
+    "captures": {
+      "1": {
+        "*": "preserve"
+      }
+    },
+    "expected": "Plugin X 的代码审查可能不够严格。添加合集前请先检查其内容。"
+  },
+  {
+    "source": "{0} may have looser code review. Review their contents before adding the bundle.",
+    "pattern": "^(.{1,100}) may have looser code review\\. Review their contents before adding the bundle\\.$",
+    "replacement": "$1 的代码审查可能不够严格。添加合集前请先检查其内容。",
+    "sample": "Plugin X may have looser code review. Review their contents before adding the bundle.",
+    "captures": {
+      "1": {
+        "*": "preserve"
+      }
+    },
+    "expected": "Plugin X 的代码审查可能不够严格。添加合集前请先检查其内容。"
+  },
+  {
+    "source": "{0} needs a few details from you before it can run.",
+    "pattern": "^(.{1,100}) needs a few details from you before it can run\\.$",
+    "replacement": "$1 需要您补充一些信息才能运行。",
+    "sample": "Automation X needs a few details from you before it can run.",
+    "captures": {
+      "1": {
+        "*": "preserve"
+      }
+    },
+    "expected": "Automation X 需要您补充一些信息才能运行。"
+  },
+  {
+    "source": "{0} refused to connect.",
+    "pattern": "^(.{1,200}) refused to connect\\.$",
+    "replacement": "$1 拒绝了连接。",
+    "sample": "example.com refused to connect.",
+    "captures": {
+      "1": {
+        "*": "preserve"
+      }
+    },
+    "expected": "example.com 拒绝了连接。"
+  },
+  {
+    "source": "{0} took too long to respond.",
+    "pattern": "^(.{1,200}) took too long to respond\\.$",
+    "replacement": "$1 响应超时。",
+    "sample": "example.com took too long to respond.",
+    "captures": {
+      "1": {
+        "*": "preserve"
+      }
+    },
+    "expected": "example.com 响应超时。"
+  },
+  {
+    "source": "{0}’s server IP address could not be found.",
+    "pattern": "^(.{1,200})’s server IP address could not be found\\.$",
+    "replacement": "找不到 $1 的服务器 IP 地址。",
+    "sample": "example.com’s server IP address could not be found.",
+    "captures": {
+      "1": {
+        "*": "preserve"
+      }
+    },
+    "expected": "找不到 example.com 的服务器 IP 地址。"
+  },
+  {
+    "source": "Task \"{0}\" not found.",
+    "pattern": "^Task \"([^\"\\r\\n<>]{1,160})\" not found\\.$",
+    "replacement": "找不到任务“$1”。",
+    "sample": "Task \"Build\" not found.",
+    "expected": "找不到任务“Build”。"
+  },
+  {
+    "source": "“{0}” does not exist. Would you like to create it?",
+    "pattern": "^“([^”\\r\\n<>]{1,160})” does not exist\\. Would you like to create it\\?$",
+    "replacement": "“$1”不存在。要创建吗？",
+    "sample": "“Project” does not exist. Would you like to create it?",
+    "expected": "“Project”不存在。要创建吗？"
+  },
+  {
+    "source": "Removed {0} from Recent",
+    "pattern": "^Removed ([^\\r\\n<>]{1,120}) from Recent$",
+    "replacement": "已从最近记录中移除 $1",
+    "sample": "Removed dev-host from Recent",
+    "expected": "已从最近记录中移除 dev-host"
+  },
+  {
+    "source": "Couldn’t remove {0} from Recent",
+    "pattern": "^Couldn't remove ([^\\r\\n<>]{1,120}) from Recent$",
+    "replacement": "无法从最近记录中移除 $1",
+    "sample": "Couldn't remove dev-host from Recent",
+    "expected": "无法从最近记录中移除 dev-host"
+  },
+  {
+    "source": "Couldn't load {0} link title",
+    "pattern": "^Couldn't load ([^\\r\\n<>]{1,100}) link title$",
+    "replacement": "无法加载 $1 链接标题",
+    "sample": "Couldn't load Google Drive link title",
+    "expected": "无法加载 Google Drive 链接标题",
+    "captures": {
+      "1": {
+        "*": "preserve"
+      }
+    }
+  },
+  {
+    "source": "{0} file changed",
+    "pattern": "^(\\d{1,9}) file changed$",
+    "replacement": "$1 个文件已更改",
+    "sample": "1 file changed",
+    "expected": "1 个文件已更改"
+  },
+  {
+    "source": "Error: Artifacts from {0} conversations are not available here.",
+    "pattern": "^Error: Artifacts from (remote|local) conversations are not available here\\.$",
+    "replacement": "错误：此处无法查看$1对话中的制品。",
+    "sample": "Error: Artifacts from remote conversations are not available here.",
+    "captures": {
+      "1": {
+        "remote": "远程",
+        "local": "本地"
+      }
+    },
+    "expected": "错误：此处无法查看远程对话中的制品。"
+  },
+  {
+    "source": "Open {0} panel",
+    "pattern": "^Open (Antigravity) panel$",
+    "replacement": "打开 $1 面板",
+    "sample": "Open Antigravity panel",
+    "expected": "打开 Antigravity 面板"
+  },
+  {
+    "source": "Select {0} Theme",
+    "pattern": "^Select (Light|Dark) Theme$",
+    "replacement": "选择$1主题",
+    "sample": "Select Dark Theme",
+    "captures": {
+      "1": {
+        "Light": "浅色",
+        "Dark": "深色"
+      }
+    },
+    "expected": "选择深色主题"
+  }
+]

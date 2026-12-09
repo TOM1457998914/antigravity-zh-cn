@@ -1,0 +1,1158 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { performance } = require('node:perf_hooks');
+const { installZhCnPreload } = require(process.argv[2]);
+
+// The harness models the DOM operations exercised by the preload and delivers
+// MutationObserver batches as microtasks. Time and RegExp are the real V8 APIs.
+function fixture({ protocol = 'https:', hostname = '127.0.0.1', framed = false,
+    early = false, freezeYield = false } = {}) {
+    const observers = new Set();
+    const paused = new Map();
+    let pauseId = 0;
+    let notifications = 0;
+    const selectors = new Map();
+    const win = new EventTarget();
+    let doc;
+    function notify(record) {
+        if (!record.target.isConnected) return;
+        for (const observer of observers) {
+            if (!observer.options[record.type] || (record.type === 'attributes' &&
+                !observer.options.attributeFilter.includes(record.attributeName))) continue;
+            observer.records.push(record);
+            if (observer.pending) continue;
+            observer.pending = true;
+            queueMicrotask(() => {
+                observer.pending = false;
+                const records = observer.records.splice(0);
+                if (records.length && observers.has(observer)) {
+                    notifications++;
+                    observer.callback(records);
+                }
+            });
+        }
+    }
+    class Node {
+        parentNode = null;
+        nextSibling = null;
+        firstChild = null;
+        lastChild = null;
+        constructor(type) { this.nodeType = type; }
+        get ownerDocument() { return doc; }
+        get parentElement() { return this.parentNode?.nodeType === 1 ? this.parentNode : null; }
+        get isConnected() {
+            let root = this;
+            while (root.parentNode) root = root.parentNode;
+            return root === doc;
+        }
+        appendChild(child) {
+            child.remove();
+            if (this.lastChild) this.lastChild.nextSibling = child;
+            else this.firstChild = child;
+            this.lastChild = child;
+            child.parentNode = this;
+            notify({ type: 'childList', target: this, addedNodes: [child], removedNodes: [] });
+            return child;
+        }
+        remove() {
+            const parent = this.parentNode;
+            if (!parent) return;
+            let previous = null;
+            for (let node = parent.firstChild; node !== this; node = node.nextSibling) previous = node;
+            const nextSibling = this.nextSibling;
+            if (previous) previous.nextSibling = nextSibling;
+            else parent.firstChild = nextSibling;
+            if (parent.lastChild === this) parent.lastChild = previous;
+            this.parentNode = this.nextSibling = null;
+            notify({ type: 'childList', target: parent, addedNodes: [], removedNodes: [this], nextSibling });
+        }
+        get textContent() {
+            let value = '';
+            for (let child = this.firstChild; child; child = child.nextSibling) value += child.textContent;
+            return value;
+        }
+        set textContent(value) {
+            while (this.firstChild) this.firstChild.remove();
+            this.appendChild(new Text(value));
+        }
+    }
+    class Text extends Node {
+        constructor(value) { super(3); this.value = value; }
+        get textContent() { return this.data; }
+        get data() { return this.value; }
+        set data(value) {
+            this.value = value;
+            notify({ type: 'characterData', target: this });
+        }
+    }
+    class Element extends Node {
+        constructor(tag, attrs = {}) {
+            super(1);
+            this.localName = tag;
+            this.attrs = new Map(Object.entries(attrs));
+        }
+        hasAttribute(key) { return this.attrs.has(key); }
+        getAttribute(key) { return this.attrs.get(key) ?? null; }
+        setAttribute(key, value) {
+            this.attrs.set(key, value);
+            notify({ type: 'attributes', target: this, attributeName: key });
+        }
+        querySelectorAll(selector) {
+            const result = [];
+            function visit(parent) {
+                for (let node = parent.firstChild; node; node = node.nextSibling) {
+                    if (node.nodeType !== 1) continue;
+                    if (node.closest(selector) === node) result.push(node);
+                    visit(node);
+                }
+            }
+            visit(this);
+            return result;
+        }
+        closest(selector) {
+            if (!selectors.has(selector)) {
+                selectors.set(selector, selector.split(',').map(part => {
+                    if (part.startsWith('.')) {
+                        const required = part.slice(1).split('.');
+                        return node => required.every(name => (node.getAttribute('class') ?? '').split(/\s+/).includes(name));
+                    }
+                    const match = part.match(/^\[([\w-]+)(?:([*^]?=)"([^"]*)")?\]$/);
+                    if (match) {
+                        const [, key, operator, expected] = match;
+                        return node => {
+                            const value = node.getAttribute(key);
+                            if (!operator) return value !== null;
+                            if (operator === '*=') return value?.includes(expected);
+                            if (operator === '^=') return value?.startsWith(expected);
+                            return value === expected;
+                        };
+                    }
+                    assert.match(part, /^[a-z]+$/);
+                    return node => node.localName === part;
+                }));
+            }
+            for (let node = this; node; node = node.parentElement) {
+                if (selectors.get(selector).some(test => test(node))) return node;
+            }
+            return null;
+        }
+    }
+    doc = new Node(9);
+    doc.createElement = tag => new Element(tag);
+    doc.querySelectorAll = Element.prototype.querySelectorAll;
+    doc.getElementById = id => doc.querySelectorAll(`[id="${id}"]`)[0] ?? null;
+    function root() {
+        doc.documentElement = doc.appendChild(new Element('html'));
+        doc.head = doc.documentElement.appendChild(new Element('head'));
+        doc.body = doc.documentElement.appendChild(new Element('body'));
+    }
+    function element(tag, value, attrs, parent = doc.body) {
+        const node = new Element(tag, attrs);
+        if (value !== undefined) node.textContent = value;
+        return parent.appendChild(node);
+    }
+    if (!early) root();
+    Object.assign(win, {
+        location: { protocol, hostname }, top: framed ? {} : win, document: doc,
+        performance, queueMicrotask,
+        setTimeout(fn, delay) {
+            if (freezeYield && delay === 0) {
+                const id = --pauseId;
+                paused.set(id, fn);
+                return id;
+            }
+            return setTimeout(fn, delay);
+        },
+        clearTimeout(id) { paused.delete(id); clearTimeout(id); },
+        MutationObserver: class {
+            records = [];
+            constructor(callback) { this.callback = callback; }
+            observe(target, options) {
+                assert.equal(target, doc);
+                assert.deepEqual(options, { childList: true, subtree: true, attributes: true,
+                    attributeFilter: ['placeholder', 'title', 'data-tooltip', 'aria-label', 'aria-controls', 'aria-expanded'], characterData: true });
+                this.options = options;
+                observers.add(this);
+            }
+            disconnect() { observers.delete(this); this.records.length = 0; }
+        },
+    });
+    return { win, doc, root, element, text: (value, parent) => parent.appendChild(new Text(value)), paused, observers, get notifications() { return notifications; },
+        veiled: () => doc.head?.lastChild?.localName === 'style' };
+}
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function controls() {
+    for (const options of [{ hostname: 'antigravity.google' }, { protocol: 'file:', hostname: '' },
+        { framed: true }, { hostname: 'localhost.example' }, { protocol: 'plugin:', hostname: 'localhost' }]) {
+        const { win, element, observers } = fixture(options);
+        assert.equal(installZhCnPreload(win), undefined);
+        assert.equal(element('button', 'Cancel').textContent, 'Cancel');
+        assert.equal(observers.size, 0);
+    }
+    const { win, doc, element, veiled } = fixture({ protocol: 'http:', hostname: 'localhost' });
+    const title = element('title', 'Jetski Web', {}, doc.head);
+    const values = {
+        'New Conversation': '新建对话', Automations: '自动化', Plugins: '插件', Settings: '设置', Idle: '空闲',
+        'This Computer': '本机', 'Local Checkout': '本地检出', 'Request Review': '请求审批', Auto: '自动', Turbo: '极速',
+        Workspace: '工作区', View: '视图', Window: '窗口', General: '常规', Account: '账号', Permissions: '权限',
+        Appearance: '外观', Browser: '浏览器', Models: '模型', Notifications: '通知', Shortcuts: '快捷键',
+        Customizations: '自定义配置', Skills: '技能', Rules: '规则', 'MCP Servers': 'MCP 服务器', Hooks: '钩子',
+        Swarm: '代理集群', Subagents: '子智能体', Artifacts: '产物', 'Review Changes': '审查更改',
+        'Build new features': '开发新功能', 'Debug and fix': '调试并修复', 'Research anything': '研究任何主题',
+        'Write and edit docs': '编写和编辑文档',
+        'Good to see you, Alex. What\'s next?': '很高兴见到你，Alex。接下来想做什么？',
+        'Ask anything, @ to mention, / for actions': '有问题尽管问，输入 @ 提及，输入 / 选择操作',
+        '5m ago': '5 分钟前', '2 hours ago': '2 小时前', '3 agents running': '3 个代理正在运行',
+        '  sEtTiNgS  ': '  设置  ',
+    };
+    const nodes = Object.entries(values).map(([source, expected]) => [
+        element('span', source, source.startsWith('Ask anything') ? { 'data-lexical-placeholder': 'true' } : {}), expected,
+    ]);
+    const attrs = { 'aria-label': 'Cancel', id: 'Cancel', name: 'Cancel', value: 'Cancel',
+        'data-action': 'Cancel', role: 'Cancel', title: 'Cancel', placeholder: 'Settings' };
+    const button = element('button', 'Cancel', attrs);
+    const dispose = installZhCnPreload(win);
+    assert.equal(typeof dispose, 'function');
+    assert.equal(veiled(), true);
+    await delay(0);
+    assert.equal(veiled(), false);
+    assert.equal(title.textContent, 'Antigravity');
+    assert.equal(button.textContent, '取消');
+    for (const [key, value] of Object.entries(attrs)) {
+        assert.equal(button.getAttribute(key), { title: '取消', placeholder: '设置' }[key] ?? value);
+    }
+    for (const [node, expected] of nodes) assert.equal(node.textContent, expected);
+    title.textContent = 'Settings';
+    await delay(0);
+    assert.equal(title.textContent, 'Settings');
+    dispose();
+}
+async function isolation() {
+    const { win, element } = fixture();
+    const wrappers = [['div', { class: 'overlay monaco-editor' }], ['div', { class: 'cm-editor' }],
+        ['pre', {}], ['kbd', {}], ['div', { class: 'xterm' }], ['input', {}], ['textarea', {}], ['select', {}],
+        ['option', {}], ['div', { contenteditable: '' }], ['div', { contenteditable: 'true' }],
+        ['div', { contenteditable: 'plaintext-only' }],
+        ['div', { role: 'textbox' }], ['div', { 'data-lexical-editor': 'true' }],
+        ['div', { class: 'shiki' }], ['div', { class: 'prism-code' }], ['div', { class: 'some language-js' }],
+        ['div', { 'data-line-number': '1' }], ['div', { 'data-markdown-root': '' }],
+        ['div', { 'data-testid': 'user-message-content' }], ['div', { class: 'markdown-body' }],
+        ['div', { 'data-testid': 'commentable-content' }], ['span', { 'data-testid': 'branch-pill-label' }],
+        ['span', { 'data-testid': 'model-selector-row-label' }], ['span', { 'data-file-path': '1' }]];
+    const nodes = wrappers.map(([tag, attrs], i) => {
+        const wrapper = element(tag, undefined, { ...attrs, title: 'Settings', placeholder: 'Cancel' });
+        const node = element(tag === 'pre' ? 'code' : 'span', ['Settings', 'Cancel', 'Workspace'][i % 3], {}, wrapper);
+        return { wrapper, node, expected: node.textContent };
+    });
+    const protectedValues = ['C:\\repo\\Settings\\Cancel.ts', 'https://localhost/Settings', 'feat/Settings',
+        'Gemini 4 Hydrogen', 'Claude Settings', 'GPT-5', 'Codex Settings', 'Unknown Settings label',
+        'id', 'true', 'false', 'null', 'type', 'error', 'The last run was 5m ago'];
+    const protectedNodes = protectedValues.map(value => element('span', value));
+    const outer = element('div', undefined, { 'data-bubble-side': 'agent' });
+    const shell = element('button', 'Cancel', {}, outer);
+    const readOnly = element('div', undefined, { contenteditable: 'false', title: 'Settings' });
+    const readOnlyButton = element('button', 'Settings', { placeholder: 'Cancel' }, readOnly);
+    // Adversarial custom dictionary proves these values are independently guarded.
+    const dictionary = Object.fromEntries(protectedValues.slice(0, 7).concat(['Cancel', 'Settings', 'Workspace'])
+        .map(value => [value, '译文']));
+    const dispose = installZhCnPreload(win, { dictionary });
+    await delay(0);
+    for (const { wrapper, node, expected } of nodes) {
+        assert.equal(node.textContent, expected);
+        const native = ['input', 'textarea'].includes(wrapper.localName);
+        assert.equal(wrapper.getAttribute('title'), native ? '译文' : 'Settings');
+        assert.equal(wrapper.getAttribute('placeholder'), native ? '译文' : 'Cancel');
+        node.firstChild.data = 'Cancel';
+        wrapper.setAttribute('title', 'Cancel');
+        wrapper.setAttribute('placeholder', 'Settings');
+    }
+    assert.equal(readOnlyButton.textContent, '译文');
+    assert.equal(readOnly.getAttribute('title'), '译文');
+    assert.equal(readOnlyButton.getAttribute('placeholder'), '译文');
+    readOnlyButton.firstChild.data = 'Cancel';
+    readOnly.setAttribute('title', 'Cancel');
+    await delay(0);
+    for (const { wrapper, node } of nodes) {
+        assert.equal(node.textContent, 'Cancel');
+        const native = ['input', 'textarea'].includes(wrapper.localName);
+        assert.equal(wrapper.getAttribute('title'), native ? '译文' : 'Cancel');
+        assert.equal(wrapper.getAttribute('placeholder'), native ? '译文' : 'Settings');
+    }
+    assert.equal(readOnlyButton.textContent, '译文');
+    assert.equal(readOnly.getAttribute('title'), '译文');
+    assert.equal(shell.textContent, '译文');
+    assert.deepEqual(protectedNodes.map(node => node.textContent), protectedValues);
+    dispose();
+}
+async function hydration() {
+    const f = fixture({ early: true });
+    installZhCnPreload(f.win);
+    await delay(0);
+    f.root();
+    const placeholder = f.element('div', '');
+    const changed = f.element('span', 'Skeleton that has no translation');
+    const translated = f.element('button', 'Cancel');
+    await delay(0);
+    assert.equal(translated.textContent, '取消');
+    const before = f.notifications;
+    placeholder.firstChild.data = 'Settings';
+    changed.firstChild.data = 'Workspace';
+    translated.firstChild.data = 'Retry';
+    translated.setAttribute('title', 'Settings');
+    translated.setAttribute('placeholder', 'Cancel');
+    translated.setAttribute('aria-label', 'Cancel');
+    const added = f.element('button', 'New Conversation');
+    await delay(0);
+    assert.equal(f.notifications - before, 2); // one batch of app mutations and one batch of localized writes
+    assert.equal(placeholder.textContent, '设置');
+    assert.equal(changed.textContent, '工作区');
+    assert.equal(translated.textContent, '重试');
+    assert.equal(translated.getAttribute('title'), '设置');
+    assert.equal(translated.getAttribute('placeholder'), '取消');
+    assert.equal(translated.getAttribute('aria-label'), 'Cancel');
+    assert.equal(added.textContent, '新建对话');
+    f.win.dispatchEvent(new Event('pagehide'));
+    assert.equal(f.observers.size, 0);
+    translated.firstChild.data = 'Cancel';
+    assert.equal(f.element('p', 'Settings').textContent, 'Settings');
+    await delay(0);
+    assert.equal(translated.textContent, 'Cancel');
+
+    const g = fixture({ freezeYield: true });
+    for (let i = 0; i < 1300; i++) g.element('p', 'Settings');
+    installZhCnPreload(g.win);
+    await delay(0);
+    assert.equal(g.paused.size, 1);
+    assert.equal(g.veiled(), true);
+    await delay(120);
+    assert.equal(g.veiled(), false);
+    g.win.dispatchEvent(new Event('pagehide'));
+    assert.equal(g.paused.size, 0);
+    assert.equal(g.observers.size, 0);
+}
+async function performanceTest() {
+    const f = fixture();
+    const values = ['Settings', '5m ago', 'Thought for 19s', 'Failed to resolve folder: Demo (offline)'];
+    const nodes = Array.from({ length: 3200 }, (_, i) =>
+        f.element('span', i % 4 === 3 ? `Unknown host message ${i}.` : values[i % 4]));
+    const finalNode = f.element('span', 'Settings');
+    const start = performance.now();
+    const dispose = installZhCnPreload(f.win);
+    while (finalNode.textContent !== '设置' && performance.now() - start < 200) await delay(1);
+    const elapsed = performance.now() - start;
+    assert.equal(finalNode.textContent, '设置');
+    nodes.forEach((node, i) => assert.equal(node.textContent,
+        i % 4 === 3 ? `Unknown host message ${i}.` : ['设置', '5 分钟前', '已思考 19 秒'][i % 4]));
+    assert.ok(elapsed < 200, `took ${elapsed.toFixed(1)} ms`);
+    console.log(`3200 nodes: ${elapsed.toFixed(1)} ms (V8 ${process.versions.v8})`);
+    dispose();
+}
+async function templateSamples() {
+    const f = fixture();
+    const samples = JSON.parse(fs.readFileSync(0, 'utf8')).filter(rule => !rule.scope).map(rule => {
+        const result = rule.expected ?? rule.sample.replace(new RegExp(rule.pattern, 'u'), rule.replacement);
+        assert.notEqual(result, rule.sample, rule.pattern);
+        return [f.element('span', rule.sample), result];
+    });
+    for (const [source, expected] of [
+        ['0 tools enabled', '已启用 0 个工具'],
+        ['1 tool disabled', '已停用 1 个工具'],
+        ['Built-in Browser (Default)', '内置浏览器（默认）'],
+        ['External Browser (Default)', '外部浏览器（默认）'],
+        ['New Tab (Default)', '新标签页（默认）'],
+        ['Project: 我的项目', '项目：我的项目'],
+        ['Failed to delete project', '删除项目失败'],
+        ['Failed to delete workspace', '删除工作区失败'],
+        ['Server URL', '服务器 URL'],
+    ]) samples.push([f.element('span', source), expected]);
+    for (const source of [
+        'Connect API', 'Open RFC', 'Connect Open RFC', 'Open example.md',
+        'Draft notes (Default)', 'Draft notes (experimental)', 'Version history', 'Show several More',
+        'Unfold lines here-there', 'Failed to load page Settings: Unknown error',
+        'Started the build.', 'Configure what the agent can do in local and any other type of conversations.',
+    ]) samples.push([f.element('span', source), source]);
+    const dispose = installZhCnPreload(f.win);
+    while (f.veiled()) await delay(1);
+    for (const [node, result] of samples) assert.equal(node.textContent, result);
+    dispose();
+}
+async function nameSlots() {
+    const f = fixture();
+    const { element } = f;
+    const names = ['file-title-name', 'automation-name', 'voice-picker-name', 'voice-settings-name',
+        'webview-download-filename', 'webview-download-open', 'ssh-config-file-name'];
+    for (const id of names) {
+        element('span', 'Cancel', { 'data-testid': id, title: 'Settings' });
+    }
+    const voiceEmpty = element('span', 'Not set', { 'data-testid': 'voice-settings-name' });
+    const nameField = element('input', undefined, {
+        'data-testid': 'new-sidecar-name', value: 'Cancel', title: 'Settings', placeholder: 'Untitled',
+    });
+    const alternateNameField = element('input', undefined, {
+        'data-testid': 'new-sidecar-name', value: 'Open RFC', placeholder: 'Enter automation name...',
+    });
+    const projectRow = element('button', undefined, { 'data-project-name': 'Cancel' });
+    const projectName = element('span', 'Cancel', { title: 'Cancel · This computer' }, projectRow);
+    const conflictingProject = element('div', undefined, { 'data-project-name': 'Project Settings' });
+    const projectAction = element('button', 'Project Settings', {
+        title: 'Project Settings', 'data-testid': 'project-selector-item-settings',
+    }, conflictingProject);
+    const controls = [element('button', 'Open Antigravity IDE'), element('button', 'Open IDE'), element('button', 'Connect')];
+    const dispose = installZhCnPreload(f.win);
+    while (f.veiled()) await delay(1);
+    for (const id of names) {
+        const [node] = f.doc.querySelectorAll(`[data-testid="${id}"]`);
+        assert.equal(node.textContent, 'Cancel', id);
+        assert.equal(node.getAttribute('title'), 'Settings', id);
+        node.firstChild.data = 'Open IDE';
+        node.setAttribute('title', 'Connect');
+    }
+    assert.equal(voiceEmpty.textContent, '未设置');
+    voiceEmpty.firstChild.data = 'Cancel';
+    assert.equal(nameField.getAttribute('value'), 'Cancel');
+    assert.equal(nameField.getAttribute('title'), 'Settings');
+    assert.equal(nameField.getAttribute('placeholder'), '未命名');
+    assert.equal(alternateNameField.getAttribute('value'), 'Open RFC');
+    assert.equal(alternateNameField.getAttribute('placeholder'), '输入自动化名称…');
+    assert.equal(projectName.textContent, 'Cancel');
+    assert.equal(projectName.getAttribute('title'), 'Cancel · This computer');
+    assert.equal(projectAction.textContent, '项目设置');
+    assert.equal(projectAction.getAttribute('title'), '项目设置');
+    assert.deepEqual(controls.map(node => node.textContent), ['打开 Antigravity IDE', '打开 IDE', '连接']);
+    await delay(0);
+    assert.equal(voiceEmpty.textContent, 'Cancel');
+    for (const id of names) {
+        const [node] = f.doc.querySelectorAll(`[data-testid="${id}"]`);
+        assert.equal(node.textContent, 'Open IDE', id);
+        assert.equal(node.getAttribute('title'), 'Connect', id);
+    }
+    dispose();
+}
+
+async function splitSlots() {
+    const f = fixture();
+    const { element } = f;
+    const text = value => { const tmp = element('span', value); const node = tmp.firstChild; tmp.remove(); return node; };
+    const ssh = element('section', undefined, { 'data-testid': 'ssh-connect-dialog' });
+    const noHosts = element('p', 'No hosts in ', undefined, ssh);
+    const configPath = noHosts.appendChild(text('C:/Users/me/.ssh/config'));
+    noHosts.appendChild(text(' yet. Type one above.'));
+    const skillDialog = element('section', undefined, { 'data-testid': 'replace-skill-modal' });
+    const replaceSkill = element('div', 'A personal skill named ', undefined, skillDialog);
+    const skillId = element('strong', 'Cancel', undefined, replaceSkill);
+    replaceSkill.appendChild(text(' already exists. Replace it with the selected folder?'));
+    const indexedSection = element('section', undefined, { 'data-testid': 'trigger-cel-indexed-section' });
+    const explain = element('span', '— specify at least one user, team, component, or resource (joined with ', undefined, indexedSection);
+    const operator = element('code', '&&', undefined, explain);
+    explain.appendChild(text(')'));
+    const outside = element('p', 'No hosts in ');
+    outside.appendChild(text('Settings'));
+    outside.appendChild(text(' yet. Type one above.'));
+    const dispose = installZhCnPreload(f.win);
+    while (f.veiled()) await delay(1);
+    assert.equal(noHosts.textContent, '配置文件 C:/Users/me/.ssh/config 中尚无主机。请在上方输入主机名。');
+    assert.equal(replaceSkill.textContent, '已存在名为“Cancel”的个人技能。要用所选文件夹替换它吗？');
+    assert.equal(explain.textContent, '— 至少指定一个用户、团队、组件或资源（使用 && 连接）');
+    assert.equal(outside.firstChild.data, 'No hosts in ');
+    assert.equal(outside.lastChild.data, ' yet. Type one above.');
+    assert.equal(operator.textContent, '&&');
+    configPath.data = 'Cancel';
+    skillId.firstChild.data = 'Settings';
+    await delay(0);
+    assert.equal(noHosts.textContent, '配置文件 Cancel 中尚无主机。请在上方输入主机名。');
+    assert.equal(skillId.textContent, 'Settings');
+    dispose();
+}
+
+const cases = { controls, isolation, hydration, mixedSlots, nameSlots, splitSlots, phase5Settings, phase5QuotaAndDanger, phase5Catalog, phase6Replay, phase6Slots, v239Delta, indexOrder, performance: performanceTest, templates: templateSamples };
+cases[process.argv[3]]().catch(error => { console.error(error); process.exitCode = 1; });
+async function mixedSlots() {
+    const f = fixture();
+    const { element } = f;
+    const testId = id => ({ 'data-testid': id });
+    const turn = element('div', undefined, { ...testId('agent-response'), 'data-quotable': 'true' });
+    const bubble = element('div', undefined, testId('agent-message-bubble'), turn);
+    const error = element('div', 'Something went wrong.', { class: 'text-error text-base select-text' }, bubble);
+    const compacted = element('span', 'The conversation was compacted while generating this response.', {}, bubble);
+    const footer = element('button', 'Retry', {}, bubble);
+    const md = element('div', undefined, { 'data-markdown-root': '' }, bubble);
+    const raw = [element('p', 'Something went wrong.', {}, md), element('code', 'Settings', {}, md),
+        element('blockquote', 'Settings', {}, md), element('div', 'Settings', { class: 'markdown-frontmatter' }, bubble),
+        element('div', 'Settings', { 'data-quotable': 'true' }, bubble)];
+    const content = element('div', undefined, testId('commentable-content'));
+    raw.push(element('div', 'Settings', {}, content));
+    raw.push(element('div', 'Delete', { 'data-line-number': '1' }, content));
+    const controls = element('div', undefined, { 'data-find-ignore': 'true' }, content);
+    const box = element('div', undefined, { ...testId('comment-box'), 'data-find-ignore': 'true' }, controls);
+    const commentControls = ['Add Comment', 'Comment (2)', 'Delete', 'Cancel'].map((text, index) =>
+        element('button', text, { 'aria-label': 'Cancel' }, index === 1 ? controls : box));
+    const submit = element('button', 'Submit', testId('comment-box-submit'), box);
+    const editor = element('textarea', 'Settings', { value: 'Settings', placeholder: 'Leave a comment' }, controls);
+    editor.value = 'Cancel';
+    const feed = element('div', undefined, testId('feed-reply'));
+    const replyText = 'Reply, or approve with changes…';
+    const reply = element('textarea', 'Settings', { placeholder: replyText, 'aria-label': replyText, value: 'Settings' }, feed);
+    reply.value = 'Cancel';
+    const alert = element('div', 'Something went wrong.', { role: 'alert' }, feed);
+    const unmounted = element('button', replyText, testId('feed-reply-placeholder'));
+    const quote = (name, prop, unloaded = false) => {
+        const block = element(unloaded ? 'div' : 'button', undefined, { ...testId('session-message-quote-block'),
+            'data-reply-to': 'reply-1', ...(unloaded && { 'data-quote-unloaded': 'true' }) }, bubble);
+        const label = element('span', name, { class: unloaded ? 'italic' : 'truncate font-medium' }, block);
+        if (!unloaded) {
+            block.__reactFiber$fixture = { return: { memoizedProps: { showQuoteBlock: true, quotedSenderLabel: prop } } };
+            raw.push(element('span', 'Settings', { class: 'truncate text-muted-foreground' }, block));
+        }
+        return label;
+    };
+    const unloaded = quote('Quoted message', undefined, true);
+    const fallback = quote('Message', '');
+    const names = [quote('Alex', 'Alex'), quote('Message', 'Message'), quote('Settings', 'Settings'),
+        quote('Message', undefined)];
+    const native = element('input', undefined, { placeholder: 'Type your own answer', value: 'Cancel' });
+    const option = element('option', 'Settings', {}, element('select'));
+    const toolbar = element('div', undefined, { class: 'pdf-toolbar' });
+    const zoom = element('button', undefined, { title: 'Zoom In', 'data-tooltip': 'Zoom In', 'data-tooltip-id': 'Zoom In' }, toolbar);
+    const unrelated = element('button', undefined, { 'data-tooltip': 'Zoom In', 'data-tooltip-id': 'Zoom In' });
+    const thinking = element('button', 'Thought Process', testId('thinking-collapsible-trigger'), turn);
+    const duration = element('button', 'Thought for 12s', testId('thinking-collapsible-trigger'));
+    raw.push(element('div', 'Thought Process', { 'data-markdown-root': '' }, turn));
+    raw.push(element('div', 'Thought Process', testId('session-live-thinking-body'), turn));
+    const effort = element('span', 'Extra High', { ...testId('model-selector-effort-option'), 'data-effort': 'xhigh' });
+    const modelTrigger = element('button', undefined, testId('model-selector-trigger'));
+    const modelLabel = element('span', 'Gemini 4', {}, modelTrigger);
+    const effortTrigger = element('span', 'Extra High', { class: 'opacity-70' }, modelLabel);
+    raw.push(element('span', 'Extra High'));
+    const frame = element('iframe', undefined, { title: 'Settings' });
+    raw.push(element('p', 'Settings', {}, frame));
+    const cards = ['Build me a web app', 'Add a Gemini feature to my app',
+        'Bring over my setup from other Agentic Developer Tools'].map(x => element('button', x));
+    const terms = element('div', 'By using this app, you agree to its');
+    const link = element('a', 'Terms of Service', { href: 'https://antigravity.google/terms' }, terms);
+    const business = element('div', 'For Antigravity Business consumption options, see');
+    const docs = element('a', 'documentation', { href: 'https://antigravity.google/docs/enterprise' }, business);
+    const disclaimerText = 'Google does not control the availability or functionality of third party developer tools. ' +
+        'Your data from third party developer tools connected to your Antigravity instance may be shared with Google. ' +
+        'Google will protect any such data in accordance with the Google Privacy Policy, found here: ';
+    const disclaimer = element('p', disclaimerText, testId('third-party-tools-disclaimer'));
+    const policyAnchor = element('a', 'https://policies.google.com/privacy',
+        { href: 'https://policies.google.com/privacy' }, disclaimer);
+    const original = raw.map(node => node.textContent);
+    const previousDocument = global.document;
+    global.document = f.doc;
+    const dispose = installZhCnPreload(f.win, { executeInMainWorld: ({ func, args }) => func(...args) });
+    await delay(0);
+    assert.equal(error.textContent, '出了点问题。');
+    assert.equal(compacted.textContent, '生成此回复时，对话已被压缩。');
+    assert.equal(footer.textContent, '重试');
+    assert.deepEqual(commentControls.map(node => node.textContent), ['添加评论', '评论（2）', '删除', '取消']);
+    assert.equal(commentControls.at(-1).getAttribute('aria-label'), 'Cancel');
+    assert.equal(submit.textContent, '提交');
+    for (const textarea of [editor, reply]) {
+        assert.equal(textarea.value, 'Cancel');
+        assert.equal(textarea.getAttribute('value'), 'Settings');
+        assert.equal(textarea.textContent, 'Settings');
+    }
+    assert.equal(reply.getAttribute('placeholder'), '回复，或提出修改后批准…');
+    assert.equal(reply.getAttribute('aria-label'), replyText);
+    assert.equal(alert.textContent, '出了点问题。');
+    assert.equal(unmounted.textContent, '回复，或提出修改后批准…');
+    assert.equal(unloaded.textContent, '已引用消息');
+    assert.equal(fallback.textContent, '消息');
+    assert.deepEqual(names.map(node => node.textContent), ['Alex', 'Message', 'Settings', 'Message']);
+    assert.equal(native.getAttribute('placeholder'), '输入你自己的答案');
+    assert.equal(native.getAttribute('value'), 'Cancel');
+    assert.equal(option.textContent, 'Settings');
+    assert.equal(frame.getAttribute('title'), 'Settings');
+    assert.equal(zoom.getAttribute('title'), '放大');
+    assert.equal(zoom.getAttribute('data-tooltip'), '放大');
+    for (const node of [zoom, unrelated]) assert.equal(node.getAttribute('data-tooltip-id'), 'Zoom In');
+    assert.equal(unrelated.getAttribute('data-tooltip'), 'Zoom In');
+    assert.equal(thinking.textContent, '思考过程');
+    assert.equal(duration.textContent, '已思考 12 秒');
+    assert.equal(effort.textContent, '极高');
+    assert.equal(effortTrigger.textContent, '极高');
+    assert.equal(effort.getAttribute('data-effort'), 'xhigh');
+    assert.deepEqual(raw.map(node => node.textContent), original);
+    assert.deepEqual(cards.map(node => node.textContent), ['帮我构建一个 Web 应用', '为我的应用添加 Gemini 功能',
+        '迁移我在其他智能体开发工具中的配置']);
+    assert.equal(terms.firstChild.data, '使用此应用即表示你同意其');
+    assert.equal(terms.firstChild.nextSibling, link);
+    assert.equal(link.getAttribute('href'), 'https://antigravity.google/terms');
+    assert.equal(business.firstChild.data, '有关 Antigravity Business 的用量选项，请参阅');
+    assert.equal(business.firstChild.nextSibling, docs);
+    assert.equal(docs.textContent, '文档');
+    assert.equal(docs.getAttribute('href'), 'https://antigravity.google/docs/enterprise');
+    assert.match(disclaimer.firstChild.data, /^Google 无法控制/);
+    assert.equal(disclaimer.firstChild.nextSibling, policyAnchor);
+    assert.equal(policyAnchor.textContent, policyAnchor.getAttribute('href'));
+
+    commentControls[1].firstChild.data = 'Comment (3)';
+    const inserted = element('button', 'Cancel', {}, controls);
+    raw[0].firstChild.data = 'Retry';
+    raw[0].setAttribute('title', 'Settings');
+    reply.setAttribute('placeholder', 'Type your own answer');
+    reply.setAttribute('aria-label', 'Cancel');
+    zoom.setAttribute('data-tooltip', 'Zoom In');
+    unrelated.setAttribute('data-tooltip', 'Zoom Out');
+    await delay(0);
+    assert.equal(commentControls[1].textContent, '评论（3）');
+    assert.equal(inserted.textContent, '取消');
+    assert.equal(raw[0].textContent, 'Retry');
+    assert.equal(raw[0].getAttribute('title'), 'Settings');
+    assert.equal(reply.getAttribute('placeholder'), '输入你自己的答案');
+    assert.equal(reply.getAttribute('aria-label'), 'Cancel');
+    assert.equal(zoom.getAttribute('data-tooltip'), '放大');
+    assert.equal(unrelated.getAttribute('data-tooltip'), 'Zoom Out');
+    dispose();
+    global.document = previousDocument;
+}
+async function indexOrder() {
+    const f = fixture();
+    const templates = [
+        { pattern: '^Hello (\\d{1,2}) things$', replacement: 'first $1' },
+        { pattern: '^(Hello 12) things$', replacement: 'second $1' },
+        { pattern: '^Whatever|Welcome$', replacement: 'fallback' },
+        { pattern: '^Welcome (home)$', replacement: 'fourth $1' },
+        { pattern: '^(\\d{1,2}) cats$', replacement: 'fifth $1' },
+        { pattern: '^Start (ok)$', replacement: 'sixth $1' },
+        { pattern: '^Tail (ok) \\+\\?', replacement: 'seventh $1' },
+        { pattern: '^(a|b)\\d{1,2} End!', replacement: 'eighth $1' },
+    ];
+    const source = ['Hello 12 things', 'Welcome home', 'Welcome', '12 cats', '123 cats',
+        'Start ok', 'Tail ok +?', 'a2 End!', 'Whatever else'];
+    const nodes = source.map(text => f.element('span', text));
+    const dispose = installZhCnPreload(f.win, { dictionary: {}, templates });
+    await delay(0);
+    const linear = text => {
+        for (const { pattern, replacement } of templates) {
+            const regex = new RegExp(pattern, 'u');
+            if (regex.test(text)) return text.replace(regex, replacement);
+        }
+        return text;
+    };
+    assert.deepEqual(nodes.map(node => node.textContent), source.map(linear));
+    dispose();
+}
+
+
+async function phase5Settings() {
+    const f = fixture();
+    const el = f.element;
+    const portal = el('div', undefined, { 'data-base-ui-portal': '' });
+    const modal = el('div', undefined, { role: 'dialog', class: 'agy-dialog settings-modal-container' }, portal);
+    el('div', undefined, { 'data-testid': 'settings-sidebar' }, modal);
+    const content = el('div', undefined, {}, modal);
+    const expected = [];
+    const add = (tag, source, target, attrs, parent) => {
+        const node = el(tag, source, attrs, parent);
+        expected.push([node, target]);
+        return node;
+    };
+    const options = el('div', undefined, { role: 'group', 'data-slot': 'toggle-group' }, content);
+    for (const [source, target] of [
+        ['Queue', '排队'], ['Default', '默认'], ['Verbose', '详细'], ['Strong', '高对比度'],
+        ['Narrow', '窄'], ['Wide', '宽'], ['Fill', '铺满'], ['Send Immediately', '立即发送'],
+        ['Bottom Panel', '底部面板'], ['Google Sans', 'Google Sans'],
+    ]) {
+        add('button', source, target, { 'aria-pressed': 'false' }, options);
+    }
+    for (const [source, target] of [
+        ['Give Feedback', '提供反馈'], ['Provide Feedback', '提供反馈'],
+        ['Send after the current tool call.', '在当前工具调用结束后发送。'],
+        ['Queue until after the current turn.', '排队等待，直到当前轮次结束后发送。'],
+        ['Press Ctrl+Enter to send, Enter for a new line.', '按 Ctrl+Enter 发送，按 Enter 换行。'],
+        ['Block all browser JavaScript execution.', '禁止执行任何浏览器 JavaScript。'],
+        ['Alt+Enter Queues after the turn', 'Alt+Enter 排队，当前轮次结束后发送'],
+        ['External Browser', '外部浏览器'],
+    ]) add('span', source, target, { role: 'tooltip' }, content);
+
+    const trigger = el('button', undefined, {
+        class: 'agy-select-trigger capitalize', 'aria-labelledby': 'theme-preset-label-1 dropdown-value-1',
+        'aria-expanded': 'false',
+    }, content);
+    add('span', 'Default Dark', '默认深色', { id: 'dropdown-value-1' }, trigger);
+    const popupPortal = el('div', undefined, { 'data-base-ui-portal': '' }, portal);
+    const popup = el('div', undefined, { 'data-select-popup': '', role: 'listbox', id: 'settings-options' }, popupPortal);
+    for (const [source, target] of [
+        ['Default', '默认'], ['Strong', '高对比度'], ['Default Light', '默认浅色'],
+        ['Legacy Dark', '经典深色'], ['Legacy Light', '经典浅色'], ['Catppuccin', 'Catppuccin'],
+        ['Dracula', 'Dracula'], ['Tokyo Night', 'Tokyo Night'],
+    ]) add('div', source, target, { role: 'option', 'data-value': source }, popup);
+    const foreign = el('div', undefined, { 'data-select-popup': '', role: 'listbox', id: 'branch-options' }, popupPortal);
+    const native = el('select', undefined, { class: 'absolute inset-0 h-full w-full cursor-pointer opacity-0' }, content);
+    const nativeOption = add('option', 'Default', '默认', { value: 'Default' }, native);
+    add('option', 'Default', 'Default', {}, native);
+    const hooks = el('select', undefined, { class: 'p-1 border rounded-md bg-muted text-foreground' }, content);
+    add('option', 'All tools (*)', '所有工具（*）', { value: '*' }, hooks);
+    for (const word of ['Default', 'Strong', 'Queue', 'Fill']) {
+        add('code', word, word, {}, content);
+        add('code', word, word, {});
+        add('span', word, word, { 'data-testid': 'branch-pill-label' });
+        add('div', word, word, { 'data-testid': 'branch-option', role: 'option' }, foreign);
+        add('button', word, word, { class: 'agy-select-trigger' });
+        add('div', word, word, { role: 'option' }, foreign);
+        add('span', word, word, {}, content);
+    }
+    const scopedHelp = add('button', undefined, '', { 'aria-label': 'Strong' }, options);
+    const foreignHelp = add('button', undefined, '', { 'aria-label': 'Strong' });
+    for (const [id, model] of [['orchestrator-model', 'Gemini 4 Neon'], ['orchestrator-executor-model', 'Gemini 4 Hydrogen']]) {
+        const row = el('div', undefined, { 'data-testid': id }, content);
+        const trigger = el('button', undefined, { class: 'agy-select-trigger' }, row);
+        const value = el('span', undefined, { id: `orchestrator-picker-value-${id}` }, trigger);
+        add('span', model, model, { class: 'min-w-0 truncate' }, value);
+        add('span', 'Extra High', '极高', { class: 'shrink-0 opacity-70' }, value);
+        add('span', 'Extra High', 'Extra High', { class: 'min-w-0 truncate' }, value);
+        add('span', 'Queue', 'Queue', { class: 'min-w-0 truncate' }, value);
+        add('span', 'Settings', 'Settings', { class: 'min-w-0 truncate' }, value);
+    }
+    const dispose = installZhCnPreload(f.win);
+    await delay(30);
+    assert.equal(popup.firstChild.textContent, 'Default');
+    trigger.setAttribute('aria-controls', 'settings-options');
+    trigger.setAttribute('aria-expanded', 'true');
+    await delay(0);
+    for (const [node, target] of expected) assert.equal(node.textContent, target);
+    assert.equal(nativeOption.getAttribute('value'), 'Default');
+    assert.equal(scopedHelp.getAttribute('aria-label'), '高对比度');
+    assert.equal(foreignHelp.getAttribute('aria-label'), 'Strong');
+    dispose();
+}
+
+async function phase5QuotaAndDanger() {
+    const f = fixture();
+    const prefix = 'You have used some of your';
+    const rows = new Map([
+        ['Gemini Models', 'Gemini 模型'], ['Claude and GPT Models', 'Claude 与 GPT 模型'],
+        ['Weekly Limit Remaining', '每周额度剩余'], ['five hour limit remaining', '5 小时额度剩余'],
+        ['Daily Limit Remaining', '每日额度剩余'], ['Monthly Limit Remaining', '每月额度剩余'],
+        [`${prefix} weekly limit, it will fully refresh in 4 days, 7 hours.`, '您已使用部分每周额度，将在 4 天 7 小时后完全重置。'],
+        [`${prefix} 5-hour limit, it will fully refresh in 4 hours, 4 minutes.`, '您已使用部分 5 小时额度，将在 4 小时 4 分钟后完全重置。'],
+        [`${prefix} daily limit, it will fully refresh in 1 minute and 1 second.`, '您已使用部分每日额度，将在 1 分钟 1 秒后完全重置。'],
+        [`${prefix} monthly limit, it will fully refresh in 1 day, 1 hour, 2 minutes, and 3 seconds.`, '您已使用部分每月额度，将在 1 天 1 小时 2 分钟 3 秒后完全重置。'],
+        ['Resets in <1m', '将在 1 分钟内重置'], ['Resets in 2d 5h', '将在 2 天 5 小时后重置'],
+        ['Resets in 2d', '将在 2 天后重置'], ['Resets in 4h 4m', '将在 4 小时 4 分钟后重置'],
+        ['Resets in 4h', '将在 4 小时后重置'], ['Resets in 7m', '将在 7 分钟后重置'],
+        ['Delete project', '删除项目'], ['Copy Link', '复制链接'], ['No plugins found', '未找到插件'],
+        ['External Browser (Default)', '外部浏览器（默认）'], ['3 running subagents', '3 个运行中的子智能体'],
+        ['Push failed', '推送失败'], ['Waiting for approval to run (unsandboxed): build.ps1', '正在等待批准在沙盒外运行：build.ps1'],
+        ['Waiting for approval to access', '正在等待批准访问'],
+    ]);
+    const expected = Array.from(rows, ([source, target]) => [f.element('span', source), target]);
+    function row(hasAction) {
+        const row = f.element('div');
+        const description = f.element('span', undefined, { class: 'text-sm text-muted-foreground whitespace-pre-wrap' }, f.element('div', undefined, {}, row));
+        if (hasAction) {
+            const button = f.element('button', 'Delete ', { 'data-testid': 'delete-project-button' }, f.element('div', undefined, {}, row));
+            f.text('Project', button);
+            expected.push([button, '删除项目']);
+        }
+        return f.element('span', undefined, {}, description);
+    }
+    for (const [name, count, target, split] of [
+        ['Settings', '3 active conversations', '永久删除 Settings，同时包含 3 个活跃对话。', true],
+        ['Delete project', '1 active conversation and 2 archived conversations', '永久删除 Delete project，同时包含 1 个活跃对话和 2 个已归档对话。', false],
+        ['Copy Link', '2 active conversations, 1 archived conversation', '永久删除 Copy Link，同时包含 2 个活跃对话和 1 个已归档对话。', true],
+        ['Default', '1 archived conversation', '永久删除 Default，同时包含 1 个已归档对话。', false],
+        ['Queue', null, '永久删除 Queue。', true],
+    ]) {
+        const span = row(true);
+        f.text(split ? 'Permanently delete' : 'Permanently delete ', span);
+        if (split) f.text(' ', span);
+        const nameNode = f.element('strong', name, {}, span);
+        if (count) {
+            f.text(' including ', span);
+            f.element('strong', count, {}, span);
+        }
+        f.text('.', span);
+        expected.push([span, target], [nameNode, name]);
+    }
+    const flattened = row(true);
+    f.text('Permanently delete demo including 3 active conversations.', flattened);
+    expected.push([flattened, '永久删除 demo，同时包含 3 个活跃对话。']);
+    const unrelated = row(false);
+    f.text('Permanently delete demo including 3 active conversations.', unrelated);
+    expected.push([unrelated, 'Permanently delete demo including 3 active conversations.']);
+    const dispose = installZhCnPreload(f.win);
+    await delay(30);
+    for (const [node, target] of expected) assert.equal(node.textContent, target);
+    dispose();
+}
+
+async function phase5Catalog() {
+    const f = fixture();
+    const expected = [
+        ['Unlock the power of agent swarms.', '释放多智能体集群协同的强大能力。'],
+        ['Search, upload, download, and share files.', '搜索、上传、下载和共享文件。'],
+        ['Check availability, schedule events, and RSVP.', '查看空闲时段、安排日程并回复邀请。'],
+        ['Using the Google Antigravity Python SDK to build AI agents', '使用 Google Antigravity Python SDK 构建 AI 智能体。'],
+        ["Connect Harvey's legal AI to Antigravity for general legal Q&A, Vault project document analysis, and specialized knowledge source research.", '将 Harvey 的法律 AI 接入 Antigravity，用于日常法律问答、Vault 项目文档分析及专业知识库检索。'],
+        ["ONLY for the native-swarm worker whose brief says it is the narrator. It watches the board and keeps the facts behind the user's Overview (view.json) current. Coordinators and other workers: do not load this.", '仅供任务说明指定为记录员的集群工作智能体使用。跟踪消息板，确保用户「概览」所用的事实记录（view.json）保持最新。协调者和其他工作智能体请勿加载。'],
+        ['Google Drive', 'Google Drive'], ['Google Calendar', 'Google Calendar'],
+        ['Google Antigravity SDK', 'Google Antigravity SDK'], ['codex-commander.md', 'codex-commander.md'],
+    ].map(([source, target]) => [f.element('span', source), target]);
+    const ruleContent = f.element('div', undefined, { class: 'markdown-body' });
+    const excerpt = f.element('p', 'Unlock the power of agent swarms.', {}, ruleContent);
+    expected.push([excerpt, 'Unlock the power of agent swarms.']);
+    const dispose = installZhCnPreload(f.win);
+    await delay(30);
+    for (const [node, target] of expected) assert.equal(node.textContent, target);
+    dispose();
+}
+
+
+// The 42 cases recorded by the Phase 6A offline replay, with Phase 6B expectations.
+async function phase6Replay() {
+    const f = fixture();
+    const { element: el } = f;
+    const id = name => ({ 'data-testid': name });
+    const row = el('button', undefined, id('model-selector-item'));
+    const label = el('span', undefined, id('model-selector-row-label'), row);
+    const group = el('button', undefined, id('model-selector-effort-group-row'));
+    const trigger = el('button', undefined, id('model-selector-trigger'));
+    const triggerLabel = el('span', undefined, {}, trigger);
+    const branch = el('button', undefined, id('branch-option'));
+    const checks = [
+        [el('span', 'Gemini 4 Neon Medium', { class: 'truncate' }, label), 'Gemini 4 Neon 中'],
+        [el('span', 'Gemini 4 Hydrogen Extra High', { class: 'truncate' }, el('span', undefined, id('model-selector-row-label'), row)), 'Gemini 4 Hydrogen 极高'],
+        [el('span', 'New', {}, label), '新'],
+        [el('span', 'Default', id('model-selector-effort-group'), group), 'Default'],
+        [el('span', 'Medium', { class: 'shrink-0 opacity-70' }, group), '中'],
+        [el('span', 'Extra High', id('model-selector-effort-option')), '极高'],
+        [el('span', 'Orchestrator'), '协调代理'],
+        [el('span', 'Gemini 4 Neon Extra High', id('model-selector-orchestrator-model')), 'Gemini 4 Neon 极高'],
+        [el('span', 'Default (Gemini Pro)', id('model-selector-orchestrator-model')), '默认（Gemini Pro）'],
+        [el('span', ' Extra High', { class: 'opacity-70' }, triggerLabel), ' 极高'],
+        [el('span', ' Extra High · 1M', { class: 'opacity-70' }, triggerLabel), ' 极高 · 1M'],
+        [el('span', ' Gemini 4 Neon Extra High', { class: 'opacity-70' }, triggerLabel), ' Gemini 4 Neon 极高'],
+        [el('button', undefined, { 'data-tooltip': 'Close' }), '关闭', 'data-tooltip'],
+        [el('button', undefined, { 'aria-label': 'Close' }), '关闭', 'aria-label'],
+        [el('button', undefined, { title: 'Close' }), '关闭', 'title'],
+        [el('span', 'New', {}, branch), 'New'],
+        [el('span', 'Worktree', {}, branch), 'Worktree'],
+    ];
+    for (const [value, expected] of [
+        ["Weekly limit", "每周额度"],
+        ["Daily limit", "每日额度"],
+        ["Monthly limit", "每月额度"],
+        ["5h limit", "5 小时额度"],
+        ["1d limit", "1 天限额"],
+        ["10m limit", "10 分钟限额"],
+        ["15s limit", "15 秒限额"],
+        ["Resets in 4d 7h", "将在 4 天 7 小时后重置"],
+        ["Resets in 4h", "将在 4 小时后重置"],
+        ["Resets in <1m", "将在 1 分钟内重置"],
+        ["Weekly limit, resets in 4d 7h", "每周限额，4 天 7 小时后重置"],
+        ["5h limit, resets in 4h", "5 小时限额，4 小时后重置"],
+        ["5h limit, resets in <1m", "5 小时限额，不到 1 分钟后重置"],
+        ["Weekly Limit Remaining", "每周额度剩余"],
+        ["Five Hour Limit Remaining", "5 小时额度剩余"],
+        ["Gemini Models", "Gemini 模型"],
+        ["Claude and GPT models", "Claude 与 GPT 模型"],
+        ["You have used some of your weekly limit, it will fully refresh in 4 days, 7 hours.", "您已使用部分每周额度，将在 4 天 7 小时后完全重置。"],
+        ["Claude in Chrome", "Claude in Chrome"],
+        ["Default (Gemini Pro)", "默认（Gemini Pro）"],
+        ["The Orchestrator’s own planner", "协调代理自身的规划器"],
+        ["New", "新建"],
+        ["Experimental", "Experimental"],
+        ["Preview", "预览"],
+        ["Beta", "Beta"],
+    ]) checks.push([el('span', value), expected]);
+    assert.equal(checks.length, 42);
+    const dispose = installZhCnPreload(f.win);
+    await delay(25);
+    for (const [node, expected, attr] of checks) assert.equal(attr ? node.getAttribute(attr) : node.textContent, expected);
+    dispose();
+}
+
+async function phase6Slots() {
+    const f = fixture();
+    const { element: el } = f;
+    const id = name => ({ 'data-testid': name });
+    const checks = [];
+    const text = (node, value) => f.text(value, node);
+    const add = (tag, source, target, attrs, parent) => {
+        const node = el(tag, source, attrs, parent);
+        checks.push([node, target]);
+        return node;
+    };
+    const attr = (node, key, expected) => checks.push([node, expected, key]);
+    const settings = el('div', undefined, { class: 'settings-modal-container' });
+    const toggle = el('div', undefined, { 'data-slot': 'toggle-group' }, settings);
+    for (const [label, expected] of [['Auto', '自动'], ['On', '开启'], ['Off', '关闭'], ['Yes', '是'], ['No', '否'],
+        ['Active', '活跃'], ['Local', '本地'], ['Remote', '远程'], ['Worktree', '工作树'], ['Recommended', '推荐'],
+        ['Basic', '基本认证'], ['Cookie', 'Cookie'], ['Query', '查询参数'], ['Custom Header', '自定义请求头'],
+        ['External Browser', '外部浏览器'], ['Built-in Browser', '内置浏览器']]) add('button', label, expected, {}, toggle);
+    add('span', 'Default', '默认', id('link-context-menu-default-hint'));
+    add('span', 'Default', '默认', { class: 'rounded bg-muted uppercase tracking-wide' }, settings);
+    add('span', 'Active', '已启用', {}, el('div', undefined, id('api-keys-section'), settings));
+    add('span', 'Default', '默认', id('orchestrator-picker-value-display'));
+    const picker = el('span', undefined, { id: 'orchestrator-picker-value-empty' }, settings);
+    add('span', 'Default', '默认', { class: 'truncate' }, picker);
+    const customPicker = el('span', undefined, { id: 'orchestrator-picker-value-selected' }, settings);
+    add('span', 'Default', 'Default', { class: 'truncate' }, customPicker);
+    const pickerProps = { candidates: [], groupedModels: [], value: 0, defaultModel: undefined };
+    picker.__reactFiber$mock = { memoizedProps: pickerProps };
+    customPicker.__reactFiber$mock = { memoizedProps: { ...pickerProps, defaultModel: { value: 3, label: 'Default' } } };
+    const row = el('button', undefined, id('model-selector-item'));
+    const rowLabel = el('span', undefined, id('model-selector-row-label'), row);
+    add('span', 'Claude Sonnet 5.5 Medium', 'Claude Sonnet 5.5 中', { class: 'truncate' }, rowLabel);
+    for (const [badge, expected] of [['New', '新'], ['Experimental', '实验版'], ['Beta', '测试版'], ['Preview', '预览版']]) {
+        const badgeBody = el('div', undefined, { class: 'bg-secondary rounded-full' }, rowLabel);
+        add('span', badge, expected, {}, badgeBody);
+    }
+    add('span', 'Offloads routine steps to a faster executor. Same quality, fewer tokens used.',
+        '将常规步骤交给更快的执行模型，保持质量并减少 Token 消耗。', {}, rowLabel);
+    for (const [tag, attrs] of [['div', { class: 'rounded-full bg-secondary' }], ['span', {}]]) {
+        for (const [badge, expected] of [['New', '新'], ['Experimental', '实验版'], ['Beta', '测试版'], ['Preview', '预览版']]) {
+            const locked = el('div', undefined, id('model-selector-plan-locked-item'));
+            add('span', 'Gemini 4 Neon High', 'Gemini 4 Neon High', id('model-selector-row-label'), locked);
+            const badgeSlot = el('span', undefined, { class: 'ml-auto flex shrink-0' }, locked);
+            add(tag, badge, expected, attrs, badgeSlot);
+            add('span', ', not available, opens in your browser', '，不可用，在浏览器中打开', { class: 'sr-only' }, locked);
+        }
+    }
+    const locked = el('div', undefined, id('model-selector-plan-locked-item'));
+    const lockedLabel = el('span', undefined, id('model-selector-row-label'), locked);
+    add('span', 'Gemini 4 Neon High', 'Gemini 4 Neon High', { class: 'truncate' }, lockedLabel);
+    add('span', 'New', '新建', {}, locked);
+    const namedModel = el('div', undefined, id('model-selector-custom-item'));
+    const nameLabel = el('span', undefined, id('model-selector-row-label'), namedModel);
+    add('span', 'Gemini 4 Neon Medium', 'Gemini 4 Neon Medium', { class: 'truncate' }, nameLabel);
+    const editModel = el('button', undefined, { 'aria-label': 'Edit Model' }, namedModel);
+    attr(editModel, 'aria-label', '编辑模型');
+    add('span', 'Planner: Gemini 4 Neon High', '规划器：Gemini 4 Neon 高', id('model-selector-orchestrator-model'));
+    const orchestrator = el('button', undefined, id('model-selector-orchestrator'));
+    add('span', 'Orchestrator', '协调代理', {}, orchestrator);
+    add('span', "The Orchestrator's own planner", '协调代理自身的规划器', id('model-selector-orchestrator-model'), orchestrator);
+    add('div', 'New', '新', { class: 'bg-secondary rounded-full' }, orchestrator);
+    const triggerWithPlanner = el('button', undefined, id('model-selector-trigger'));
+    const triggerName = el('span', undefined, { class: 'text-ellipsis' }, triggerWithPlanner);
+    text(triggerName, 'Orchestrator');
+    el('span', ' Gemini 4 Neon High', { class: 'opacity-70' }, triggerName);
+    checks.push([triggerName, '协调代理 Gemini 4 Neon 高']);
+    const bestOfNTrigger = el('button', undefined, id('model-selector-trigger'));
+    add('span', '3 models selected', '已选中 3 个模型', { class: 'text-ellipsis' }, bestOfNTrigger);
+    const noModel = el('button', undefined, { ...id('model-selector-trigger'), 'data-model-label': 'No Model Selected',
+        'aria-label': 'Select model, current: No Model Selected' });
+    add('span', 'No Model Selected', '未选择模型', { class: 'text-ellipsis whitespace-nowrap' }, noModel);
+    attr(noModel, 'aria-label', '选择模型，当前模型：未选择模型');
+    attr(noModel, 'data-model-label', 'No Model Selected');
+    const noModelReadonly = el('button', undefined, { ...id('model-selector-trigger'), 'aria-label': 'Model: No Model Selected' });
+    attr(noModelReadonly, 'aria-label', '模型：未选择模型');
+    add('span', 'No Model Selected', 'No Model Selected', {}, noModel);
+    for (const label of ['Settings', 'Gemini 4 Neon', 'Gemini 4 Neon, Claude Sonnet 5.5']) {
+        const namedTrigger = el('button', undefined, { ...id('model-selector-trigger'), 'aria-label': `Select model, current: ${label}` });
+        add('span', label, label, { class: 'text-ellipsis whitespace-nowrap' }, namedTrigger);
+        attr(namedTrigger, 'aria-label', `选择模型，当前模型：${label}`);
+    }
+    const trigger = el('button', undefined, { ...id('model-selector-trigger'), 'data-model-label': 'Gemini 4 Neon Extra High · 1M',
+        'aria-label': 'Select model, current: Gemini 4 Neon Extra High · 1M. Give Feedback' });
+    attr(trigger, 'aria-label', '选择模型，当前模型：Gemini 4 Neon 极高 · 1M。提供反馈');
+    attr(trigger, 'data-model-label', 'Gemini 4 Neon Extra High · 1M');
+    for (const [label, expected] of [
+        ['Gemini API key status is unavailable.', '无法获取 Gemini API 密钥状态。'], ['Gemini limits', 'Gemini 限额'],
+        ['Gemini quota reset', 'Gemini 额度重置'], ['Gemini quota restored to 100%!', 'Gemini 额度已恢复到 100%！'],
+        ['Gemini 5-hour and weekly limits', 'Gemini 5 小时和每周限额'], ['Gemini 5h + Weekly', 'Gemini 5 小时 + 每周'],
+        ['1d limit, resets in 4h 30m 10s', '1 天限额，4 小时 30 分钟 10 秒后重置'],
+        ['Monthly limit, resets soon', '每月限额，即将重置'], ['/ 1M tokens', '/ 100 万个令牌'],
+        ['Send after the current tool call.', '在当前工具调用结束后发送。'], ['Give Feedback', '提供反馈'],
+        ['Open Project Picker', '打开项目选择器'],
+    ]) add('span', label, expected);
+    add('span', '~/.ssh/config (default)', '~/.ssh/config（默认）', id('ssh-config-file-name'));
+    add('span', '~/.ssh/config (default)', '~/.ssh/config (default)', { ...id('ssh-config-file-name'), tabindex: '0' });
+    add('span', '~/.ssh/config', '~/.ssh/config', id('ssh-config-file-name'));
+    const download = el('button', undefined, { ...id('webview-download-open'), title: 'Close', 'aria-label': 'Open Close' });
+    add('span', 'Close', 'Close', id('webview-download-filename'), download);
+    attr(download, 'aria-label', '打开 Close');
+    attr(download, 'title', 'Close');
+    const code = el('div', undefined, { 'data-line-number': '1', class: 'code-line' });
+    const fold = el('button', undefined, { ...id('fold-toggle-1'), 'aria-label': 'Fold code block' }, code);
+    attr(fold, 'aria-label', '折叠代码块');
+    attr(el('button', undefined, { ...id('fold-toggle-2'), 'aria-label': 'Unfold code block' }, code), 'aria-label', '展开代码块');
+    add('span', 'Close', 'Close', {}, code);
+    const codeLiteral = add('span', 'Fold code block', 'Fold code block', { 'aria-label': 'Close', title: 'Close' }, code);
+    attr(codeLiteral, 'title', 'Close');
+    attr(codeLiteral, 'aria-label', 'Close');
+    for (const [tag, attrs] of [
+        ['span', id('file-title-name')], ['span', id('branch-option')], ['span', id('user-message-content')],
+        ['p', { class: 'markdown-body' }], ['span', { class: 'diff-code' }],
+        ['span', { 'data-project-name': 'Close' }], ['span', { 'data-model-name': 'Close' }],
+    ]) add(tag, 'Close', 'Close', attrs);
+    for (const value of ['Bearer token', 'Basic credential', 'Authorization', 'X-API-Key', 'session', 'api_key',
+        'Gemini 2.5 Pro', 'Gemini 4 Neon', 'Claude Sonnet 5.5', '/usr/bin/test', 'https://example.test/Models']) {
+        add('span', value, value);
+    }
+    const seq = (tag, values, expected, parent) => {
+        const container = el(tag, undefined, {}, parent);
+        for (const value of values) {
+            if (typeof value === 'string') text(container, value);
+            else el(value.tag, value.value, value.attrs, container);
+        }
+        checks.push([container, expected]);
+        return container;
+    };
+    const emptyStateClass = 'text-muted-foreground py-12 text-center';
+    const monospaceId = value => ({ tag: 'span', attrs: { class: 'font-mono' }, value });
+    for (const [noun, expected, value] of [
+        ['app', '应用', 'demo-id'], ['plugin', '插件', 'Settings'], ['bundle', '合集', '  Edit Model  '],
+        ['results', '结果', 'New'], ['matches', '匹配项', 'a b/未命名.txt'], ['automations', '自动化任务', 'Default'],
+        ['plugins', '插件', 'demo-id'], ['projects', '项目', 'No Model Selected'], ['conversations', '对话', 'Close'],
+    ]) {
+        const container = seq('div', [`No ${noun} found for`, ' ', monospaceId(value), '.'], `未找到相关${expected}：${value}。`);
+        container.setAttribute('class', emptyStateClass);
+    }
+    const compactState = seq('div', ['No results found for ', monospaceId('Settings'), '.'], '未找到相关结果：Settings。');
+    compactState.setAttribute('class', emptyStateClass);
+    seq('div', ['No plugin found for', ' ', monospaceId('demo-id'), '.'], '未找到对应的plugin，编号为 demo-id.');
+    const unrelatedState = seq('div', ['No plugin found for', ' ', { tag: 'span', value: 'Settings' }, '.'], '未找到对应的plugin，编号为 设置.');
+    unrelatedState.setAttribute('class', emptyStateClass);
+    const malformedState = seq('div', ['No plugin found for', ' ', monospaceId('Settings'), '!'], '未找到对应的plugin，编号为 设置!');
+    malformedState.setAttribute('class', emptyStateClass);
+    const link = (href, value) => ({ tag: 'a', attrs: { href }, value });
+    const strong = value => ({ tag: 'strong', value });
+    seq('div', ['By using this app, you agree to its', ' ', link('https://antigravity.google/terms', 'Terms of Service')],
+        '使用此应用即表示您同意其服务条款');
+    seq('div', ['For Antigravity Business consumption options, see', ' ', link('https://antigravity.google/docs/enterprise', 'documentation'), '.'],
+        '有关 Antigravity Business 的用量选项，请参阅文档。');
+    seq('p', ['Please verify your account, then sign in again to continue. Learn more by visiting our', ' ',
+        link('https://antigravity.google/docs/faq', 'FAQ'), '.'], '请验证账号，然后重新登录以继续。详情请参阅常见问题。');
+    const accountDelete = el('div');
+    el('button', 'Delete All Data', id('confirm-delete-all-user-data'), accountDelete);
+    seq('p', ['This permanently deletes all of your ', 'Settings',
+        ' conversations, projects, scheduled tasks, connected plugins and settings, and stops any running ', 'Settings',
+        ". It can't be undone. Data in the desktop app and your Google account are not affected, and you can keep using ",
+        'Settings', ' afterwards.'],
+        '此操作将永久删除您的 Settings 对话、项目、定时任务、已连接的插件和设置，并停止正在运行的 Settings。此操作无法撤销。桌面应用和 Google 账号中的数据不受影响，您仍可继续使用 Settings。', accountDelete);
+    const danger = el('div');
+    el('button', 'Delete', id('delete-project-button'), danger);
+    seq('span', ['This ', 'project', ' is managed by the', ' ', strong('Settings'),
+        ' automation and can only be deleted by deleting that automation.'],
+        '此项目由自动化任务“Settings”管理。要删除此资源，必须先删除该自动化任务。', el('div', undefined, {}, el('div', undefined, {}, danger)));
+    const accounts = { tag: 'button', value: 'Accounts tab' };
+    seq('div', ['Signed in as ', 'Settings', '. To use another account, add it in the', ' ', accounts, ' and make it the default.'],
+        '当前登录账号：Settings。如需使用其他账号，请前往账号标签页添加账号，并将其设为默认账号。');
+    seq('div', ['Signed in as', ' ', { tag: 'button', value: 'Settings', attrs: id('mcp-server-account-select') },
+        '. To add another account, go to the ', accounts, '.'], '当前登录账号：Settings。如需添加其他账号，请前往账号标签页。');
+    seq('span', ['An ', 'automation', ' with the ID “', 'Settings', '” already exists.'], 'ID 为“Settings”的自动化任务已存在。');
+    seq('div', ['3', ' insertion', 's', ' (+)'], '3 行新增（+）');
+    seq('div', ['1', ' deletion', '', ' (-)'], '1 行删除（-）');
+    const schedule = el('div', undefined, id('automation-schedule-editor'));
+    add('span', 'Repeat every', '重复间隔', {}, schedule);
+    add('span', 'on the', '日期', {}, schedule);
+    add('span', 'on', '星期', {}, schedule);
+    add('span', 'at', '时间', {}, schedule);
+    add('span', 'hours', '小时', id('schedule-custom-unit'), schedule);
+    seq('p', ['Runs', ' ', { tag: 'button', value: '每周', attrs: id('automation-schedule-value') }, ' ', 'in', ' ',
+        { tag: 'button', value: 'Settings', attrs: id('sidecar-project-link') }, ' ', 'with', ' ',
+        { tag: 'button', value: 'Gemini 4 Neon', attrs: id('automation-model-value') }, ' ', 'on this computer', ',', ' ',
+        { tag: 'button', value: 'in the same conversation', attrs: id('automation-conversation-mode-value') }, '.'],
+        '运行计划：每周，项目：Settings，模型：Gemini 4 Neon，在此计算机上运行，在同一对话中继续。');
+    const emphasis = value => ({ tag: 'span', attrs: { class: 'text-foreground font-medium' }, value });
+    seq('p', ['This will restore your', ' ', emphasis('Gemini limits'), ' ', 'back to 100% using your', ' ',
+        'soonest-expiring banked reset', ' ', '(', emphasis('Gemini quota reset'), ', expires Jul 20',
+        '). You will have', ' ', emphasis('3 banked resets'), ' ', 'remaining afterwards.'],
+        '以下限额将恢复到 100%：Gemini 限额。本次将使用最早到期的一次累计重置（Gemini 额度重置，到期时间：Jul 20）。重置后还剩 3 次累计重置。');
+    const branch = el('button', undefined, id('branch-option'));
+    add('span', 'Checked out in New', 'Checked out in New', { title: 'Checked out in New', class: 'truncate' }, branch);
+    add('span', 'Checked out in New', '已在 New 中检出', { class: 'text-muted-foreground' }, branch);
+    attr(el('button', undefined, { ...id('gutter-comment-button'), title: 'Add inline comment' }, code), 'title', '添加行内评论');
+    attr(el('button', undefined, { ...id('fold-toggle-3'), title: 'Fold lines 3-10' }, code), 'title', '折叠第 3–10 行');
+    const accountsLine = el('div', undefined, { class: 'min-w-0 justify-between' });
+    const accountsBody = el('div', undefined, { class: 'flex items-center gap-2' }, accountsLine);
+    add('span', 'Default', 'Default', { class: 'truncate' }, accountsBody);
+    add('span', 'Default', '默认', { class: 'inline-flex rounded-full' }, accountsBody);
+    const dialog = el('div', undefined, { role: 'dialog' });
+    el('div', undefined, id('mcp-config-modal'), dialog);
+    add('h2', 'Connect VS Code', '连接 VS Code', {}, dialog);
+    add('h2', 'Configure Example', '配置 Example', {}, dialog);
+    add('h2', 'Connect VS Code', 'Connect VS Code');
+    const celSource = 'Negated condition on "author" ("!=" or "!") cannot be indexed up front; add a positive "&&" anchor on actor';
+    add('span', celSource, '无法预先索引“author”上的否定条件（!= 或 !）。请为 actor 添加使用 && 连接的肯定约束。', id('trigger-cel-error'));
+    add('span', celSource, celSource, id('user-message-content'));
+    const removeFilter = el('button', undefined, { ...id('trigger-remove-filter-actor'), 'aria-label': 'Remove actor' });
+    attr(removeFilter, 'aria-label', '移除 actor');
+    const oldDocument = globalThis.document;
+    function executeInMainWorld({ func, args }) {
+        globalThis.document = f.win.document;
+        try { return func(...args); }
+        finally { globalThis.document = oldDocument; }
+    }
+    const dispose = installZhCnPreload(f.win, { executeInMainWorld });
+    await delay(25);
+    for (const [node, expected, key] of checks) assert.equal(key ? node.getAttribute(key) : node.textContent, expected);
+    const updatedId = compactState.querySelectorAll('.font-mono')[0].firstChild;
+    updatedId.data = 'No Model Selected';
+    fold.setAttribute('aria-label', 'Unfold code block');
+    await delay(10);
+    assert.equal(updatedId.data, 'No Model Selected');
+    assert.equal(compactState.textContent, '未找到相关结果：No Model Selected。');
+    assert.equal(fold.getAttribute('aria-label'), '展开代码块');
+    dispose();
+}
+
+async function v239Delta() {
+    const f = fixture();
+    const { element: el } = f;
+    const ssh = el('div', undefined, { 'data-testid': 'v239-delta' });
+    const mic = el('p', 'Microphone access for this SSH host was denied. Quit and reopen the app to be asked again.', {}, ssh);
+    const hub = el('button', 'Open Desktop Hub window required', {}, ssh);
+    const quota = el('span', 'Your quota for this model will reset on 3:00 PM.', {}, ssh);
+    const usage = el('span', 'Your 5-hour usage limit has been reached. It will refresh on 3:00 PM.', {}, ssh);
+    const plugin = el('p', 'Develop, verify, deploy, and monitor mobile apps with Expo and React Native, from Expo docs to EAS builds, TestFlight, and app stores.', {}, ssh);
+    const builtin = el('p', 'Native swarm board sidecar', {}, ssh);
+    const code = el('code', 'Open Desktop Hub window required Your quota for this model will reset on 3:00 PM.', {}, ssh);
+    const markdown = el('button', undefined, { 'data-testid': 'markdown-table-copy-markdown' }, ssh);
+    el('svg', undefined, {}, markdown);
+    const markdownLabel = el('span', 'Copy as Markdown', {}, markdown);
+    const auth = el('button', 'Submit code', { 'data-testid': 'onboarding-auth-code-submit' }, ssh);
+    const folderExists = el('p', 'Install folder "Example" is already in use', {}, ssh);
+    const taskMissing = el('p', 'Task "Build" not found.', {}, ssh);
+    const folderMissing = el('p', '“Project” does not exist. Would you like to create it?', {}, ssh);
+    const badFolder = el('p', '“New folder” isn’t a valid folder name.', {}, ssh);
+    const remoteArtifact = el('p', 'Error: Artifacts from remote conversations are not available here.', {}, ssh);
+    const localArtifact = el('p', 'Error: Artifacts from local conversations are not available here.', {}, ssh);
+    const selectTheme = el('p', 'Select Dark Theme', {}, ssh);
+    const pluginTitle = el('p', 'Open the Google Drive plugin', {}, ssh);
+
+    assert.equal(mic.textContent, 'Microphone access for this SSH host was denied. Quit and reopen the app to be asked again.');
+    assert.equal(hub.textContent, 'Open Desktop Hub window required');
+    assert.equal(quota.textContent, 'Your quota for this model will reset on 3:00 PM.');
+    assert.equal(usage.textContent, 'Your 5-hour usage limit has been reached. It will refresh on 3:00 PM.');
+    assert.equal(plugin.textContent, 'Develop, verify, deploy, and monitor mobile apps with Expo and React Native, from Expo docs to EAS builds, TestFlight, and app stores.');
+    assert.equal(builtin.textContent, 'Native swarm board sidecar');
+    assert.match(code.textContent, /^Open Desktop Hub/);
+    assert.equal(markdownLabel.textContent, 'Copy as Markdown');
+    assert.equal(auth.textContent, 'Submit code');
+    assert.equal(folderExists.textContent, 'Install folder "Example" is already in use');
+    assert.equal(taskMissing.textContent, 'Task "Build" not found.');
+    assert.equal(folderMissing.textContent, '“Project” does not exist. Would you like to create it?');
+    assert.equal(badFolder.textContent, '“New folder” isn’t a valid folder name.');
+    assert.equal(remoteArtifact.textContent, 'Error: Artifacts from remote conversations are not available here.');
+    assert.equal(localArtifact.textContent, 'Error: Artifacts from local conversations are not available here.');
+    assert.equal(selectTheme.textContent, 'Select Dark Theme');
+    assert.equal(pluginTitle.textContent, 'Open the Google Drive plugin');
+
+    const dispose = installZhCnPreload(f.win);
+    await delay(20);
+    assert.equal(mic.textContent, '此 SSH 主机的麦克风访问权限遭拒。请退出并重新打开应用，以再次请求权限。');
+    assert.equal(hub.textContent, '需要打开 Desktop Hub 窗口');
+    assert.equal(quota.textContent, '此模型的额度将于 3:00 PM 重置。');
+    assert.equal(usage.textContent, '您已达到 5 小时使用上限，将于 3:00 PM 恢复。');
+    assert.match(plugin.textContent, /Expo 和 React Native/);
+    assert.match(builtin.textContent, /原生多智能体集群/);
+    assert.match(code.textContent, /^Open Desktop Hub/);
+    assert.equal(markdownLabel.textContent, '复制为 Markdown');
+    assert.equal(auth.textContent, '提交验证码');
+    assert.equal(folderExists.textContent, '文件夹“Example”已在使用中');
+    assert.equal(taskMissing.textContent, '找不到任务“Build”。');
+    assert.equal(folderMissing.textContent, '“Project”不存在。要创建吗？');
+    assert.equal(badFolder.textContent, '“New folder”不是有效的文件夹名称。');
+    assert.equal(remoteArtifact.textContent, '错误：此处无法查看远程对话中的制品。');
+    assert.equal(localArtifact.textContent, '错误：此处无法查看本地对话中的制品。');
+    assert.equal(selectTheme.textContent, '选择深色主题');
+    assert.equal(pluginTitle.textContent, '打开 Google Drive 插件');
+    assert.doesNotMatch(fs.readFileSync(process.argv[2], 'utf8'), /onboarding-auth-code-submit[^\n]*translation: '提交代码'/);
+    dispose();
+}

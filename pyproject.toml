@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "antigravity-zh-cn"
+version = "0.2.0"
+description = "Offline localization builder for Antigravity Desktop 2.39.0"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["tree-sitter>=0.25,<0.27", "tree-sitter-javascript>=0.25,<0.26"]
+
+[project.urls]
+Homepage = "https://github.com/TOM1457998914/antigravity-zh-cn"
+Repository = "https://github.com/TOM1457998914/antigravity-zh-cn"
+
+[project.scripts]
+antigravity-zh = "antigravity_zh_cn.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
