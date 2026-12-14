@@ -63,7 +63,6 @@ const fixedAttributeLabels = new Map(Object.entries({
 const commentContent = '[data-testid="commentable-content"]';
 const voiceSettingsName = '[data-testid="voice-settings-name"]';
 const nameInput = '[data-testid="new-sidecar-name"]';
-const quoteBlock = '[data-testid="session-message-quote-block"]';
 const projectName = '[data-project-name]';
 const projectSettingsAction = '[data-testid="project-selector-item-settings"]';
 const splitRenderSlots = [
@@ -89,11 +88,7 @@ const splitRenderSlots = [
         head: ['A personal skill named ', '已存在名为“'],
         tail: [' already exists. Replace it with the selected folder?', '”的个人技能。要用所选文件夹替换它吗？'],
     },
-    {
-        scope: '[data-testid="trigger-cel-indexed-section"]', tag: 'span', middle: 'code',
-        head: ['— specify at least one user, team, component, or resource (joined with ', '— 至少指定一个用户、团队、组件或资源（使用 '],
-        tail: [')', ' 连接）'],
-    },
+    { scope: '[data-testid="browser-site-data-chrome-import-selected"]', text: 'Import selected', translation: '导入所选项' },
 ];
 
 function splitRenderSlot(node) {
@@ -113,7 +108,7 @@ function splitRenderSlot(node) {
         if (first?.nodeType !== 3 || last?.nodeType !== 3 || last.nextSibling ||
             (middle === null ? content.nodeType !== 3 : content.localName !== middle) ||
             !head.includes(first.data) || !tail.includes(last.data) || !container.closest(scope)) continue;
-        // Translate only the static edges. The path, skill ID and CEL syntax stay intact.
+        // Translate only the static edges. The interpolated path or skill ID stays intact.
         return node === first ? head[1] : node === last ? tail[1] : node.data;
     }
 }
@@ -137,7 +132,20 @@ const notFoundHeads = Object.entries({
     const translated = `未找到相关${name}：`;
     return [head, translated, `${head} `, translated];
 });
+const interactionsTermsUrl = 'https://antigravity.google/terms';
+const interactionsPrivacyUrl = 'https://policies.google.com/privacy';
 const phase6Sequences = [
+    { tag: 'span', titled: true, slots: [
+        ['Allow Google to collect and use your Interactions data, subject to the', '根据'], splitSpace,
+        splitLink(interactionsTermsUrl), splitSpace, ['and', '和'], splitSpace, splitLink(interactionsPrivacyUrl),
+        ['. You can control this from your settings at any point.',
+            '，允许 Google 收集和使用您的 Interactions 数据。您可随时在设置中更改此选项。'],
+    ] },
+    { tag: 'div', accept: container => container.closest('[role="option"],[role="gridcell"]') === container &&
+        container.closest('.cursor-pointer.rounded') === container,
+        slots: [['Show ', '再显示 '], node => node.nodeType === 3 && /^\d+$/.test(node.data), [' more...', ' 项…']] },
+    { tag: 'span', accept: container => container.closest('.truncate.text-sm.text-muted-foreground') === container,
+        slots: [['Invited by @', '邀请人：@'], splitTextValue] },
     ...[[splitSpace], []].map(space => ({
         tag: 'div', accept: container => container.closest(notFoundState) === container,
         slots: [notFoundHeads, ...space, notFoundId, splitDot],
@@ -184,11 +192,16 @@ for (const sequence of phase6Sequences) {
     }
 }
 
-function sequenceText(node, slotNode = node) {
+function sequenceText(node, slotNode = node, titledOnly = false) {
     const container = slotNode.parentElement;
-    for (const { tag, accept, slots } of phase6SequenceIndex.get(container.firstChild?.data) ?? []) {
-        if (tag && container.localName !== tag || accept && !accept(container)) continue;
-        let current = container.firstChild;
+    const heading = container.firstChild;
+    const afterHeading = heading?.localName === 'span' && heading.nextSibling?.data === ' '
+        ? heading.nextSibling.nextSibling : null;
+    const start = afterHeading ?? heading;
+    for (const { tag, accept, slots, titled = false } of phase6SequenceIndex.get(start?.data) ?? []) {
+        if (tag && container.localName !== tag || titled !== Boolean(afterHeading) || titledOnly && !titled ||
+            accept && !accept(container)) continue;
+        let current = start;
         let result;
         let matched = true;
         for (const slot of slots) {
@@ -223,6 +236,12 @@ function phase6SplitText(node) {
     if (parent.localName === 'span' && /^(?: around| on)$/.test(value) &&
         ['Daily', 'Weekdays', 'Weekly', '每天', '工作日', '每周'].includes(parent.firstChild?.textContent) &&
         parent.lastChild?.localName === 'span' && /\d/.test(parent.lastChild.textContent)) return value === ' around' ? '约 ' : ' ';
+    if (parent.localName === 'a' && parent.getAttribute('href') === interactionsTermsUrl &&
+        sequenceText(node, parent, true) !== undefined) {
+        // Keep the product name text node and link intact.
+        if (node === parent.lastChild && value === ' Terms of Service') return ' 服务条款';
+        return value;
+    }
     const sequence = sequenceText(node);
     if (sequence !== undefined) return sequence;
     if (parent.localName === 'p' && ['This will restore your', '以下限额将恢复到 100%：'].includes(parent.firstChild?.data) &&
@@ -254,29 +273,8 @@ function phase6SplitText(node) {
     }
 }
 
-// Display diagnostics from the CEL validator. Keep identifiers, operators and
-// expressions untouched. These rules do not run on the editable filter.
-const celDiagnostics = [
-    [/^"([^"\r\n]+)" does not support standalone self matching; constrain (.+)$/, '“$1”不支持单独使用 self 匹配，请为 $2 添加约束。'],
-    [/^Expression only constrains non-indexed fields; click a Target chip below or add a positive "&&" match on (.+)$/, '此表达式仅约束未编入索引的字段。请点击下方的“目标”标签，或为 $1 添加使用 && 连接的肯定匹配条件。'],
-    [/^is_watching_user\(([^\r\n]+?)\) cannot be indexed up front because watching_user is bound at runtime; (.*)specify an explicit user or mdb\/ group on (.+)$/, 'watching_user 在运行时绑定，因此无法预先索引 is_watching_user($1)。$2请在 $3 中明确指定用户或 mdb/ 群组。'],
-    [/^Negated condition on "([^"\r\n]+)" \("!=" or "!"\) cannot be indexed up front; add a positive "&&" anchor on (.+)$/, '无法预先索引“$1”上的否定条件（!= 或 !）。请为 $2 添加使用 && 连接的肯定约束。'],
-    [/^Quoted "@self" on "([^"\r\n]+)" compares against the literal string "@self"; use unquoted self \(e\.g\. (.+) == self or self in (.+)\), is_self\((.+)\), or matches_principal\((.+), "@self"\)$/, '“$1”上带引号的 "@self" 会按字面字符串比较。请使用不带引号的 self（例如 $2 == self 或 self in $3）、is_self($4) 或 matches_principal($5, "@self")。'],
-    [/^Range or zero comparison on "([^"\r\n]+)" cannot extract an exact index key; use "==" or "in \[\.\.\.\]" with a positive value, or add a positive "&&" anchor on (.+)$/, '“$1”上的范围比较或与零比较无法提取精确的索引键。请使用 == 或 in [...] 匹配正值，或为 $2 添加使用 && 连接的肯定约束。'],
-    [/^Substring or regex match on "([^"\r\n]+)" cannot be indexed up front; use exact "==", "in \[\.\.\.\]", or prefix matching, or add a positive "&&" anchor on (.+)$/, '无法预先索引“$1”上的子字符串或正则匹配。请使用 ==、in [...] 或前缀匹配，或为 $2 添加使用 && 连接的肯定约束。'],
-];
-
 function shortProductText(element, value) {
     const id = element.getAttribute('data-testid') ?? '';
-    if (id === 'trigger-cel-error') {
-        for (const [pattern, target] of celDiagnostics) {
-            if (pattern.test(value)) return value.replace(pattern, target);
-        }
-    }
-    if ((id === 'trigger-cel-error' || element.getAttribute('role') === 'alert') &&
-        element.closest('[data-testid="trigger-scope-section"]') && /^.+ requires .+\.$/.test(value)) {
-        return value.replace(/^(.{1,160}) requires (.{1,160})\.$/, '$1 需要 $2。');
-    }
     if (value === 'Default' && (id === 'link-context-menu-default-hint' ||
         element.closest('.uppercase.tracking-wide.rounded.bg-muted') === element ||
         (element.closest('.inline-flex.rounded-full') === element &&
@@ -608,31 +606,20 @@ function translator(dictionary, templates, translateConversationCount) {
     };
 }
 
-// L14052–14053 renders the same "Message" for an empty sender and a real
-// sender named Message. Read only the owning component's committed prop.
-// The function is self-contained because Electron serializes it across worlds.
-function hasEmptyQuotedSender(selector, replyTo, occurrence) {
-    const block = Array.from(document.querySelectorAll(selector)).filter(
-        element => element.getAttribute('data-reply-to') === replyTo,
-    )[occurrence];
-    if (!block) return false;
-    const key = Object.keys(block).find(name => name.startsWith('__reactFiber$'));
-    for (let owner = key && block[key]; owner; owner = owner.return) {
-        const props = owner.memoizedProps;
-        if (!props?.showQuoteBlock || !Object.hasOwn(props, 'quotedSenderLabel')) continue;
-        // The attached Fiber can be the alternate tree. Translate only if
-        // both versions agree, or an alternate has yet to be created.
-        const empty = value => value === '' || value === null;
-        return empty(props.quotedSenderLabel) &&
-            (!owner.alternate || empty(owner.alternate.memoizedProps?.quotedSenderLabel));
-    }
-    return false;
-}
-
 function createDomEngine(win, dictionary, templates, executeInMainWorld) {
     const doc = win.document;
     const translate = translator(dictionary, templates.filter(rule => !rule.scope));
     const translateDanger = translator({}, templates.filter(rule => rule.scope === 'project-danger'), translate);
+    const templateScopes = {
+        'mcp-config': element => element.closest('.agy-dialog')?.querySelectorAll('[data-testid="mcp-config-modal"]').length,
+        'artifact-download': element => ['a', 'button'].includes(element.localName) &&
+            element.closest('[data-testid="artifact-pdf-fallback"],[data-testid="artifact-no-preview"],[data-testid="binary-file-no-preview"]'),
+        'mcp-app-pane': element => element.closest('[data-testid="mcp-app-view-error"],[data-testid="mcp-app-pane-error"],[data-testid="mcp-app-pane-loading"]'),
+        'running-row': element => element.closest('[data-testid="running-row-select"]'),
+        'automation-model': element => element.closest('[data-testid="automation-model-unavailable"]'),
+    };
+    const scopedTemplates = Object.entries(templateScopes).map(([scope, matches]) =>
+        [matches, translator({}, templates.filter(rule => rule.scope === scope))]);
     const privacySlot = '{privacyPolicyLink}';
     const thirdPartyNotice = Object.keys(dictionary).find(key => key.endsWith(privacySlot));
     const settled = new WeakSet();
@@ -759,9 +746,22 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
         }
     }
 
+    function scopedTemplateText(element, value) {
+        for (const [matches, translateScoped] of scopedTemplates) {
+            if (!matches(element)) continue;
+            const result = translateScoped(value);
+            if (result !== value) return result;
+        }
+    }
+
     function scopedAttribute(element, key, value) {
         if (value === null) return;
         const testId = element.getAttribute('data-testid') ?? '';
+        if (key === 'aria-label' && value === 'Mode' && element.getAttribute('role') === 'radiogroup') return '模式';
+        if (key === 'aria-label' && testId === 'side-panel-tab-audio-toggle' && element.localName === 'button') {
+            const action = /^(Mute|Unmute) ([^\r\n]{1,160})$/.exec(value);
+            if (action) return action[1] === 'Mute' ? `将标签页“${action[2]}”静音` : `取消标签页“${action[2]}”静音`;
+        }
         if (element.closest(codeRow)) {
             if (element.localName !== 'button') return value;
             if (key === 'title' && testId === 'gutter-comment-button' && value === 'Add inline comment') return '添加行内评论';
@@ -818,31 +818,11 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
         // Qoc renders either a validated voice name or the fixed empty state.
         const voiceSlot = element.closest(voiceSettingsName);
         if (voiceSlot) return element === voiceSlot && node.data === 'Not set';
-        const quote = element.closest(quoteBlock);
-        if (!quote) return true;
-        if (element.localName !== 'span' || element.parentElement !== quote || quote.firstChild !== element ||
-            element.firstChild !== node || node.nextSibling) return false;
-        if (quote.localName === 'div' && quote.getAttribute('data-quote-unloaded') === 'true') {
-            return element.closest('.italic') === element && node.data === 'Quoted message';
-        }
-        if (node.data !== 'Message' || quote.localName !== 'button' || element.closest('.font-medium') !== element) return false;
-        const replyTo = quote.getAttribute('data-reply-to');
-        if (!replyTo || !executeInMainWorld) return false;
-        // Use the occurrence to disambiguate the same reply rendered twice.
-        let occurrence = 0;
-        for (const block of doc.querySelectorAll(quoteBlock)) {
-            if (block === quote) break;
-            if (block.getAttribute('data-reply-to') === replyTo) occurrence++;
-        }
-        try {
-            return executeInMainWorld({ func: hasEmptyQuotedSender, args: [quoteBlock, replyTo, occurrence] }) === true;
-        } catch {
-            return false;
-        }
+        return true;
     }
 
     function canTranslateAttribute(element, key, value) {
-        if (!canTraverse(element) || element.closest(quoteBlock)) return false;
+        if (!canTraverse(element)) return false;
         if (!inProductSlot(element) && !(element.closest(gutterControls) === element && element.closest(codeRow))) return false;
         if (element.closest(voiceSettingsName)) return false;
         // This input's value is already isolated. Its placeholder is product copy.
@@ -894,7 +874,8 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
                 ? (value.trim() === 'Jetski Web' ? 'Antigravity' : value)
                 : (hasPhase6Boundary(element) ? protectedSlotText(element, value) ?? modelText(element, value) : undefined) ?? effortText(element, value) ??
                     phase6SplitText(node) ?? splitRenderSlot(node) ?? dangerText(node, translate, translateDanger) ??
-                        shortProductText(element, value) ?? settingsText(element, value) ?? linkText(element, value) ?? translate(value);
+                        shortProductText(element, value) ?? settingsText(element, value) ?? linkText(element, value) ??
+                            scopedTemplateText(element, value) ?? translate(value);
             if (result !== value || (value.trim() && !hasEnglish.test(value))) {
                 settled.add(node);
                 settledText.set(node, result);

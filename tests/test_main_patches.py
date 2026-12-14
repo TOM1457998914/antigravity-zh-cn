@@ -46,7 +46,7 @@ def test_real_archive_round_trip_and_unchanged_sidecar(real_archive, factory_and
     assert real_archive.read_bytes() == initial
 
 
-@pytest.mark.parametrize('case', ['menu', 'tray', 'ssh', 'contextMenu', 'preload', 'html', 'title'])
+@pytest.mark.parametrize('case', ['menu', 'tray', 'ssh', 'sshUpgrade', 'contextMenu', 'preload', 'html', 'title'])
 def test_v8_mock_control_flow(factory_and_changes, case):
     _, replacements, additions = factory_and_changes
     runtime = find_runtime()
@@ -70,7 +70,7 @@ def test_machine_values_and_indices(factory_and_changes):
     compare('dist/main.js', r'result\.response === \d')
     compare('dist/deviceChooser.js', r'cancelId = snapshot\.length|response < cancelId|snapshot\[response\]')
     compare('dist/webauthn.js', r'cancelId: [^,\n]+|accounts\[response\]')
-    compare('dist/cablev2.js', r"err\.message\.startsWith\('\[NotAllowedError\]'\)")
+    compare('dist/cablev2.js', r"(?:new Error\(['`])\[NotAllowedError\]")
     compare('dist/utils.js', r"theme\.includes\('LIGHT'\)")
     compare('dist/computer/desktopTrayController.js', r"TRAY_LABEL_MAX = 40|TRAY_STOP_ALL_ID = 'computer-stop-all'")
 
@@ -78,7 +78,7 @@ def test_machine_values_and_indices(factory_and_changes):
 @pytest.mark.parametrize('version', ['2.38.0', '2.39.0', '2.40.0'])
 def test_version_and_digest_fail_closed(version):
     archive = make_archive({'package.json': json.dumps({'version': version}).encode()})
-    with pytest.raises(PatchMismatchError, match='pinned factory' if version == '2.39.0' else 'Expected version'):
+    with pytest.raises(PatchMismatchError, match='pinned factory' if version == '2.40.0' else 'Expected version'):
         make_replacements(archive)
 
 

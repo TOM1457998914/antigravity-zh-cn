@@ -96,10 +96,10 @@ def test_restore_rejects_unknown_archives_and_recovers_missing_clone(sandbox):
         assert archive.read_bytes() == unknown
     archive.unlink()
     assert ops.restore(app) == ops.digest(original)
-    archive.write_bytes(make_archive({'package.json': b'{"version":"2.39.0"}'}))
+    archive.write_bytes(make_archive({'package.json': b'{"version":"2.40.0"}'}))
     with pytest.raises(ops.InstallerError, match='supported localization build'):
         ops.restore(app)
-    assert ops.status(app).version == '2.39.0'
+    assert ops.status(app).version == '2.40.0'
 
 
 def test_blocks_sidecar_tampering_and_build_source_output(sandbox, tmp_path):
@@ -189,7 +189,7 @@ def test_live_round_trip_cli_and_hash_gates(sandbox, monkeypatch, capsys, tmp_pa
     with pytest.raises(ops.InstallerError, match='Current live archive'):
         ops.restore(app, allow_live_install=True)
     assert archive.read_bytes() == tampered
-    archive.write_bytes(make_archive({'package.json': b'{"version":"2.39.0"}'}))
+    archive.write_bytes(make_archive({'package.json': b'{"version":"2.40.0"}'}))
     with pytest.raises(ops.InstallerError, match='supported localization build'):
         ops.restore(app, allow_live_install=True)
     archive.write_bytes(patched)

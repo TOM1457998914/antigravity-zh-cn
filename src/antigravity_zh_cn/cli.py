@@ -33,7 +33,7 @@ def _interactive_target(command, supplied_dir):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='Antigravity 2.39.0 简体中文离线补丁')
+    parser = argparse.ArgumentParser(description='Antigravity 2.40.0 简体中文离线补丁')
     commands = parser.add_subparsers(dest='command', required=True)
     for name, help_text in [('status', '查看安装与备份状态'), ('apply', '安装汉化'), ('restore', '从原厂备份还原')]:
         sub = commands.add_parser(name, help=help_text, allow_abbrev=False)
@@ -42,7 +42,7 @@ def main(argv=None):
         sub.add_argument('directory', nargs='?', metavar='目录', help='交互模式的目标目录，也可使用 --app-dir')
         if name in ('apply', 'restore'):
             sub.add_argument('--allow-live-install', action='store_true', help='显式允许操作默认安装目录（须完全退出应用）')
-    sub = commands.add_parser('audit-dict', help='只读审计 2.39.0 Hub 词典覆盖率')
+    sub = commands.add_parser('audit-dict', help='只读审计 2.40.0 Hub 词典覆盖率')
     sub.add_argument('--ls-exe', type=Path, default=DEFAULT_LS_EXE)
     sub.add_argument('--phase4-report', type=Path, help='附加审计 Phase 4A 缺项清单，可选')
     sub = commands.add_parser('build', help='生成经过验证的候选包')

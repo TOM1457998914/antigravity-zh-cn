@@ -651,6 +651,12 @@
     "sample": "All Example will be revoked. The plugin will ask before doing this again."
   },
   {
+    "source": "You don't have access to this {0} link, so its title couldn't be added.",
+    "pattern": "^You don't have access to this ([\\w][\\w .&+-]{0,59}) link, so its title couldn't be added\\.$",
+    "replacement": "您无权访问此 $1 链接，因此无法添加链接标题。",
+    "sample": "You don't have access to this Jira link, so its title couldn't be added."
+  },
+  {
     "source": "You don't have access to this {0}, so its title couldn't be added.",
     "pattern": "^You don't have access to this ([^,\\r\\n<>{}]{1,100}), so its title couldn't be added\\.$",
     "replacement": "您无权访问此 $1，因此无法添加其标题。",
@@ -967,6 +973,12 @@
     "sample": "No cookies found for Example in Chrome."
   },
   {
+    "source": "Timed out fetching the {0} link's title.",
+    "pattern": "^Timed out fetching the ([\\w][\\w .&+-]{0,59}) link's title\\.$",
+    "replacement": "获取此 $1 链接的标题超时。",
+    "sample": "Timed out fetching the Jira link's title."
+  },
+  {
     "source": "Timed out fetching the {0}'s title.",
     "pattern": "^Timed out fetching the ([^\\s<>{}][^\\r\\n<>{}]{0,59})'s title\\.$",
     "replacement": "获取 $1 的标题超时。",
@@ -1056,6 +1068,12 @@
     "pattern": "^The ([^\\s<>{}][^\\r\\n<>{}]{0,59}) workspace is not running$",
     "replacement": "$1 工作区未运行",
     "sample": "The Example workspace is not running"
+  },
+  {
+    "source": "Couldn't fetch the {0} link's title.",
+    "pattern": "^Couldn't fetch the ([\\w][\\w .&+-]{0,59}) link's title\\.$",
+    "replacement": "无法获取此 $1 链接的标题。",
+    "sample": "Couldn't fetch the Jira link's title."
   },
   {
     "source": "Couldn't fetch the {0}'s title.",
@@ -1395,6 +1413,18 @@
     "pattern": "^Build with ([^\\s<>{}][^\\r\\n<>{}]{0,59}) Plugins$",
     "replacement": "使用 $1 插件进行开发",
     "sample": "Build with Example Plugins"
+  },
+  {
+    "source": "Failed to delete project: {0}",
+    "pattern": "^Failed to delete project: ([^\\r\\n]{1,300})$",
+    "replacement": "删除项目失败：$1",
+    "sample": "Failed to delete project: Permission denied"
+  },
+  {
+    "source": "Failed to delete workspace: {0}",
+    "pattern": "^Failed to delete workspace: ([^\\r\\n]{1,300})$",
+    "replacement": "删除工作区失败：$1",
+    "sample": "Failed to delete workspace: Permission denied"
   },
   {
     "source": "Failed to delete {0}: {1}",
@@ -1801,6 +1831,18 @@
     "sample": "Project ID: Example"
   },
   {
+    "source": "Pressed {0} in Browser",
+    "pattern": "^Pressed ([A-Za-z0-9⌘⌃⌥⇧←→↑↓+ -]{1,60}) in Browser$",
+    "replacement": "已在浏览器中按下 $1",
+    "sample": "Pressed Ctrl+Enter in Browser"
+  },
+  {
+    "source": "Pressing {0} in Browser",
+    "pattern": "^Pressing ([A-Za-z0-9⌘⌃⌥⇧←→↑↓+ -]{1,60}) in Browser$",
+    "replacement": "正在浏览器中按下 $1",
+    "sample": "Pressing Ctrl+Enter in Browser"
+  },
+  {
     "source": "{0} {1} in Browser",
     "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) ([^\\s<>{}][^\\r\\n<>{}]{0,59}) in Browser$",
     "replacement": "浏览器中的 $1 $2",
@@ -1893,6 +1935,12 @@
     "pattern": "^Sign in to ([^\\r\\n<>{}]{1,100})$",
     "replacement": "登录 $1",
     "sample": "Sign in to Example"
+  },
+  {
+    "source": "Your plan: {0} (ADC)",
+    "pattern": "^Your plan: ([^\\r\\n]{1,120}) \\(ADC\\)$",
+    "replacement": "您的方案：$1（ADC）",
+    "sample": "Your plan: Enterprise (ADC)"
   },
   {
     "source": "Your plan: {0}",
@@ -3159,5 +3207,142 @@
       }
     },
     "expected": "选择深色主题"
+  },
+  {
+    "source": "Check if there is a typo in {0}, or open the page in your external browser.",
+    "pattern": "^Check if there is a typo in ([^\\s,]{1,253}), or open the page in your external browser\\.$",
+    "replacement": "请检查 $1 是否拼写有误，或在外部浏览器中打开此页面。",
+    "sample": "Check if there is a typo in example.com, or open the page in your external browser."
+  },
+  {
+    "source": "Couldn't switch accounts: {0}",
+    "pattern": "^Couldn't switch accounts: ([^\\r\\n]{1,300})$",
+    "replacement": "无法切换账号：$1",
+    "sample": "Couldn't switch accounts: Request timed out"
+  },
+  {
+    "source": "Error ID: {0}",
+    "pattern": "^Error ID: ([A-Za-z0-9_-]{1,128})$",
+    "replacement": "错误 ID：$1",
+    "sample": "Error ID: req_42"
+  },
+  {
+    "source": "Invalid embed: {0} ({1})",
+    "pattern": "^Invalid embed: (\\S{1,253}) \\(([^()\\r\\n]{1,200})\\)$",
+    "replacement": "无效的嵌入内容：$1（$2）",
+    "sample": "Invalid embed: https://example.com (invalid origin)"
+  },
+  {
+    "source": "Invalid embed: {0}",
+    "pattern": "^Invalid embed: (\\S{1,253})$",
+    "replacement": "无效的嵌入内容：$1",
+    "sample": "Invalid embed: https://example.com"
+  },
+  {
+    "source": "No automations match “{0}”.",
+    "pattern": "^No automations match “([^”\\r\\n]{1,160})”\\.$",
+    "replacement": "没有与“$1”匹配的自动化任务。",
+    "sample": "No automations match “Morning report”."
+  },
+  {
+    "source": "Out of quota · resets in {0}",
+    "pattern": "^Out of quota · resets in (<1m|\\d{1,6}d(?: \\d{1,2}h)?|\\d{1,2}h(?: \\d{1,2}m)?|\\d{1,2}m)$",
+    "replacement": "额度已用尽 · $1后重置",
+    "sample": "Out of quota · resets in 2h 15m",
+    "captures": {
+      "1": "duration"
+    },
+    "expected": "额度已用尽 · 2 小时 15 分钟后重置"
+  },
+  {
+    "source": "Sign in from the {0} panel.",
+    "pattern": "^Sign in from the ([^\\r\\n]{1,120}) panel\\.$",
+    "replacement": "请从 $1 面板登录。",
+    "sample": "Sign in from the Antigravity panel."
+  },
+  {
+    "source": "Sign-in failed: {0}",
+    "pattern": "^Sign-in failed: ([^\\r\\n]{1,300})$",
+    "replacement": "登录失败：$1",
+    "sample": "Sign-in failed: Request timed out"
+  },
+  {
+    "source": "Unable to load PDF: {0}",
+    "pattern": "^Unable to load PDF: ([^\\r\\n]{1,300})$",
+    "replacement": "无法加载 PDF：$1",
+    "sample": "Unable to load PDF: Request timed out"
+  },
+  {
+    "source": "Used for: {0}",
+    "pattern": "^Used for: ([^\\r\\n]{1,120})$",
+    "replacement": "用途：$1",
+    "sample": "Used for: Code review"
+  },
+  {
+    "source": "Workflow app access ({0})",
+    "pattern": "^Workflow app access \\(([^()\\r\\n]{1,120})\\)$",
+    "replacement": "工作流应用访问（$1）",
+    "sample": "Workflow app access (Code review)"
+  },
+  {
+    "source": "Workflow confirmation ({0})",
+    "pattern": "^Workflow confirmation \\(([^()\\r\\n]{1,120})\\)$",
+    "replacement": "工作流确认（$1）",
+    "sample": "Workflow confirmation (Code review)"
+  },
+  {
+    "source": "⚠️ Failed to render LaTeX: {0}",
+    "pattern": "^⚠️ Failed to render LaTeX: ([^\\r\\n]{1,300})$",
+    "replacement": "⚠️ 无法渲染 LaTeX：$1",
+    "sample": "⚠️ Failed to render LaTeX: Undefined control sequence"
+  },
+  {
+    "source": "Configure {0}",
+    "pattern": "^Configure ([^\\r\\n]{1,120})$",
+    "replacement": "配置 $1",
+    "sample": "Configure My Calendar",
+    "scope": "mcp-config"
+  },
+  {
+    "source": "Download {0}",
+    "pattern": "^Download ([^/\\\\\\r\\n]{1,160})$",
+    "replacement": "下载 $1",
+    "sample": "Download notes.pdf",
+    "scope": "artifact-download"
+  },
+  {
+    "source": "Loading {0}",
+    "pattern": "^Loading ([^\\r\\n]{1,120})$",
+    "replacement": "正在加载 $1",
+    "sample": "Loading My Calendar",
+    "scope": "mcp-app-pane"
+  },
+  {
+    "source": "Select {0}",
+    "pattern": "^Select ([^\\r\\n]{1,120})$",
+    "replacement": "选择 $1",
+    "sample": "Select My Calendar",
+    "scope": "running-row"
+  },
+  {
+    "source": "Could not load the app view: {0}",
+    "pattern": "^Could not load the app view: ([^\\r\\n]{1,300})$",
+    "replacement": "无法加载应用视图：$1",
+    "sample": "Could not load the app view: Request timed out",
+    "scope": "mcp-app-pane"
+  },
+  {
+    "source": "Could not load {0}: {1}",
+    "pattern": "^Could not load ([^:\\r\\n]{1,120}): ([^\\r\\n]{1,300})$",
+    "replacement": "无法加载 $1：$2",
+    "sample": "Could not load My Calendar: Request timed out",
+    "scope": "mcp-app-pane"
+  },
+  {
+    "source": "{0} Pick a model to change it.",
+    "pattern": "^([^\\r\\n]{1,300}) Pick a model to change it\\.$",
+    "replacement": "$1 请选择一个模型以更换。",
+    "sample": "The previous model is unavailable. Pick a model to change it.",
+    "scope": "automation-model"
   }
 ]

@@ -60,7 +60,7 @@ async function testMenu() {
     autoUpdater.quitAndInstall = (...args) => { assert.deepEqual(args, [false, true]); installed++; };
     const electron = {
         Menu, MenuItem,
-        app: { isPackaged: true, getVersion: () => '2.39.0' },
+        app: { isPackaged: true, getVersion: () => '2.40.0' },
         dialog: { showMessageBox(...options) { dialogs.push(options.at(-1)); } },
         webContents: { getFocusedWebContents: () => ({ copy() { copied++; } }) },
     };
@@ -114,7 +114,7 @@ async function testMenu() {
     assert.equal(action.enabled, false);
     action.click(action);
     assert.equal(checked, 1);
-    autoUpdater.emit('update-not-available', { version: '2.39.0' });
+    autoUpdater.emit('update-not-available', { version: '2.40.0' });
     assert.equal(action.enabled, true);
     assert.equal(dialogs[0].message, '已是最新版本');
     assert.equal(dialogs[0].buttons[0], '确定');
@@ -173,6 +173,77 @@ function testSSH() {
     assert.equal(describeStatus('unrecognized', 'devbox'), undefined);
 }
 
+async function testSSHUpgrade() {
+    const expectedVersion = '2.40.0';
+    const olderServer = { version: '2.39.0', pid: 123 };
+    class RemoteError extends Error {
+        constructor(code, message, details) {
+            super(message);
+            Object.assign(this, { code, ...details });
+        }
+    }
+    const connections = [];
+    let stillOld = false;
+    class SshConnection extends EventEmitter {
+        constructor(options) {
+            super();
+            this.options = options;
+            connections.push(this);
+        }
+        async connect() {
+            const previous = !this.options.displace || stillOld;
+            return { expectedVersion, discovery: { lsVersion: previous ? olderServer.version : expectedVersion, pid: olderServer.pid } };
+        }
+        async dispose() { this.disposed = true; }
+    }
+    const stubs = ['fs', 'os', '../externalUrl', '../nodeWrapper', '../utils', './disconnectedPage', './hostQuestions',
+        './remoteWindowSecurity', './connectionInputs', './remoteSidecars', './serverArtifacts', './signInUrls',
+        './sshBridge', './sshAskpass', './sshConfigHosts', './sshDestination', './sshErrorText', './sshPrompts',
+        './sshRecentHosts', './windowBackends'];
+    const { RemoteManager } = load('remote/remoteManager', {
+        ...Object.fromEntries(stubs.map(id => [id, {}])), path, 'electron-log/main': silent,
+        electron: { app: { getPath: () => '/fixture', getName: () => 'Antigravity' }, session: { fromPartition() {} } },
+        '../paths': { getAppDataDirName: () => 'fixture' },
+        './signInReturn': { authSuccessUrl() {}, protocolSchemeFor() {} },
+        './serverVersion': { isNewerRelease: (expected, running) => expected === expectedVersion && running === olderServer.version },
+        './transport': { routeSessionThroughSsh: async () => {} },
+        './types': { RemoteError, sanitizeRemoteText: (text, max) => text.slice(0, max) },
+        './sshConnection': { SshConnection },
+    });
+    const { describeRemoteError } = load('remote/sshArgs', { path, './sshDestination': {}, './types': {} });
+    assert.equal(describeRemoteError('SERVER_TOO_OLD', 'yes'), '远程服务器版本过旧。请重新连接以重启并更新服务器。');
+    const manager = Object.assign(Object.create(RemoteManager.prototype), {
+        inputs: { loginShellEnv: async () => ({}), serverFor: async () => ({}) },
+        trackDisposal() {}, onConnected(entry, session) { entry.session = session; },
+    });
+    const makeEntry = () => ({ hostId: 'host-1', label: 'devbox', statusListeners: [] });
+    // Automatic attach skips old servers. An explicit connection replaces once.
+    await assert.rejects(manager.connectOnce(makeEntry(), true), err => {
+        assert.equal(err.code, 'SERVER_TOO_OLD');
+        assert.equal(err.message, '');
+        assert.deepEqual({ ...err.olderServer }, olderServer);
+        return true;
+    });
+    assert.equal(connections.length, 1);
+    assert.equal(connections[0].disposed, true);
+    connections.length = 0;
+    const entry = makeEntry();
+    assert.equal(await manager.connectOnce(entry, false), entry.session);
+    assert.equal(entry.session.discovery.lsVersion, expectedVersion);
+    assert.equal(connections.length, 2);
+    assert.equal(connections[0].disposed, true);
+    assert.deepEqual({ ...connections[1].options.displace, server: { ...connections[1].options.displace.server } },
+        { kind: 'replace', server: olderServer });
+    connections.length = 0;
+    stillOld = true;
+    await assert.rejects(manager.connectOnce(makeEntry(), false), {
+        code: 'SERVER_TOO_OLD', message: 'devbox 仍在运行旧版 Antigravity 服务器（2.39.0），预期版本为 2.40.0。',
+        explainsItself: true,
+    });
+    assert.equal(connections.length, 2);
+    assert.ok(connections.every(conn => conn.disposed));
+}
+
 function testContextMenu() {
     const stubs = ['electron', './types', './updater', 'electron-log/main', 'fs/promises', 'fs', 'path',
         './paths', './debugConsole', './customScheme', './tray', './webviewBrowser', './ideInstall/constants',
@@ -180,7 +251,7 @@ function testContextMenu() {
         './hubZoom', './wcvBrowserRegistry', './chromeCookieImportIpc', './webviewCookieSites', './wcvIpcHandlers',
         './guestDialogController', './guestFileChooserController', './guestPromptController', './webviewPromptPreload',
         './isolatedWorldExec', './guestFrameBridge', './guestNetworkController', './guestWebMcpController',
-        './remote/windowBackends', './remote/remoteWindowSecurity', './remote/signInReturn'];
+        './remote/windowBackends', './remote/remoteWindowSecurity', './remote/signInReturn', './actuator/rendererProxy'];
     const { buildContextMenuTemplate } = load('ipcHandlers', { ...Object.fromEntries(stubs.map(id => [id, {}])),
         './deviceChooser': { deviceChooserController: { setHostResolver() {} } },
     }, ['buildContextMenuTemplate']);
@@ -222,6 +293,8 @@ function testContextMenu() {
     };
     assert.equal(Object.keys(tracked).length, 41);
     const expected = [...Object.entries(tracked), ['External Browser (Default)', '外部浏览器（默认）'],
+        ['Mute Tab', '将标签页静音'], ['Unmute Tab', '取消标签页静音'], ['Conversation Link', '会话链接'],
+        ['Built-in Browser', '内置浏览器'], ['Built-in Browser (Default)', '内置浏览器（默认）'],
         ['Open in Default Browser', '在 默认浏览器 中打开'], ['Open in Built-in Browser', '在 内置浏览器 中打开'],
         ['VS Code (Default)', 'VS Code（默认）'], ['Open in VS Code', '在 VS Code 中打开'],
         ['Open in VS Code (Default)', '在 VS Code（默认） 中打开'], ['VS Code', 'VS Code'],
@@ -278,9 +351,11 @@ function testPreload() {
 function testHTML() {
     const evil = '</script><img src=x onerror=alert(1)>"&';
     const decode = url => decodeURIComponent(url.slice(url.indexOf(',') + 1));
-    const { disconnectedPageUrl } = load('remote/disconnectedPage', { crypto: {} });
-    const lost = decode(disconnectedPageUrl({ state: 'disconnected', label: evil, canStop: true, details: [evil] }, 'testing'));
+    const windowControls = load('customWindowControls');
+    const { disconnectedPageUrl } = load('remote/disconnectedPage', { crypto: {}, '../customWindowControls': windowControls });
+    const lost = decode(disconnectedPageUrl({ state: 'disconnected', label: evil, canStop: true, drawWindowControls: true, details: [evil] }, 'testing'));
     assert.match(lost, /连接已断开/);
+    assert.match(lost, /title="最小化" aria-label="最小化"/);
     assert.match(lost, /https:\/\/agy-ssh\.invalid\/reconnect\?page=testing/);
     assert.match(lost, /&lt;\/script&gt;/);
     assert.doesNotMatch(lost, /<img src=x/);
@@ -294,9 +369,12 @@ function testHTML() {
     assert.match(cable, /扫描此二维码/);
     assert.match(cable, /&lt;\/script&gt;/);
     assert.doesNotMatch(cable, /<img src=x/);
-    const { getLoadingHtml } = load('loadingOverlay', { electron: {}, './utils': {}, crypto: {} }, ['getLoadingHtml']);
+    const { getLoadingHtml } = load('loadingOverlay', { electron: {}, './utils': {}, crypto: {},
+        './customWindowControls': windowControls }, ['getLoadingHtml']);
     const controls = getLoadingHtml('#fff', '#000', 'abc');
     assert.match(controls, /title="最小化" aria-label="最小化"/);
+    assert.match(controls, /title="最大化" aria-label="最大化"/);
+    assert.match(controls, /title="关闭" aria-label="关闭"/);
     assert.match(controls, /https:\/\/agy-loading\.invalid\/minimize\?token=abc/);
     let url;
     let script;
@@ -330,6 +408,6 @@ function testTitle() {
     assert.match(result, /（SSH：devbox）$/);
 }
 
-const checks = { menu: testMenu, tray: testTray, ssh: testSSH, contextMenu: testContextMenu,
+const checks = { menu: testMenu, tray: testTray, ssh: testSSH, sshUpgrade: testSSHUpgrade, contextMenu: testContextMenu,
     preload: testPreload, html: testHTML, title: testTitle };
 Promise.resolve(checks[input.scenario]()).catch(error => { console.error(error); process.exitCode = 1; });

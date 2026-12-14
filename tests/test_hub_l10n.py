@@ -21,7 +21,7 @@ def compiled_preload(real_archive, tmp_path_factory):
     return entry
 
 
-@pytest.mark.parametrize('scenario', ('controls', 'isolation', 'hydration', 'mixedSlots', 'nameSlots', 'splitSlots', 'phase5Settings', 'phase5QuotaAndDanger', 'phase5Catalog', 'phase6Replay', 'phase6Slots', 'v239Delta', 'templates', 'indexOrder', 'performance'))
+@pytest.mark.parametrize('scenario', ('controls', 'isolation', 'hydration', 'mixedSlots', 'nameSlots', 'splitSlots', 'phase5Settings', 'phase5QuotaAndDanger', 'phase5Catalog', 'phase6Replay', 'phase6Slots', 'v239Delta', 'v240Delta', 'templates', 'indexOrder', 'performance'))
 def test_compiled_dom_engine_v8(scenario, compiled_preload):
     runtime = find_runtime()
     if runtime is None:

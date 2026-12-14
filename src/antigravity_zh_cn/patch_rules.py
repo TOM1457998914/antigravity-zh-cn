@@ -1,4 +1,4 @@
-"""Literal anchors. Counts are part of the reviewed 2.39.0 patch contract."""
+"""Literal anchors. Counts are part of the reviewed 2.40.0 patch contract."""
 
 STRUCTURAL = {
     'menu': [
@@ -107,11 +107,12 @@ let installingUpdate = false;''', 1),
     'Paste and Match Style': '粘贴并匹配样式', 'Paste as Plain Text': '粘贴为纯文本',
     'Select All': '全选', Delete: '删除', Rename: '重命名', Open: '打开', Close: '关闭',
     Reload: '重新加载', 'Open Link': '打开链接', 'Open Link in New Tab': '在新标签页中打开链接',
-    'Copy Link': '复制链接', 'Copy Link Address': '复制链接地址',
+    'Copy Link': '复制链接', 'Copy Link Address': '复制链接地址', 'Conversation Link': '会话链接',
     'Copy Image': '复制图片', 'Save Image As…': '图片另存为…',
     'Open in Browser': '在浏览器中打开', 'Copy Path': '复制路径',
     'Copy Relative Path': '复制相对路径', 'Show in Explorer': '在文件资源管理器中显示',
     'Reveal in Finder': '在 Finder 中显示', 'New File': '新建文件', 'New Folder': '新建文件夹',
+    'Mute Tab': '将标签页静音', 'Unmute Tab': '取消标签页静音',
     'Close Tab': '关闭标签页', 'Close Other Tabs': '关闭其他标签页',
     'Inspect Element': '检查元素',
     'Open Link in External Browser': '在外部浏览器中打开链接',
@@ -141,7 +142,8 @@ function localizeContextMenuLabel(label) {
     let target = open ? label.slice(8) : label;
     const isDefault = target.endsWith(' (Default)');
     if (isDefault) target = target.slice(0, -10);
-    if ((!open && !isDefault) || !target || target.trim() !== target || /[\\r\\n]/.test(target)) return label;
+    if (!target || target.trim() !== target || /[\\r\\n]/.test(target)) return label;
+    if (!open && !isDefault) return ZH_CONTEXT_MENU_TARGETS.get(target) ?? label;
     target = (ZH_CONTEXT_MENU_TARGETS.get(target) ?? target) + (isDefault ? '（默认）' : '');
     return open ? `在 ${target} 中打开` : target;
 }
@@ -178,7 +180,7 @@ TRANSLATIONS = {
     'ipcHandlers': once(("title: 'Open workspace'", "title: '打开工作区'"), ("title: 'Open workspaces'", "title: '打开多个工作区'"),
                         ("'Cannot open folder'", "'无法打开文件夹'"), ('Folder is on the Windows filesystem', '文件夹位于 Windows 文件系统'),
                         ("'Select Download Folder'", "'选择下载文件夹'")),
-    'loadingOverlay': once(("minimize: 'Minimize'", "minimize: '最小化'"), ("maximize: 'Maximize'", "maximize: '最大化'"), ("close: 'Close'", "close: '关闭'")),
+    'customWindowControls': once(("minimize: 'Minimize'", "minimize: '最小化'"), ("maximize: 'Maximize'", "maximize: '最大化'"), ("close: 'Close'", "close: '关闭'")),
     'provisionSplash': once(('Setting up WSL: ${escapeHtml(distro)}', '正在初始化 WSL：${escapeHtml(distro)}')),
     'wsl': once((r'Downloading the Antigravity binary\u2026', '正在下载 Antigravity 程序…'),
                 (r'Installing into ${distro}\u2026', '正在安装到 ${distro}…'),
@@ -295,8 +297,9 @@ TRANSLATIONS.update({
     'remote/remoteManager': once(
         ('Choose an SSH config file', '选择 SSH 配置文件'), ("${name} can't be the SSH config file", '无法将 ${name} 用作 SSH 配置文件'),
         ('Choose another SSH config file', '选择其他 SSH 配置文件'), ("['Choose Another File…', 'Cancel']", "['选择其他文件…', '取消']"),
+        ('${entry.label} is still running an older Antigravity server (${(0, types_1.sanitizeRemoteText)(running.version, 64)}) instead of ${sshSession.expectedVersion}.',
+         '${entry.label} 仍在运行旧版 Antigravity 服务器（${(0, types_1.sanitizeRemoteText)(running.version, 64)}），预期版本为 ${sshSession.expectedVersion}。'),
         ("title: 'SSH connection failed'", "title: 'SSH 连接失败'"), ('titleSuffix: ` (SSH: ${label})`', 'titleSuffix: `（SSH：${label}）`'),
-        ("title: 'Could not restart the SSH server'", "title: '无法重启 SSH 服务器'"), ('${entry.label} still runs Antigravity server ${running}.', '${entry.label} 仍在运行 Antigravity 服务器 ${running}。'),
         ("['Stop Server', 'Cancel']", "['停止服务器', '取消']"), ('Stop the Antigravity server on ${entry.label}?', '要停止 ${entry.label} 上的 Antigravity 服务器吗？'),
         ('Agents running on this host will stop and its window will close. ', '此主机上运行的智能体将停止，窗口也会关闭。'),
         ('The server starts again the next time you connect.', '下次连接时服务器会重新启动。'),
@@ -322,11 +325,10 @@ TRANSLATIONS.update({
         ('${label} reached ${here} this time. Cancel and reconnect to try again for ${host}, or take over to stop the server on ${host}, and its agents, and run it on ${here} instead.', '${label} 此次连接到了 ${here}。您可以取消并重试连接 ${host}，或接管，在 ${host} 停止服务器及其智能体并改在 ${here} 运行。'),
         ('${label} reached ${here}. Take over to stop the server on ${host}, and its agents, and run it on ${here} instead. To keep it running, connect to ${host}.', '${label} 已连接到 ${here}。接管会停止 ${host} 上的服务器及其智能体，改在 ${here} 运行。如需保留现有服务器，请连接 ${host}。'),
         ('${label} reached ${here}. Take over only if that server no longer runs, for example if ${host} was shut down or replaced: if it still runs, both servers would write the same files. To check, connect to ${host}.', '${label} 已连接到 ${here}。请仅在原服务器已停止时接管，例如 ${host} 已关机或已被替换。如果原服务器仍在运行，两台服务器会写入同一批文件。请连接 ${host} 核实。'),
-        ("'agent or task' : 'agent, task or terminal'", "'智能体或任务' : '智能体、任务或终端'"),
-        ("['Restart', 'Later']", "['重启', '稍后']"), ("title: 'Restart SSH server'", "title: '重启 SSH 服务器'"),
-        ('${label} is running server ${running}; this app is ${expected}. Restart the server now?', '${label} 的服务器版本为 ${running}，本应用版本为 ${expected}。要立即重启服务器吗？'),
-        ("Any ${what} still running on it stops. The server starts again with this app's version.", '仍在该服务器上运行的${what}将停止。服务器将以本应用的版本重新启动。')) +
-        [("title: 'Stop SSH server'", "title: '停止 SSH 服务器'", 2), ("title: 'Sign in'", "title: '登录'", 2)],
+    ) + [("title: 'Stop SSH server'", "title: '停止 SSH 服务器'", 2), ("title: 'Sign in'", "title: '登录'", 2)],
+    'remote/sshArgs': once(
+        ("return 'The remote server is out of date. Reconnect to restart and update it.'",
+         "return '远程服务器版本过旧。请重新连接以重启并更新服务器。'")),
     'languageServer': once(
         ('Timeout: language server did not report its port within ${LS_STARTUP_TIMEOUT_MS / 1000}s', '启动超时：语言服务器未在 ${LS_STARTUP_TIMEOUT_MS / 1000} 秒内报告端口'),
         ('Language server exited unexpectedly (code=${code}, signal=${signal})', '语言服务器意外退出（code=${code}, signal=${signal}）'),
@@ -353,7 +355,7 @@ TRANSLATIONS['ideInstall/wizardHtml'] += once(('<html lang="en">', '<html lang="
 TRANSLATIONS['remote/signInCallback'] += once(('<html lang="en">', '<html lang="zh-CN">'))
 TRANSLATIONS['remote/sshPrompts'] += once(('<html lang="en"', '<html lang="zh-CN"'))
 TRANSLATIONS['provisionSplash'] += once(('<html>', '<html lang="zh-CN">'))
-TRANSLATIONS['loadingOverlay'] += once(('<html>', '<html lang="zh-CN">'))
+TRANSLATIONS['loadingOverlay'] = once(('<html>', '<html lang="zh-CN">'))
 
 TRANSLATIONS['remote/sshConnection'] += once(
     ("exports.PROMPT_CANCELLED = 'Sign-in cancelled.'", "exports.PROMPT_CANCELLED = '登录已取消。'"),

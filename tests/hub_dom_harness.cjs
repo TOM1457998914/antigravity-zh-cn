@@ -442,10 +442,6 @@ async function splitSlots() {
     const replaceSkill = element('div', 'A personal skill named ', undefined, skillDialog);
     const skillId = element('strong', 'Cancel', undefined, replaceSkill);
     replaceSkill.appendChild(text(' already exists. Replace it with the selected folder?'));
-    const indexedSection = element('section', undefined, { 'data-testid': 'trigger-cel-indexed-section' });
-    const explain = element('span', '— specify at least one user, team, component, or resource (joined with ', undefined, indexedSection);
-    const operator = element('code', '&&', undefined, explain);
-    explain.appendChild(text(')'));
     const outside = element('p', 'No hosts in ');
     outside.appendChild(text('Settings'));
     outside.appendChild(text(' yet. Type one above.'));
@@ -453,10 +449,8 @@ async function splitSlots() {
     while (f.veiled()) await delay(1);
     assert.equal(noHosts.textContent, '配置文件 C:/Users/me/.ssh/config 中尚无主机。请在上方输入主机名。');
     assert.equal(replaceSkill.textContent, '已存在名为“Cancel”的个人技能。要用所选文件夹替换它吗？');
-    assert.equal(explain.textContent, '— 至少指定一个用户、团队、组件或资源（使用 && 连接）');
     assert.equal(outside.firstChild.data, 'No hosts in ');
     assert.equal(outside.lastChild.data, ' yet. Type one above.');
-    assert.equal(operator.textContent, '&&');
     configPath.data = 'Cancel';
     skillId.firstChild.data = 'Settings';
     await delay(0);
@@ -465,7 +459,7 @@ async function splitSlots() {
     dispose();
 }
 
-const cases = { controls, isolation, hydration, mixedSlots, nameSlots, splitSlots, phase5Settings, phase5QuotaAndDanger, phase5Catalog, phase6Replay, phase6Slots, v239Delta, indexOrder, performance: performanceTest, templates: templateSamples };
+const cases = { controls, isolation, hydration, mixedSlots, nameSlots, splitSlots, phase5Settings, phase5QuotaAndDanger, phase5Catalog, phase6Replay, phase6Slots, v239Delta, v240Delta, indexOrder, performance: performanceTest, templates: templateSamples };
 cases[process.argv[3]]().catch(error => { console.error(error); process.exitCode = 1; });
 async function mixedSlots() {
     const f = fixture();
@@ -496,20 +490,6 @@ async function mixedSlots() {
     reply.value = 'Cancel';
     const alert = element('div', 'Something went wrong.', { role: 'alert' }, feed);
     const unmounted = element('button', replyText, testId('feed-reply-placeholder'));
-    const quote = (name, prop, unloaded = false) => {
-        const block = element(unloaded ? 'div' : 'button', undefined, { ...testId('session-message-quote-block'),
-            'data-reply-to': 'reply-1', ...(unloaded && { 'data-quote-unloaded': 'true' }) }, bubble);
-        const label = element('span', name, { class: unloaded ? 'italic' : 'truncate font-medium' }, block);
-        if (!unloaded) {
-            block.__reactFiber$fixture = { return: { memoizedProps: { showQuoteBlock: true, quotedSenderLabel: prop } } };
-            raw.push(element('span', 'Settings', { class: 'truncate text-muted-foreground' }, block));
-        }
-        return label;
-    };
-    const unloaded = quote('Quoted message', undefined, true);
-    const fallback = quote('Message', '');
-    const names = [quote('Alex', 'Alex'), quote('Message', 'Message'), quote('Settings', 'Settings'),
-        quote('Message', undefined)];
     const native = element('input', undefined, { placeholder: 'Type your own answer', value: 'Cancel' });
     const option = element('option', 'Settings', {}, element('select'));
     const toolbar = element('div', undefined, { class: 'pdf-toolbar' });
@@ -558,9 +538,6 @@ async function mixedSlots() {
     assert.equal(reply.getAttribute('aria-label'), replyText);
     assert.equal(alert.textContent, '出了点问题。');
     assert.equal(unmounted.textContent, '回复，或提出修改后批准…');
-    assert.equal(unloaded.textContent, '已引用消息');
-    assert.equal(fallback.textContent, '消息');
-    assert.deepEqual(names.map(node => node.textContent), ['Alex', 'Message', 'Settings', 'Message']);
     assert.equal(native.getAttribute('placeholder'), '输入你自己的答案');
     assert.equal(native.getAttribute('value'), 'Cancel');
     assert.equal(option.textContent, 'Settings');
@@ -1068,9 +1045,6 @@ async function phase6Slots() {
     add('h2', 'Connect VS Code', '连接 VS Code', {}, dialog);
     add('h2', 'Configure Example', '配置 Example', {}, dialog);
     add('h2', 'Connect VS Code', 'Connect VS Code');
-    const celSource = 'Negated condition on "author" ("!=" or "!") cannot be indexed up front; add a positive "&&" anchor on actor';
-    add('span', celSource, '无法预先索引“author”上的否定条件（!= 或 !）。请为 actor 添加使用 && 连接的肯定约束。', id('trigger-cel-error'));
-    add('span', celSource, celSource, id('user-message-content'));
     const removeFilter = el('button', undefined, { ...id('trigger-remove-filter-actor'), 'aria-label': 'Remove actor' });
     attr(removeFilter, 'aria-label', '移除 actor');
     const oldDocument = globalThis.document;
@@ -1089,6 +1063,97 @@ async function phase6Slots() {
     assert.equal(updatedId.data, 'No Model Selected');
     assert.equal(compactState.textContent, '未找到相关结果：No Model Selected。');
     assert.equal(fold.getAttribute('aria-label'), '展开代码块');
+    dispose();
+}
+
+async function v240Delta() {
+    const f = fixture();
+    const { element: el } = f;
+    const id = value => ({ 'data-testid': value });
+    const append = (parent, value) => {
+        const node = el('span', value);
+        const text = node.firstChild;
+        node.remove();
+        return parent.appendChild(text);
+    };
+    const examples = [
+        ['Browser is working', '浏览器正在运行'],
+        ['Unable to verify organization policy', '无法验证组织政策'],
+        ['Signed in to Gemini Enterprise', '已登录 Gemini Enterprise'],
+        ['Out of quota · resets in 2h 15m', '额度已用尽 · 2 小时 15 分钟后重置'],
+        ['Out of quota · resets in <1m', '额度已用尽 · 不到 1 分钟后重置'],
+        ['No automations match “Morning report”.', '没有与“Morning report”匹配的自动化任务。'],
+        ['No automations match “Morning report.', 'No automations match “Morning report.'],
+        ["Couldn't fetch the Jira link's title.", '无法获取此 Jira 链接的标题。'],
+    ].map(([source, expected]) => [el('span', source), source, expected]);
+    const more = el('div', 'Show ', { role: 'option', class: 'cursor-pointer rounded' });
+    const count = append(more, '5');
+    append(more, ' more...');
+    const inviter = el('span', 'Invited by @', { class: 'truncate text-sm text-muted-foreground' });
+    const username = append(inviter, 'Settings');
+    const imported = el('button', 'Import selected', id('browser-site-data-chrome-import-selected'));
+    const spinner = el('svg', undefined, {}, imported);
+    const instructions = el('h2', 'Instructions');
+    el('span', 'Required', id('schedule-editor-instructions-required'), instructions);
+    const runs = el('h2', 'Runs');
+    const total = el('span', '8', { class: 'tabular-nums opacity-70' }, runs);
+    const notice = el('span');
+    el('span', 'You are in control', { class: 'font-medium text-secondary-foreground' }, notice);
+    append(notice, ' ');
+    const policyText = 'Allow Google to collect and use your Interactions data, subject to the';
+    const policy = append(notice, policyText);
+    append(notice, ' ');
+    const scheme = 'https:' + '//';
+    const terms = el('a', 'Google ', { href: scheme + 'antigravity.google/terms' }, notice);
+    const product = append(terms, 'Antigravity');
+    append(terms, ' Terms of Service');
+    append(notice, ' ');
+    append(notice, 'and');
+    append(notice, ' ');
+    const privacy = el('a', 'Google Privacy Policy', { href: scheme + 'policies.google.com/privacy' }, notice);
+    append(notice, '. You can control this from your settings at any point.');
+    const mcp = el('p', 'Loading Settings', id('mcp-app-pane-loading'));
+    const unscoped = el('p', 'Loading Settings');
+    const user = el('p', 'Out of quota', id('user-message-content'));
+    const mute = el('button', undefined, { ...id('side-panel-tab-audio-toggle'), title: 'Mute tab', 'aria-label': 'Mute Settings' });
+
+    for (const [node, source] of examples) assert.equal(node.textContent, source);
+    assert.equal(more.textContent, 'Show 5 more...');
+    assert.equal(inviter.textContent, 'Invited by @Settings');
+    assert.equal(policy.data, policyText);
+    assert.equal(instructions.textContent, 'InstructionsRequired');
+    assert.equal(runs.textContent, 'Runs8');
+    const dispose = installZhCnPreload(f.win);
+    while (f.veiled()) await delay(1);
+    for (const [node, source, expected] of examples) assert.equal(node.textContent, expected, source);
+    assert.equal(more.textContent, '再显示 5 项…');
+    assert.equal(inviter.textContent, '邀请人：@Settings');
+    assert.equal(imported.textContent, '导入所选项');
+    assert.equal(imported.lastChild, spinner);
+    assert.equal(instructions.textContent, '指令必填');
+    assert.equal(runs.textContent, '运行记录8');
+    assert.equal(runs.lastChild, total);
+    assert.equal(policy.data, '根据');
+    assert.equal(terms.textContent, 'Google Antigravity 服务条款');
+    assert.equal(terms.getAttribute('href'), scheme + 'antigravity.google/terms');
+    assert.equal(product.data, 'Antigravity');
+    assert.equal(privacy.textContent, 'Google 隐私政策');
+    assert.equal(privacy.getAttribute('href'), scheme + 'policies.google.com/privacy');
+    assert.match(notice.textContent, /Google 隐私政策，允许 Google 收集和使用您的 Interactions 数据/);
+    assert.equal(mcp.textContent, '正在加载 Settings');
+    assert.equal(unscoped.textContent, 'Loading Settings');
+    assert.equal(user.textContent, 'Out of quota');
+    assert.equal(mute.getAttribute('title'), '将标签页静音');
+    assert.equal(mute.getAttribute('aria-label'), '将标签页“Settings”静音');
+    count.data = '9';
+    username.data = 'Cancel';
+    mute.setAttribute('title', 'Unmute tab');
+    mute.setAttribute('aria-label', 'Unmute Settings');
+    await delay(0);
+    assert.equal(more.textContent, '再显示 9 项…');
+    assert.equal(inviter.textContent, '邀请人：@Cancel');
+    assert.equal(mute.getAttribute('title'), '取消标签页静音');
+    assert.equal(mute.getAttribute('aria-label'), '取消标签页“Settings”静音');
     dispose();
 }
 

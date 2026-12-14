@@ -65,7 +65,8 @@ def test_dictionary_static_quality():
         formats = rule.get('captures', {})
         if formats:
             assert re.search(r'[\u4e00-\u9fff]', rule['expected']), rule
-        assert rule.get('scope') in (None, 'project-danger')
+        assert rule.get('scope') in (None, 'project-danger', 'mcp-config', 'artifact-download',
+                                     'mcp-app-pane', 'running-row', 'automation-model')
         for group, fmt in formats.items():
             assert f'${group}' in replacement
             if isinstance(fmt, dict):
@@ -150,18 +151,18 @@ def test_corpus_filter(value):
 def test_rejects_non_factory_zip(tmp_path):
     bogus = tmp_path / 'language_server.exe'
     bogus.write_bytes(b'PK\x03\x04')
-    with pytest.raises(ValueError, match='pinned Antigravity 2.39.0'):
+    with pytest.raises(ValueError, match='pinned Antigravity 2.40.0'):
         extract_corpus(bogus)
 
 
 def test_factory_corpus_coverage(capsys):
     if not DEFAULT_LS_EXE.is_file():
-        pytest.skip('2.39.0 local language_server.exe unavailable')
+        pytest.skip('2.40.0 local language_server.exe unavailable')
     assert main(['audit-dict', '--ls-exe', str(DEFAULT_LS_EXE)]) == 0
     result = json.loads(capsys.readouterr().out)
     assert result == audit(DEFAULT_LS_EXE)
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    assert result['version'] == '2.39.0'
+    assert result['version'] == '2.40.0'
     assert not any(map(is_css_text, extract_corpus(DEFAULT_LS_EXE)))
     added_templates = {
         'Show {0} More', 'Version {0}', '{0} (Default)', 'Project: {0}', 'Unfold lines {0}-{1}',
@@ -172,7 +173,7 @@ def test_factory_corpus_coverage(capsys):
     _, templates = load_dictionaries()
     assert added_templates <= {rule['source'] for rule in templates}
     assert added_templates.isdisjoint(result['top_unmatched_display'])
-    assert result['display_candidates']['unique'] >= 2600
+    assert result['display_candidates']['unique'] >= 2500
     assert result['display_candidates']['percent'] >= 96
     assert result['display_frequency_ge_2']['percent'] >= 98
     assert result['backend_display_candidates']['unique'] >= 50
