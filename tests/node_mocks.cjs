@@ -60,7 +60,7 @@ async function testMenu() {
     autoUpdater.quitAndInstall = (...args) => { assert.deepEqual(args, [false, true]); installed++; };
     const electron = {
         Menu, MenuItem,
-        app: { isPackaged: true, getVersion: () => '2.40.0' },
+        app: { isPackaged: true, getVersion: () => '2.40.1' },
         dialog: { showMessageBox(...options) { dialogs.push(options.at(-1)); } },
         webContents: { getFocusedWebContents: () => ({ copy() { copied++; } }) },
     };
@@ -114,7 +114,7 @@ async function testMenu() {
     assert.equal(action.enabled, false);
     action.click(action);
     assert.equal(checked, 1);
-    autoUpdater.emit('update-not-available', { version: '2.40.0' });
+    autoUpdater.emit('update-not-available', { version: '2.40.1' });
     assert.equal(action.enabled, true);
     assert.equal(dialogs[0].message, '已是最新版本');
     assert.equal(dialogs[0].buttons[0], '确定');
@@ -210,7 +210,7 @@ function testSSHErrors() {
 }
 
 async function testSSHUpgrade() {
-    const expectedVersion = '2.40.0';
+    const expectedVersion = '2.40.1';
     const olderServer = { version: '2.39.0', pid: 123 };
     class RemoteError extends Error {
         constructor(code, message, details) {
@@ -273,7 +273,7 @@ async function testSSHUpgrade() {
     connections.length = 0;
     stillOld = true;
     await assert.rejects(manager.connectOnce(makeEntry(), false), {
-        code: 'SERVER_TOO_OLD', message: 'devbox 仍在运行旧版 Antigravity 服务器（2.39.0），预期版本为 2.40.0。',
+        code: 'SERVER_TOO_OLD', message: 'devbox 仍在运行旧版 Antigravity 服务器（2.39.0），预期版本为 2.40.1。',
         explainsItself: true,
     });
     assert.equal(connections.length, 2);

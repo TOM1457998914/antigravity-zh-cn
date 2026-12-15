@@ -1,4 +1,4 @@
-"""Read and audit the pinned 2.40.0 Hub corpus without executing or exporting JS."""
+"""Read and audit the pinned 2.40.1 Hub corpus without executing or exporting JS."""
 from collections import Counter, defaultdict
 from functools import lru_cache
 import hashlib
@@ -13,16 +13,16 @@ from tree_sitter import Parser, Query, QueryCursor
 
 from .js_check import DEFAULT_APP_DIR, _JS, find_runtime, run_node
 
-HUB_START, HUB_END = 201833200, 208492404
-LS_CONFIG_RANGE = (194949906, 195046467)
+HUB_START, HUB_END = 201846000, 208505204
+LS_CONFIG_RANGE = (194962706, 195059267)
 LS_CONFIG_SHA256 = '0830a975fb1befe0cfcee2dfdbc415ea0042dfccc6a80eb2d37ce5ff1d40cef3'
 # Version-pinned read-only locations for the Phase 4A Go string/length pairs.
 LS_ERROR_STRINGS = {
-    75604316: 'You have exhausted your quota on this model.',
-    75677544: 'Your AI credits balance is too low to continue.',
-    76187524: 'Our servers are experiencing high traffic right now, please try again in a minute.',
-    76062580: 'There was a network issue connecting to the server, please try again.',
-    76246140: "Your organization's prepaid balance is insufficient. Contact your administrator to add funds.",
+    75612663: 'You have exhausted your quota on this model.',
+    75685891: 'Your AI credits balance is too low to continue.',
+    76195871: 'Our servers are experiencing high traffic right now, please try again in a minute.',
+    76070927: 'There was a network issue connecting to the server, please try again.',
+    76254487: "Your organization's prepaid balance is insufficient. Contact your administrator to add funds.",
 }
 HUB_SHA256 = 'd3338a334de42a7d9890885547fb3bcac702a906a55489ac40c95162d2e903a5'
 DEFAULT_LS_EXE = DEFAULT_APP_DIR / 'resources/bin/language_server.exe'
@@ -191,7 +191,7 @@ def _extract(path: Path, size: int, mtime_ns: int):
         handle.seek(HUB_START)
         blob = handle.read(HUB_END - HUB_START)
     if hashlib.sha256(blob).hexdigest() != HUB_SHA256:
-        raise ValueError('Hub ZIP does not match the pinned Antigravity 2.40.0 payload')
+        raise ValueError('Hub ZIP does not match the pinned Antigravity 2.40.1 payload')
     with ZipFile(BytesIO(blob)) as archive:
         html = _HtmlUI()
         html.feed(archive.read('index.html').decode('utf-8'))

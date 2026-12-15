@@ -1,4 +1,4 @@
-"""Literal anchors. Counts are part of the reviewed 2.40.0 patch contract."""
+"""Literal anchors. Counts are part of the reviewed 2.40.1 patch contract."""
 
 STRUCTURAL = {
     'menu': [

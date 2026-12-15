@@ -110,10 +110,10 @@ def test_machine_values_and_indices(factory_and_changes):
     compare('dist/computer/desktopTrayController.js', r"TRAY_LABEL_MAX = 40|TRAY_STOP_ALL_ID = 'computer-stop-all'")
 
 
-@pytest.mark.parametrize('version', ['2.38.0', '2.39.0', '2.40.0'])
+@pytest.mark.parametrize('version', ['2.38.0', '2.39.0', '2.40.0', '2.40.1'])
 def test_version_and_digest_fail_closed(version):
     archive = make_archive({'package.json': json.dumps({'version': version}).encode()})
-    with pytest.raises(PatchMismatchError, match='pinned factory' if version == '2.40.0' else 'Expected version'):
+    with pytest.raises(PatchMismatchError, match='pinned factory' if version == '2.40.1' else 'Expected version'):
         make_replacements(archive)
 
 

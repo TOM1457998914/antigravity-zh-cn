@@ -1,4 +1,4 @@
-"""Exact, version-locked mutations for the factory 2.40.0 archive."""
+"""Exact, version-locked mutations for the factory 2.40.1 archive."""
 from dataclasses import dataclass
 import hashlib
 import json
@@ -8,8 +8,8 @@ from .asar import AsarError, extract_file_bytes, read_asar_index
 from .hub_corpus import load_dictionaries
 from .patch_rules import TRANSLATIONS, STRUCTURAL
 
-VERSION = '2.40.0'
-FACTORY_SHA256 = '2b9919d7afadf9209fecbdff9ec967cd601a68fc562a14521ad866a99270e396'
+VERSION = '2.40.1'
+FACTORY_SHA256 = '83737eca125ff38853069fff098713b1079af46e6163fe8a8892bd3b6065bbbf'
 PRELOAD_PATH = 'dist/zh_cn_preload.js'
 
 

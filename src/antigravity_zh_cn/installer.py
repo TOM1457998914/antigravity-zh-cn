@@ -19,7 +19,7 @@ from .asar import AsarError, extract_file_bytes, read_asar_index, rebuild_asar, 
 from .js_check import DEFAULT_APP_DIR, LOCAL_FACTORY, check_javascript
 from .main_patches import FACTORY_SHA256, PRELOAD_PATH, VERSION, PatchMismatchError, archive_version, make_replacements
 
-# Prior deterministic localization builds from the pinned 2.40.0 factory archive.
+# Prior deterministic localization builds from the pinned 2.40.1 factory archive.
 PRIOR_BUILD_SHA256S = frozenset()
 PROCESS_NAMES = frozenset({'antigravity.exe', 'language_server.exe'})
 _RELEASE = r'[0-9]+\.[0-9]+\.[0-9]+'
