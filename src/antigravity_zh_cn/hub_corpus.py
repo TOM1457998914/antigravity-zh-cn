@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 from tree_sitter import Parser, Query, QueryCursor
 
-from .js_check import DEFAULT_APP_DIR, _JS
+from .js_check import DEFAULT_APP_DIR, _JS, find_runtime, run_node
 
 HUB_START, HUB_END = 201833200, 208492404
 LS_CONFIG_RANGE = (194949906, 195046467)
@@ -27,7 +27,7 @@ LS_ERROR_STRINGS = {
 HUB_SHA256 = 'd3338a334de42a7d9890885547fb3bcac702a906a55489ac40c95162d2e903a5'
 DEFAULT_LS_EXE = DEFAULT_APP_DIR / 'resources/bin/language_server.exe'
 DICT_DIR = Path(__file__).with_name('dicts')
-UI_FIELDS = frozenset('aria-label children title label description placeholder tooltip subtitle message heading text unnamed buttonText emptyMessage alt hint data-tooltip'.split())
+UI_FIELDS = frozenset('aria-label children title label description placeholder tooltip subtitle message heading text unnamed buttonText emptyMessage emptyText alt hint data-tooltip'.split())
 IMMUTABLE_FIELDS = frozenset({'aria-label', 'alt'})
 DANGEROUS = frozenset('id true false null undefined type error name value key role class style string number boolean object function var let const default return import export async await any void unknown never nan infinity status'.split())
 MODELS = re.compile(r'^(?:Gemini|Claude|GPT|Codex)(?:[ -].*)?$', re.I)
@@ -118,7 +118,7 @@ def is_ui_text(text):
         return False
     # Single-word candidates must look like stand-alone English UI labels.
     if ' ' not in text:
-        return bool(re.fullmatch(r"[A-Z][a-z]+(?:[-'][A-Za-z]+)?[.!?…]?", text))
+        return bool(re.fullmatch(r"[A-Z][a-z]+(?:[-'][A-Za-z]+)?(?:\.{3}|[.!?…])?", text))
     return bool(re.match(r'^(?:[A-Z0-9"“(\[{]|(?:⚠️|✓|•) )', text)) and bool(re.search(r'[A-Za-z]{2}', text))
 
 
@@ -153,8 +153,16 @@ def _literals(node):
                     for suffix in _literals(right):
                         yield base + suffix
             elif right.type == 'string':
-                suffix, = _literals(right)
-                yield '{0}' + suffix
+                # Preserve the fixed prefix of "Delete all " + label + " data".
+                # Treat a computed operand as one slot, never execute it.
+                parts = [right]
+                while left.type == 'binary_expression' and left.child_by_field_name('operator').text == b'+':
+                    parts.append(left.child_by_field_name('right'))
+                    left = left.child_by_field_name('left')
+                parts.append(left)
+                slots = iter(range(len(parts)))
+                yield ''.join(next(_literals(part)) if part.type == 'string' else '{%d}' % next(slots)
+                              for part in reversed(parts))
     elif node.type == 'arrow_function':
         yield from _literals(node.child_by_field_name('body'))
 
@@ -235,6 +243,9 @@ def _unique_json(pairs):
 def load_dictionaries():
     exact, templates = (json.loads((DICT_DIR / f'hub_{kind}.json').read_text(encoding='utf-8'),
                                    object_pairs_hook=_unique_json) for kind in ('exact', 'templates'))
+    for text in exact:
+        if re.search(r'\{\d+\}', text):
+            raise ValueError(f'Numbered placeholder requires a template: {text!r}')
     for text in (*exact, *exact.values(),
                  *(rule[field] for rule in templates for field in ('source', 'sample', 'replacement'))):
         if is_css_text(text):
@@ -290,6 +301,43 @@ def _audit_stats(counter, matches):
             'occurrence_percent': round(100 * matched_occurrences / max(occurrences, 1), 2)}
 
 
+def _replay(templates, visible):
+    """Exercise the shipped matcher on samples, separately from static counts."""
+    from .main_patches import compile_preload
+
+    runtime = find_runtime()
+    if runtime is None:
+        return {'status': 'unavailable', 'reason': 'No V8 runtime'}
+    # Only the repository's preload runs. Hub candidates are JSON strings.
+    literals = [text for text in visible if not re.search(r'\{\d+\}', text)]
+    samples = [rule['sample'] for rule in templates]
+    script = compile_preload() + '\nconst probes = ' + json.dumps([literals, samples]) + r''';
+const general = translator(bundled.exact, bundled.templates.filter(rule => !rule.scope));
+const scopes = new Map();
+for (const { scope } of bundled.templates) {
+    if (scope && !scopes.has(scope)) {
+        scopes.set(scope, translator({}, bundled.templates.filter(rule => rule.scope === scope), general));
+    }
+}
+const outputs = probes[1].map((text, i) => (scopes.get(bundled.templates[i].scope) ?? general)(text));
+process.stdout.write(JSON.stringify([probes[0].filter(s => general(s) !== s), outputs]));
+'''
+    process = run_node(runtime, ['-'], input=script.encode())
+    if process.returncode:
+        raise ValueError('Cannot replay dictionary samples: ' + process.stderr.decode(errors='replace'))
+    changed, outputs = json.loads(process.stdout)
+    changed = set(changed)
+    failures = [rule['source'] for rule, output in zip(templates, outputs, strict=True)
+                if output == rule['sample'] or ('expected' in rule and output != rule['expected'])]
+    return {
+        'status': 'V8', 'basis': 'text matcher with declared scopes, without DOM or attribute routing',
+        'literal_display_changed': _audit_stats({s: visible[s] for s in literals}, changed.__contains__),
+        'template_samples': len(samples), 'scoped_samples': sum('scope' in rule for rule in templates),
+        'with_expected': sum('expected' in rule for rule in templates),
+        'passed': len(samples) - len(failures), 'failures': failures,
+    }
+
+
 def audit(path=DEFAULT_LS_EXE, *, phase4_report=None):
     from .main_patches import VERSION
 
@@ -302,7 +350,9 @@ def audit(path=DEFAULT_LS_EXE, *, phase4_report=None):
         folded[source.lower()].add(target)
 
     def matches(text):
-        return text in exact or text in template_sources or len(folded.get(text.lower(), ())) == 1
+        if re.search(r'\{\d+\}', text):
+            return text in template_sources
+        return text in exact or len(folded.get(text.lower(), ())) == 1
 
     def stats(counter):
         return _audit_stats(counter, matches)
@@ -311,9 +361,16 @@ def audit(path=DEFAULT_LS_EXE, *, phase4_report=None):
     visible = Counter({text: sum(n for field, n in counts.items() if field not in IMMUTABLE_FIELDS)
                        for text, counts in corpus.items() if counts.keys() - IMMUTABLE_FIELDS})
     backend_counts = Counter({text: counts.total() for text, counts in (backend or {}).items()})
+    dynamic = {text: count for text, count in visible.items() if re.search(r'\{\d+\}', text)}
     result = {'version': VERSION, 'hub_zip_sha256': HUB_SHA256,
               'dictionary': {'exact': len(exact), 'templates': len(templates)},
               'coverage_basis': 'static dictionary coverage, not measured DOM coverage',
+              'display_literal_keys': stats({text: n for text, n in visible.items() if text not in dynamic}),
+              'display_template_sources': stats(dynamic),
+              'dynamic_needs_review': sorted(set(dynamic) - template_sources),
+              'matcher_replay': _replay(templates, visible),
+              'context_notes': ['No logs available. stays literal in pre', 'Basic auth requires an auth badge',
+                                'Split nodes, protected slots and accessible names require DOM tests'],
               'all_candidates': stats({text: counts.total() for text, counts in corpus.items()}),
               'display_candidates': stats(visible),
               'display_frequency_ge_2': stats({text: n for text, n in visible.items() if n >= 2}),

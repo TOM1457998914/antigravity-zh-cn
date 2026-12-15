@@ -1,14 +1,38 @@
+import ast
 import json
 from pathlib import Path
 import re
 
 import pytest
 
+from antigravity_zh_cn import patch_rules
 from antigravity_zh_cn.asar import extract_file_bytes, rebuild_asar, verify_asar_bytes
 from antigravity_zh_cn.js_check import JavaScriptError, check_javascript, find_runtime, run_node
-from antigravity_zh_cn.main_patches import FACTORY_SHA256, RULES, PatchMismatchError, PatchRule, make_replacements
+from antigravity_zh_cn.main_patches import (
+    FACTORY_SHA256, PRELOAD_PATH, RULES, PatchMismatchError, PatchRule, compile_preload, make_replacements,
+)
 from antigravity_zh_cn.installer import digest
 from conftest import make_archive
+
+
+def test_no_duplicate_dict_keys_in_patch_rules():
+    assert len({(rule.path, rule.old) for rule in RULES}) == len(RULES)
+    tree = ast.parse(Path(patch_rules.__file__).read_bytes())
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Dict):
+            seen = {}
+            for key in node.keys:
+                if key is None:  # **mapping
+                    continue
+                value = ast.literal_eval(key)
+                assert value not in seen, f'Duplicate {value!r} on lines {seen[value]} and {key.lineno}'
+                seen[value] = key.lineno
+
+
+def test_ssh_rules_registered():
+    rules = [rule for rule in RULES if rule.path == 'dist/remote/sshArgs.js']
+    assert len(rules) == len({rule.old for rule in rules}) == len({rule.new for rule in rules}) == 20
+    assert any(rule.old == '`Verification code for ${who}`' and rule.new == '`${who} 的验证码`' for rule in RULES)
 
 
 @pytest.fixture(scope='module')
@@ -41,18 +65,29 @@ def test_real_archive_round_trip_and_unchanged_sidecar(real_archive, factory_and
     assert len(unpacked) == 378
     assert set(new.entries) == set(old.entries) | set(additions)
     assert all(old.entries[k] == new.entries[k] for k in unpacked)
+    ssh = 'dist/remote/sshArgs.js'
+    before = extract_file_bytes(initial, ssh, old).decode()
+    after = extract_file_bytes(candidate, ssh, new).decode()
+    for rule in RULES:
+        if rule.path == ssh:
+            assert before.count(rule.old) == after.count(rule.new) == 1, rule
+            assert rule.old not in after, rule
     for name in set(old.entries) - unpacked - set(replacements):
         assert extract_file_bytes(candidate, name, new) == extract_file_bytes(initial, name, old)
     assert real_archive.read_bytes() == initial
 
 
-@pytest.mark.parametrize('case', ['menu', 'tray', 'ssh', 'sshUpgrade', 'contextMenu', 'preload', 'html', 'title'])
-def test_v8_mock_control_flow(factory_and_changes, case):
-    _, replacements, additions = factory_and_changes
+@pytest.mark.parametrize('case', ['menu', 'tray', 'ssh', 'sshErrors', 'sshUpgrade', 'contextMenu',
+                                  'preload', 'html', 'title', 'sshFallbacks'])
+def test_v8_mock_control_flow(request, case):
+    if case == 'preload':
+        source = {PRELOAD_PATH: compile_preload()}
+    else:
+        _, replacements, additions = request.getfixturevalue('factory_and_changes')
+        source = {name: text.decode() for name, text in (replacements | additions).items()}
     runtime = find_runtime()
     if not runtime:
         pytest.skip('No Node runtime for isolated behavioral mocks')
-    source = {name: text.decode() for name, text in (replacements | additions).items()}
     args = [str(Path(__file__).with_name('node_mocks.cjs'))]
     data = json.dumps({'sources': source, 'scenario': case}).encode()
     result = run_node(runtime, args, input=data, timeout=8)

@@ -1,5 +1,240 @@
 [
   {
+    "source": "Show more ({0})",
+    "pattern": "^Show more \\((\\d+)\\)$",
+    "replacement": "显示更多（$1）",
+    "sample": "Show more (3)",
+    "expected": "显示更多（3）"
+  },
+  {
+    "source": "Show submitted ({0})",
+    "pattern": "^Show submitted \\((\\d+)\\)$",
+    "replacement": "显示已提交项（$1）",
+    "sample": "Show submitted (3)",
+    "expected": "显示已提交项（3）"
+  },
+  {
+    "source": "Generation Steps ({0})",
+    "pattern": "^Generation Steps \\((\\d+)\\)$",
+    "replacement": "生成步骤（$1）",
+    "sample": "Generation Steps (3)",
+    "expected": "生成步骤（3）"
+  },
+  {
+    "source": "Show all ({0})",
+    "pattern": "^Show all \\((\\d+)\\)$",
+    "replacement": "显示全部（$1）",
+    "sample": "Show all (3)",
+    "expected": "显示全部（3）"
+  },
+  {
+    "source": "Hide non-admin ({0})",
+    "pattern": "^Hide non-admin \\((\\d+)\\)$",
+    "replacement": "隐藏非管理员（$1）",
+    "sample": "Hide non-admin (3)",
+    "expected": "隐藏非管理员（3）"
+  },
+  {
+    "source": "Start Best-of-{0}",
+    "pattern": "^Start Best-of-(\\d+)$",
+    "replacement": "启动多响应择优（$1 选 1）",
+    "sample": "Start Best-of-3",
+    "expected": "启动多响应择优（3 选 1）"
+  },
+  {
+    "source": "Reset ({0} cleared)",
+    "pattern": "^Reset \\((\\d+) cleared\\)$",
+    "replacement": "重置（已清除 $1 项）",
+    "sample": "Reset (2 cleared)",
+    "expected": "重置（已清除 2 项）"
+  },
+  {
+    "source": "{0} More",
+    "pattern": "^(\\d+) More$",
+    "replacement": "另有 $1 项",
+    "sample": "3 More",
+    "expected": "另有 3 项"
+  },
+  {
+    "source": "{0} (experimental)",
+    "pattern": "^([^\\r\\n]{1,160}) \\(experimental\\)$",
+    "replacement": "$1（实验版）",
+    "sample": "Feature X (experimental)",
+    "expected": "Feature X（实验版）",
+    "scope": "experimental"
+  },
+  {
+    "source": "Your plan's baseline quota will refresh on {0}.",
+    "pattern": "^Your plan's baseline quota will refresh on ([^\\r\\n]{1,160})\\.$",
+    "replacement": "您的方案基础配额将于 $1 重置。",
+    "sample": "Your plan's baseline quota will refresh on Jun 5, 09:00.",
+    "expected": "您的方案基础配额将于 Jun 5, 09:00 重置。"
+  },
+  {
+    "source": "Credentials expire in {0}. Refresh credentials to keep this automation running",
+    "pattern": "^Credentials expire in (\\d{1,6}(?:s|m|h(?: \\d{1,2}m)?|d(?: \\d{1,2}h(?: \\d{1,2}m)?)?))\\. Refresh credentials to keep this automation running$",
+    "replacement": "凭据将在 $1后过期。请刷新凭据以保持此自动化任务运行。",
+    "sample": "Credentials expire in 2h 15m. Refresh credentials to keep this automation running",
+    "expected": "凭据将在 2 小时 15 分钟后过期。请刷新凭据以保持此自动化任务运行。",
+    "captures": {
+      "1": "duration"
+    }
+  },
+  {
+    "source": "Showing latest {0} browser steps",
+    "pattern": "^Showing latest (\\d+) browser steps$",
+    "replacement": "正在显示最近 $1 个浏览器步骤",
+    "sample": "Showing latest 3 browser steps",
+    "expected": "正在显示最近 3 个浏览器步骤"
+  },
+  {
+    "source": "Clicking element \"{0}\"",
+    "pattern": "^Clicking element \"([^\\r\\n]{1,160})\"$",
+    "replacement": "正在点击元素“$1”",
+    "sample": "Clicking element \"Open\"",
+    "expected": "正在点击元素“Open”"
+  },
+  {
+    "source": "Clicked element \"{0}\"",
+    "pattern": "^Clicked element \"([^\\r\\n]{1,160})\"$",
+    "replacement": "已点击元素“$1”",
+    "sample": "Clicked element \"Open\"",
+    "expected": "已点击元素“Open”"
+  },
+  {
+    "source": "{0}px horizontally,{1}px vertically",
+    "pattern": "^([+-]?\\d+(?:\\.\\d+)?)px horizontally, ?([+-]?\\d+(?:\\.\\d+)?)px vertically$",
+    "replacement": "水平 $1 像素，垂直 $2 像素",
+    "sample": "12px horizontally,-5px vertically",
+    "expected": "水平 12 像素，垂直 -5 像素"
+  },
+  {
+    "source": "{0}px horizontally",
+    "pattern": "^([+-]?\\d+(?:\\.\\d+)?)px horizontally$",
+    "replacement": "水平 $1 像素",
+    "sample": "12px horizontally",
+    "expected": "水平 12 像素"
+  },
+  {
+    "source": "{0}px vertically",
+    "pattern": "^([+-]?\\d+(?:\\.\\d+)?)px vertically$",
+    "replacement": "垂直 $1 像素",
+    "sample": "12px vertically",
+    "expected": "垂直 12 像素"
+  },
+  {
+    "source": "Your quota for {0} has been reached. Switch to another available model to continue.",
+    "pattern": "^Your quota for ([^\\r\\n]{1,160}) has been reached\\. Switch to another available model to continue\\.$",
+    "replacement": "$1的配额已用尽。请切换到其他可用模型以继续。",
+    "sample": "Your quota for Gemini Pro has been reached. Switch to another available model to continue.",
+    "expected": "Gemini Pro 的配额已用尽。请切换到其他可用模型以继续。",
+    "captures": {
+      "1": "model"
+    }
+  },
+  {
+    "source": "Your quota for {0} will reset on {1}. Switch to another available model to continue.",
+    "pattern": "^Your quota for ([^\\r\\n]{1,160}) will reset on ([^\\r\\n]{1,160})\\. Switch to another available model to continue\\.$",
+    "replacement": "$1的配额将于 $2 重置。请切换到其他可用模型以继续。",
+    "sample": "Your quota for Gemini Pro will reset on 09:00. Switch to another available model to continue.",
+    "expected": "Gemini Pro 的配额将于 09:00 重置。请切换到其他可用模型以继续。",
+    "captures": {
+      "1": "model"
+    }
+  },
+  {
+    "source": "Your quota for {0} has been reached.",
+    "pattern": "^Your quota for ([^\\r\\n]{1,160}) has been reached\\.$",
+    "replacement": "$1的配额已用尽。",
+    "sample": "Your quota for Gemini Pro has been reached.",
+    "expected": "Gemini Pro 的配额已用尽。",
+    "captures": {
+      "1": "model"
+    }
+  },
+  {
+    "source": "Your quota for {0} resets at {1}.",
+    "pattern": "^Your quota for ([^\\r\\n]{1,160}) resets at ([^\\r\\n]{1,160})\\.$",
+    "replacement": "$1的配额将于 $2 重置。",
+    "sample": "Your quota for Gemini Pro resets at 09:00.",
+    "expected": "Gemini Pro 的配额将于 09:00 重置。",
+    "captures": {
+      "1": "model"
+    }
+  },
+  {
+    "source": "Your quota for {0} resets on {1}.",
+    "pattern": "^Your quota for ([^\\r\\n]{1,160}) resets on ([^\\r\\n]{1,160})\\.$",
+    "replacement": "$1的配额将于 $2 重置。",
+    "sample": "Your quota for Gemini Pro resets on 09:00.",
+    "expected": "Gemini Pro 的配额将于 09:00 重置。",
+    "captures": {
+      "1": "model"
+    }
+  },
+  {
+    "source": "Your quota for {0} will reset on {1}.",
+    "pattern": "^Your quota for ([^\\r\\n]{1,160}) will reset on ([^\\r\\n]{1,160})\\.$",
+    "replacement": "$1的配额将于 $2 重置。",
+    "sample": "Your quota for Gemini Pro will reset on 09:00.",
+    "expected": "Gemini Pro 的配额将于 09:00 重置。",
+    "captures": {
+      "1": "model"
+    }
+  },
+  {
+    "source": "You need at least {0} AI Credits to send messages. To continue using {1} now, purchase more AI Credits.",
+    "pattern": "^You need at least (\\d+(?:\\.\\d+)?) AI Credits to send messages\\. To continue using ([^\\r\\n]{1,160}) now, purchase more AI Credits\\.$",
+    "replacement": "发送消息至少需要 $1 个 AI 点数。如需立即继续使用$2，请购买更多 AI 点数。",
+    "sample": "You need at least 10 AI Credits to send messages. To continue using this model now, purchase more AI Credits.",
+    "expected": "发送消息至少需要 10 个 AI 点数。如需立即继续使用此模型，请购买更多 AI 点数。",
+    "captures": {
+      "2": "model"
+    }
+  },
+  {
+    "source": "You need more AI Credits to send messages. To continue using {0} now, purchase more AI Credits.",
+    "pattern": "^You need more AI Credits to send messages\\. To continue using ([^\\r\\n]{1,160}) now, purchase more AI Credits\\.$",
+    "replacement": "发送消息需要更多 AI 点数。如需立即继续使用$1，请购买更多 AI 点数。",
+    "sample": "You need more AI Credits to send messages. To continue using this model now, purchase more AI Credits.",
+    "expected": "发送消息需要更多 AI 点数。如需立即继续使用此模型，请购买更多 AI 点数。",
+    "captures": {
+      "1": "model"
+    }
+  },
+  {
+    "source": "{0} is no longer available. Runs use {1} instead. Pick a model to change it.",
+    "pattern": "^([^\\r\\n]{1,160}) is no longer available\\. Runs use ([^\\r\\n]{1,160}) instead\\. Pick a model to change it\\.$",
+    "replacement": "$1 已不可用。运行时将改用 $2。可在此更换模型。",
+    "sample": "Legacy is no longer available. Runs use Flash instead. Pick a model to change it.",
+    "expected": "Legacy 已不可用。运行时将改用 Flash。可在此更换模型。",
+    "scope": "automation-model"
+  },
+  {
+    "source": "{0} is no longer available. Runs use {1} instead.",
+    "pattern": "^([^\\r\\n]{1,160}) is no longer available\\. Runs use ([^\\r\\n]{1,160}) instead\\.$",
+    "replacement": "$1 已不可用。运行时将改用 $2。",
+    "sample": "Legacy is no longer available. Runs use Flash instead.",
+    "expected": "Legacy 已不可用。运行时将改用 Flash。",
+    "scope": "automation-model"
+  },
+  {
+    "source": "{0} is no longer available. Runs will fail until you pick another model. Pick a model to change it.",
+    "pattern": "^([^\\r\\n]{1,160}) is no longer available\\. Runs will fail until you pick another model\\. Pick a model to change it\\.$",
+    "replacement": "$1 已不可用。选择其他模型之前，运行将失败。可在此更换模型。",
+    "sample": "Legacy is no longer available. Runs will fail until you pick another model. Pick a model to change it.",
+    "expected": "Legacy 已不可用。选择其他模型之前，运行将失败。可在此更换模型。",
+    "scope": "automation-model"
+  },
+  {
+    "source": "{0} is no longer available. Runs will fail until you pick another model.",
+    "pattern": "^([^\\r\\n]{1,160}) is no longer available\\. Runs will fail until you pick another model\\.$",
+    "replacement": "$1 已不可用。选择其他模型之前，运行将失败。",
+    "sample": "Legacy is no longer available. Runs will fail until you pick another model.",
+    "expected": "Legacy 已不可用。选择其他模型之前，运行将失败。",
+    "scope": "automation-model"
+  },
+  {
     "source": "gates {0} +{1} more",
     "pattern": "^gates (.{1,120}) \\+(\\d+) more$",
     "replacement": "控制 $1 等 $2 个其他项目",
@@ -158,13 +393,13 @@
   {
     "source": "{0} agent running",
     "pattern": "^(\\d{1,9}) agent running$",
-    "replacement": "$1 个代理正在运行",
+    "replacement": "$1 个智能体正在运行",
     "sample": "3 agent running"
   },
   {
     "source": "{0} agents running",
     "pattern": "^(\\d{1,9}) agents running$",
-    "replacement": "$1 个代理正在运行",
+    "replacement": "$1 个智能体正在运行",
     "sample": "3 agents running"
   },
   {
@@ -207,7 +442,8 @@
     "source": "{0} days",
     "pattern": "^(\\d{1,9}) days$",
     "replacement": "$1 天",
-    "sample": "3 days"
+    "sample": "17 days",
+    "expected": "17 天"
   },
   {
     "source": "{0} minutes",
@@ -233,7 +469,7 @@
   {
     "source": "{0} agent{1} working quietly in the background. Anything that needs your input will show up here.",
     "pattern": "^(\\d{1,9}) agent( is|s are|s|) working quietly in the background\\. Anything that needs your input will show up here\\.$",
-    "replacement": "$1 个代理正在后台运行。需要你处理的事项会显示在这里。",
+    "replacement": "$1 个智能体正在后台运行。需要你处理的事项会显示在这里。",
     "sample": "3 agents working quietly in the background. Anything that needs your input will show up here.",
     "grammar_only": [
       2
@@ -439,7 +675,7 @@
   {
     "source": "When toggled on, {0} will use your AI credits to fulfill model requests once you're out of model quota. {1} will always use your model quota first before using AI credits.",
     "pattern": "^When toggled on, ([^\\r\\n<>{}]{1,160}) will use your AI credits to fulfill model requests once you're out of model quota\\. ([^\\r\\n<>{}]{1,160}) will always use your model quota first before using AI credits\\.$",
-    "replacement": "启用后，$1 会在模型额度用完时使用 AI 点数来处理模型请求。$2 将优先使用模型额度。",
+    "replacement": "启用后，$1 会在模型配额用完时使用 AI 点数来处理模型请求。$2 将优先使用模型配额。",
     "sample": "When toggled on, Example will use your AI credits to fulfill model requests once you're out of model quota. Example will always use your model quota first before using AI credits."
   },
   {
@@ -471,7 +707,7 @@
     "source": "Agents created by this {0} run in a dedicated {1} with its own permissions. You can change the permissions in the {2} settings page.",
     "pattern": "^Agents created by this ([^\\r\\n<>{}]{1,160}) run in a dedicated ([^\\r\\n<>{}]{1,160}) with its own permissions\\. You can change the permissions in the ([^\\r\\n<>{}]{1,160}) settings page\\.$",
     "replacement": "此$1创建的智能体会在拥有独立权限的专用$2中运行。您可以在$3设置页面更改权限。",
-    "sample": "Agents created by this automation run in a dedicated project with its own permissions. You can change the permissions in the project settings page.",
+    "sample": "Agents created by this schedule run in a dedicated workspace with its own permissions. You can change the permissions in the workspace settings page.",
     "captures": {
       "2": {
         "project": "项目",
@@ -489,10 +725,11 @@
       },
       "1": {
         "automation": "自动化任务",
-        "*": "preserve"
+        "*": "preserve",
+        "schedule": "计划"
       }
     },
-    "expected": "此自动化任务创建的智能体会在拥有独立权限的专用项目中运行。您可以在项目设置页面更改权限。"
+    "expected": "此计划创建的智能体会在拥有独立权限的专用工作区中运行。您可以在工作区设置页面更改权限。"
   },
   {
     "source": "You have {0} conversations in progress. Updating will cancel them and you'll need to manually restart them.",
@@ -532,14 +769,19 @@
   },
   {
     "source": "{0} {1} exceeded the rules budget and {2} demoted from full inline content to a file-path pointer.",
-    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) ([^\\s<>{}][^\\r\\n<>{}]{0,59}) exceeded the rules budget and ([^\\s<>{}][^\\r\\n<>{}]{0,59}) demoted from full inline content to a file-path pointer\\.$",
-    "replacement": "$1 $2 超出规则预算，$3从内嵌全文改为仅保留文件路径引用。",
-    "sample": "Example Example exceeded the rules budget and Example demoted from full inline content to a file-path pointer."
+    "pattern": "^(\\d+) (rule|rules) exceeded the rules budget and (was|were) demoted from full inline content to a file-path pointer\\.$",
+    "replacement": "有 $1 条规则超出规则预算，已在上下文中将全文替换为文件路径引用。",
+    "sample": "1 rule exceeded the rules budget and was demoted from full inline content to a file-path pointer.",
+    "expected": "有 1 条规则超出规则预算，已在上下文中将全文替换为文件路径引用。",
+    "grammar_only": [
+      2,
+      3
+    ]
   },
   {
     "source": "MCP server {0} requires authentication: sign in to \"{1}\" in the Accounts section of plugin \"{2}\"",
     "pattern": "^MCP server ([^\\s<>{}][^\\r\\n<>{}]{0,59}) requires authentication: sign in to \"([^\"\\r\\n<>{}]{1,160})\" in the Accounts section of plugin \"([^\"\\r\\n<>{}]{1,160})\"$",
-    "replacement": "MCP 服务器 $1 需要身份验证。请在插件“$3”的“账户”部分登录“$2”。",
+    "replacement": "MCP 服务器 $1 需要身份验证。请在插件“$3”的“账号”部分登录“$2”。",
     "sample": "MCP server Example requires authentication: sign in to \"Example\" in the Accounts section of plugin \"Example\""
   },
   {
@@ -640,9 +882,35 @@
   },
   {
     "source": "{0} {1} in {2} exceeded the customization budget and {3} excluded from context.",
-    "pattern": "^([^\\s<>{}][^\\r\\n<>{}]{0,59}) ([^\\s<>{}][^\\r\\n<>{}]{0,59}) in ([^\\s<>{}][^\\r\\n<>{}]{0,59}) exceeded the customization budget and ([^\\s<>{}][^\\r\\n<>{}]{0,59}) excluded from context\\.$",
-    "replacement": "$3 中的 $1 $2 超出了自定义配置预算，$4被排除在上下文之外。",
-    "sample": "Example Example in Example exceeded the customization budget and Example excluded from context."
+    "pattern": "^(\\d+) (item|items) in ([^\\r\\n]{1,160}) exceeded the customization budget and (was|were) excluded from context\\.$",
+    "replacement": "有 $1 项$3超出自定义配置预算，已从上下文中排除。",
+    "sample": "2 items in Skills exceeded the customization budget and were excluded from context.",
+    "expected": "有 2 项技能超出自定义配置预算，已从上下文中排除。",
+    "grammar_only": [
+      2,
+      4
+    ],
+    "captures": {
+      "3": {
+        "Skills": "技能",
+        "Rules": "规则",
+        "Tools": "工具",
+        "MCP Tools": "MCP 工具",
+        "MCP Servers": "MCP 服务器",
+        "Hooks": "钩子",
+        "Plugins": "插件",
+        "Agents": "智能体",
+        "Subagents": "子智能体",
+        "Workflows": "工作流",
+        "Customizations": "自定义配置",
+        "*": "preserve",
+        "MCP servers": "MCP 服务器",
+        "MCP tools": "MCP 工具",
+        "System Prompt": "系统提示词",
+        "User Rules": "用户规则",
+        "Custom Agents": "自定义智能体"
+      }
+    }
   },
   {
     "source": "All {0} will be revoked. The plugin will ask before doing this again.",
@@ -791,7 +1059,7 @@
   {
     "source": "Are you sure you want to delete the hook \"{0}\"?",
     "pattern": "^Are you sure you want to delete the hook \"([^\"\\r\\n<>{}]{1,160})\"\\?$",
-    "replacement": "确定要删除 Hook「$1」吗？",
+    "replacement": "确定要删除钩子「$1」吗？",
     "sample": "Are you sure you want to delete the hook \"Example\"?"
   },
   {
@@ -842,9 +1110,17 @@
   },
   {
     "source": "Controls permissions for {0} conversations.",
-    "pattern": "^Controls permissions for ([^\\s<>{}][^\\r\\n<>{}]{0,59}) conversations\\.$",
-    "replacement": "设置 $1 对话的权限。",
-    "sample": "Controls permissions for Example conversations."
+    "pattern": "^Controls permissions for ([A-Za-z][A-Za-z0-9-]*(?: [A-Za-z0-9][A-Za-z0-9-]*){0,2}) conversations\\.$",
+    "replacement": "设置$1对话的权限。",
+    "sample": "Controls permissions for remote conversations.",
+    "expected": "设置远程对话的权限。",
+    "captures": {
+      "1": {
+        "remote": "远程",
+        "*": "preserve",
+        "local": "本地"
+      }
+    }
   },
   {
     "source": "{0} · {1} · thinking · waiting for the pointer",
@@ -1430,15 +1706,18 @@
     "source": "Failed to delete {0}: {1}",
     "pattern": "^Failed to delete ([^:\\r\\n<>{}]{1,100}): ([^\\r\\n<>{}]{1,100})$",
     "replacement": "删除$1失败：$2",
-    "sample": "Failed to delete project: Access denied",
-    "expected": "删除项目失败：Access denied",
+    "sample": "Failed to delete plugin: Access denied",
+    "expected": "删除插件失败：Access denied",
     "captures": {
       "1": {
         "project": "项目",
         "workspace": "工作区",
         "Project": "项目",
         "Workspace": "工作区",
-        "*": "preserve"
+        "*": "preserve",
+        "plugin": "插件",
+        "app": "应用",
+        "bundle": "插件包"
       }
     }
   },
@@ -1497,8 +1776,8 @@
   {
     "source": "Select model with {0}",
     "pattern": "^Select model with ([^\\r\\n<>{}]{1,100})$",
-    "replacement": "选择具备 $1 能力的模型",
-    "sample": "Select model with Example"
+    "replacement": "按 $1 选择模型",
+    "sample": "Select model with Ctrl+M"
   },
   {
     "source": "Failed to archive {0}",
@@ -1584,17 +1863,20 @@
   },
   {
     "source": "Failed to delete {0}",
-    "pattern": "^Failed to delete ([^\\r\\n<>{}]{1,100})$",
+    "pattern": "^Failed to delete ([^.!?:\\r\\n<>{}]{1,100})$",
     "replacement": "无法删除$1",
-    "sample": "Failed to delete project",
-    "expected": "删除项目失败",
+    "sample": "Failed to delete plugin",
+    "expected": "无法删除插件",
     "captures": {
       "1": {
         "project": "项目",
         "workspace": "工作区",
         "Project": "项目",
         "Workspace": "工作区",
-        "*": "preserve"
+        "*": "preserve",
+        "plugin": "插件",
+        "app": "应用",
+        "bundle": "插件包"
       }
     }
   },
@@ -1672,22 +1954,6 @@
     "pattern": "^(\\d{1,9}) notebook cells$",
     "replacement": "$1 个笔记本单元格",
     "sample": "12 notebook cells"
-  },
-  {
-    "source": "Duplicate {0} name",
-    "pattern": "^Duplicate (project|workspace|Project|Workspace|\\*) name$",
-    "replacement": "$1名称重复",
-    "sample": "Duplicate project name",
-    "expected": "项目名称重复",
-    "captures": {
-      "1": {
-        "project": "项目",
-        "workspace": "工作区",
-        "Project": "项目",
-        "Workspace": "工作区",
-        "*": "preserve"
-      }
-    }
   },
   {
     "source": "Thinking for {0}s…",
@@ -1852,8 +2118,8 @@
     "source": "Remove from {0}",
     "pattern": "^Remove from ([^\\r\\n<>{}]{1,100})$",
     "replacement": "从$1移除",
-    "sample": "Remove from Project",
-    "expected": "从项目移除",
+    "sample": "Remove from Demo",
+    "expected": "从Demo移除",
     "captures": {
       "1": {
         "project": "项目",
@@ -1952,7 +2218,7 @@
     "source": "Open in {0}",
     "pattern": "^Open in (Side Panel|Built-in Browser|External Browser|New Tab|Browser|Editor|Terminal|IDE)$",
     "replacement": "在$1中打开",
-    "sample": "Open in Browser",
+    "sample": "Open in Terminal",
     "captures": {
       "1": {
         "Side Panel": "侧边面板",
@@ -1965,7 +2231,7 @@
         "IDE": " IDE "
       }
     },
-    "expected": "在浏览器中打开"
+    "expected": "在终端中打开"
   },
   {
     "source": "{0} in Browser",
@@ -2038,22 +2304,6 @@
     "pattern": "^Clone from ([^\\r\\n<>{}]{1,100})$",
     "replacement": "从 $1 克隆",
     "sample": "Clone from Example"
-  },
-  {
-    "source": "Pin Entire {0}",
-    "pattern": "^Pin Entire (project|workspace|Project|Workspace|\\*)$",
-    "replacement": "置顶整个$1",
-    "sample": "Pin Entire Workspace",
-    "expected": "置顶整个工作区",
-    "captures": {
-      "1": {
-        "project": "项目",
-        "workspace": "工作区",
-        "Project": "项目",
-        "Workspace": "工作区",
-        "*": "preserve"
-      }
-    }
   },
   {
     "source": "Pushed to {0}.",
@@ -2296,8 +2546,8 @@
     "source": "Unpin {0}",
     "pattern": "^Unpin ([^\\r\\n<>{}]{1,100})$",
     "replacement": "取消置顶$1",
-    "sample": "Unpin Project",
-    "expected": "取消置顶项目",
+    "sample": "Unpin Demo",
+    "expected": "取消置顶Demo",
     "captures": {
       "1": {
         "project": "项目",
@@ -2521,7 +2771,7 @@
     "source": "Copy {0}",
     "pattern": "^Copy (Link|Path|URL|ID|Text|Code|Name|Command)$",
     "replacement": "复制$1",
-    "sample": "Copy Link",
+    "sample": "Copy URL",
     "captures": {
       "1": {
         "Link": "链接",
@@ -2534,13 +2784,13 @@
         "Command": "命令"
       }
     },
-    "expected": "复制链接"
+    "expected": "复制 URL"
   },
   {
     "source": "Delete {0}",
     "pattern": "^Delete (project|Project|folder|Folder|workspace|Workspace|automation|Automation|plugin|Plugin|account|Account)$",
     "replacement": "删除$1",
-    "sample": "Delete project",
+    "sample": "Delete folder",
     "captures": {
       "1": {
         "project": "项目",
@@ -2557,7 +2807,7 @@
         "Account": "账号"
       }
     },
-    "expected": "删除项目"
+    "expected": "删除文件夹"
   },
   {
     "source": "Enter {0}...",
@@ -2890,7 +3140,7 @@
     "source": "New {0}...",
     "pattern": "^New (Project|Workspace|Worktree)(?:\\.\\.\\.|…)$",
     "replacement": "新建$1…",
-    "sample": "New Project...",
+    "sample": "New Worktree...",
     "captures": {
       "1": {
         "Project": "项目",
@@ -2898,20 +3148,7 @@
         "Worktree": "工作树"
       }
     },
-    "expected": "新建项目…"
-  },
-  {
-    "source": "{0} Name",
-    "pattern": "^(Worktree|Workspace) Name$",
-    "replacement": "$1名称",
-    "sample": "Worktree Name",
-    "captures": {
-      "1": {
-        "Workspace": "工作区",
-        "Worktree": "工作树"
-      }
-    },
-    "expected": "Worktree（工作树）名称"
+    "expected": "新建工作树…"
   },
   {
     "source": "Manage {0} {1}.",
@@ -2978,19 +3215,6 @@
     "expected": "已归档项目"
   },
   {
-    "source": "{0} deleted",
-    "pattern": "^(Project|Workspace) deleted$",
-    "replacement": "已删除$1",
-    "sample": "Workspace deleted",
-    "captures": {
-      "1": {
-        "Project": "项目",
-        "Workspace": "工作区"
-      }
-    },
-    "expected": "已删除工作区"
-  },
-  {
     "source": "Enter the required configuration values for {0}.",
     "pattern": "^Enter the required configuration values for ([^\\r\\n]{1,150})\\.$",
     "replacement": "请输入 $1 所需的配置值。",
@@ -3007,12 +3231,6 @@
     "pattern": "^User denied permission to run command:\\n([\\s\\S]{1,4096})$",
     "replacement": "用户拒绝运行命令：\n$1",
     "sample": "User denied permission to run command:\ngit status"
-  },
-  {
-    "source": "Your quota for this model will reset on {0}.",
-    "pattern": "^Your quota for this model will reset on (.{1,120})\\.$",
-    "replacement": "此模型的额度将于 $1 重置。",
-    "sample": "Your quota for this model will reset on 3:00 PM."
   },
   {
     "source": "Your {0}-hour usage limit has been reached. It will refresh on {1}.",
@@ -3176,19 +3394,6 @@
     "expected": "1 个文件已更改"
   },
   {
-    "source": "Error: Artifacts from {0} conversations are not available here.",
-    "pattern": "^Error: Artifacts from (remote|local) conversations are not available here\\.$",
-    "replacement": "错误：此处无法查看$1对话中的制品。",
-    "sample": "Error: Artifacts from remote conversations are not available here.",
-    "captures": {
-      "1": {
-        "remote": "远程",
-        "local": "本地"
-      }
-    },
-    "expected": "错误：此处无法查看远程对话中的制品。"
-  },
-  {
     "source": "Open {0} panel",
     "pattern": "^Open (Antigravity) panel$",
     "replacement": "打开 $1 面板",
@@ -3247,12 +3452,12 @@
   {
     "source": "Out of quota · resets in {0}",
     "pattern": "^Out of quota · resets in (<1m|\\d{1,6}d(?: \\d{1,2}h)?|\\d{1,2}h(?: \\d{1,2}m)?|\\d{1,2}m)$",
-    "replacement": "额度已用尽 · $1后重置",
+    "replacement": "配额已用尽 · $1后重置",
     "sample": "Out of quota · resets in 2h 15m",
     "captures": {
       "1": "duration"
     },
-    "expected": "额度已用尽 · 2 小时 15 分钟后重置"
+    "expected": "配额已用尽 · 2 小时 15 分钟后重置"
   },
   {
     "source": "Sign in from the {0} panel.",
@@ -3344,5 +3549,19 @@
     "replacement": "$1 请选择一个模型以更换。",
     "sample": "The previous model is unavailable. Pick a model to change it.",
     "scope": "automation-model"
+  },
+  {
+    "source": "Show all ({0} hidden)",
+    "pattern": "^Show all \\((\\d+) hidden\\)$",
+    "replacement": "显示全部（已隐藏 $1 项）",
+    "sample": "Show all (3 hidden)",
+    "expected": "显示全部（已隐藏 3 项）"
+  },
+  {
+    "source": "Comments ({0})",
+    "pattern": "^Comments \\((\\d+)\\)$",
+    "replacement": "评论（$1）",
+    "sample": "Comments (3)",
+    "expected": "评论（3）"
   }
 ]

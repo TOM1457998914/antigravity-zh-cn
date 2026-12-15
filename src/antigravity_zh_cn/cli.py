@@ -42,6 +42,8 @@ def main(argv=None):
         sub.add_argument('directory', nargs='?', metavar='目录', help='交互模式的目标目录，也可使用 --app-dir')
         if name in ('apply', 'restore'):
             sub.add_argument('--allow-live-install', action='store_true', help='显式允许操作默认安装目录（须完全退出应用）')
+        if name == 'restore':
+            sub.add_argument('--force-recovery', action='store_true', help='仅在主包缺失或损坏时从已验证的原厂备份恢复，保留损坏件')
     sub = commands.add_parser('audit-dict', help='只读审计 2.40.0 Hub 词典覆盖率')
     sub.add_argument('--ls-exe', type=Path, default=DEFAULT_LS_EXE)
     sub.add_argument('--phase4-report', type=Path, help='附加审计 Phase 4A 缺项清单，可选')
@@ -78,6 +80,7 @@ def main(argv=None):
             case 'restore':
                 result = {'sha256': ops.restore(
                     app_dir, allow_live_install=options.interactive or options.allow_live_install,
+                    force_recovery=options.force_recovery,
                 )}
             case 'audit-dict':
                 result = audit(options.ls_exe, phase4_report=options.phase4_report)

@@ -4,7 +4,15 @@
 const bundled = /* HUB_DICTIONARY */ { exact: {}, templates: [] };
 const active = new WeakSet();
 const attributes = ['placeholder', 'title', 'data-tooltip', 'aria-label'];
+const slotAttributes = ['data-testid', 'data-slot', 'class', 'role', 'id', 'data-model-label', 'data-model-name',
+    'data-project-name', 'data-file-path', 'data-git-branch', 'data-quotable', 'data-line-number',
+    'data-select-popup', 'data-base-ui-portal', 'data-find-ignore', 'contenteditable', 'data-tooltip-id', 'href', 'tabindex'];
 const selectionAttributes = ['aria-controls', 'aria-expanded'];
+// Ignore unrelated animation and layout class changes.
+const slotClass = /^(?:agy-|settings-|monaco-editor|cm-editor|xterm|shiki|prism-code|language-|diff-|code-line|markdown-|pdf-toolbar|rounded|bg-muted|uppercase|tracking-wide|text-foreground|text-muted-foreground|truncate|opacity-70|text-ellipsis|font-medium|select-none)/;
+function slotClasses(value) {
+    return (value ?? '').split(/\s+/).filter(name => slotClass.test(name)).join(' ');
+}
 const isolated = [
     'script', 'style', 'noscript', 'template', 'svg', '.monaco-editor', '.cm-editor',
     'pre', 'code', 'kbd', 'iframe', 'webview', 'object', 'embed',
@@ -18,11 +26,79 @@ const isolated = [
     '[data-testid="branch-pill-label"]',
     '[data-testid="branch-repo-label"]',
     '[data-testid="model-selector-effort-group"]', '[data-testid="sidecar-model-option"]',
+    // Kie's loading and ready triggers display the same opaque label as the option.
+    '[data-testid="schedule-editor-model"]', '[data-testid="new-sidecar-model"]',
+    '[data-testid="sidecar-model-select"]', '[data-testid="csv-scroll-viewport"]',
+    '[data-testid="coordinator-card-title"]', '[data-testid="conversation-hover-card-machine-name"]',
     // These slots render names from files, automations, and the voice catalog.
     '[data-testid="file-title-name"]', '[data-testid="automation-name"]',
     '[data-testid="voice-picker-name"]', '[data-testid="webview-download-filename"]',
     '[data-file-path]', '[data-git-branch]', '[data-model-name]',
 ].join(',');
+const mixedSlots = [
+    'permission-trigger-command', 'permission-download-details', 'computer-confirmation-card', 'cloud-trigger-row',
+].map(id => `[data-testid="${id}"]`).join(',');
+const downloadLabels = new Map(Object.entries({
+    File: '文件', From: '来源', 'Redirected from': '重定向来源', Type: '类型', 'Save to': '保存到',
+}));
+const confirmationLabels = new Map(Object.entries({
+    To: '收件人', Target: '目标', Window: '窗口', Site: '站点', Message: '消息', Text: '文本',
+}));
+
+const confirmationCopy = new Set([
+    'Confirmation', 'Confirmation required', 'Confirm action', 'Verifying action…', 'Available in a moment',
+    'This request is no longer available.', 'Action allowed.', 'Action denied.', 'Action dismissed.',
+    'This action can’t be allowed.', "This action can't be allowed.", 'Target preview unavailable. This action can’t be allowed.',
+    'Open the desktop app to review and allow this action.', 'Enter credentials directly in the app, then reply in chat.',
+    'Take a moment to review, then try again.', 'Click again in the app.', 'Already answered — nothing was performed.',
+]);
+
+// In mixed UI/data containers, only a known label may enter translation.
+// Attribute updates have no text node and must respect the same boundary.
+function mixedSlotValue(element, value, node) {
+    const root = element.closest(mixedSlots);
+    if (!root) return;
+    const id = root.getAttribute('data-testid');
+    if (id === 'cloud-trigger-row') {
+        // The compact row uses an unmarked name span. The table uses automation-name.
+        if (element === root || element.closest('.text-foreground.truncate')) return value;
+        return;
+    }
+    if (id === 'permission-trigger-command') {
+        return element === root && node && node === root.firstChild
+            ? value.replace(/^Command:(?=\s|$)/, '命令：') : value;
+    }
+    const download = id === 'permission-download-details';
+    if (element.closest('dd')) return value;
+    if (!download) {
+        if (element.closest('[data-testid="computer-confirmation-crop"]')) return value;
+        if (element.closest('button,[role="button"]')) return;
+        // The crop's attributes, application names and free-form notes are data.
+        if (!node) return value;
+        if (element.localName !== 'dt') {
+            if (element.closest('[data-testid="computer-confirmation-agent"]')) {
+                return value.replace(/^Agent note: /, '智能体备注：');
+            }
+            if (confirmationCopy.has(value.trim())) return;
+            const title = /^(Confirm action|Send|Delete|Purchase|Share|Sign in)(?: (?:in|to) (.+))?$/.exec(value);
+            if (title) {
+                const labels = { 'Confirm action': '确认操作', Send: '发送', Delete: '删除', Purchase: '购买', Share: '共享', 'Sign in': '登录' };
+                if (!title[2]) return labels[title[1]];
+                return title[1] === 'Sign in' ? '登录 ' + title[2] : '在 ' + title[2] + ' 中' + labels[title[1]];
+            }
+            return value.replace(/^Open (.+) to review and allow this action\.$/, '请打开 $1 以查看并允许此操作。')
+                .replace(/^Enter credentials directly in (.+), then reply in chat\.$/, '请直接在 $1 中输入凭据，然后在聊天中回复。')
+                .replace(/^Click again in (.+)\.$/, '请在 $1 中再次点击。')
+                .replace(/^Failed to send interaction: /, '发送交互请求失败：')
+                .replace(/^Allow (.+)\?$/, '允许$1吗？');
+        }
+    }
+    if (!node || element.localName !== 'dt') return value;
+    const label = value.trim();
+    const target = (download ? downloadLabels : confirmationLabels).get(label);
+    return target ? value.replace(label, target) : value;
+}
+
 const lockedModelRow = '[data-testid="model-selector-plan-locked-item"]';
 const modelRowLabel = '[data-testid="model-selector-row-label"]';
 const modelMenu = '[data-testid="model-selector-item"],[data-testid="model-selector-effort-group-row"],[data-testid="model-selector-custom-item"],[data-testid="model-selector-orchestrator"]';
@@ -77,7 +153,7 @@ const splitRenderSlots = [
     { scope: '[data-testid="confirm-delete-conversation"]', text: 'Delete', translation: '删除' },
     { scope: '[data-testid="proceed-button"]', text: 'Proceed', translation: '继续' },
     { scope: '[data-testid="rename-conversation-submit"]', text: 'Rename', translation: '重命名' },
-    { scope: '[data-testid="onboarding-auth-code-submit"]', text: 'Submit code', translation: '提交验证码' },
+    { scope: '[data-testid="onboarding-auth-code-submit"]', text: 'Submit code', translation: '提交授权码' },
     {
         scope: '[data-testid="ssh-connect-dialog"]', tag: 'p', middle: null,
         head: ['No hosts in ', '配置文件 '],
@@ -134,7 +210,21 @@ const notFoundHeads = Object.entries({
 });
 const interactionsTermsUrl = 'https://antigravity.google/terms';
 const interactionsPrivacyUrl = 'https://policies.google.com/privacy';
+const permissionTarget = node => node.localName === 'strong';
 const phase6Sequences = [
+    { tag: 'button', slots: [['Show all (', '显示全部（已隐藏 '], node => /^\d+$/.test(node.data), [' hidden)', ' 项）']] },
+    { tag: 'button', slots: [['Show all (', '显示全部（'], node => /^\d+$/.test(node.data), [')', '）']] },
+    { tag: 'span', slots: [['Comments (', '评论（'], node => /^\d+$/.test(node.data), [')', '）']] },
+    { tag: 'button', slots: [['Reset (', '重置（已清除 '], node => /^\d+$/.test(node.data), [' cleared)', ' 项）']] },
+    { slots: [['Yes, allow downloads from ', '是，本次运行允许从 '], permissionTarget, [' for this run', ' 下载']] },
+    { slots: [['Yes, allow downloads from ', '是，在此对话中允许从 '], permissionTarget, [' in this conversation', ' 下载']] },
+    { slots: [['Yes, always allow downloads from ', '是，始终允许下载，来源为 '], permissionTarget] },
+    { slots: [['Yes, allow ', '是，在此对话中允许 '], permissionTarget, [' in this conversation', '']] },
+    { slots: [['Yes, always allow ', '是，始终允许 '], permissionTarget] },
+    { slots: [["Yes, save rule for '", '是，在此对话中为“'], permissionTarget, ["' in this conversation", '”保存规则']] },
+    { slots: [["Yes, save rule for '", '是，在全局为“'], permissionTarget, ["' globally", '”保存规则']] },
+    { slots: [["Yes, and always allow '", '是，在此对话中始终允许“'], permissionTarget, ["' in this conversation", '”']] },
+    { slots: [["Yes, and always allow '", '是，始终允许“'], permissionTarget, ["'", '”']] },
     { tag: 'span', titled: true, slots: [
         ['Allow Google to collect and use your Interactions data, subject to the', '根据'], splitSpace,
         splitLink(interactionsTermsUrl), splitSpace, ['and', '和'], splitSpace, splitLink(interactionsPrivacyUrl),
@@ -280,8 +370,11 @@ function shortProductText(element, value) {
         (element.closest('.inline-flex.rounded-full') === element &&
             element.parentElement?.closest('.flex.items-center.gap-2') === element.parentElement &&
             element.parentElement?.parentElement?.closest('.min-w-0.justify-between') === element.parentElement?.parentElement))) return '默认';
-    if ((/ \(experimental\)$/.test(value) || /^(?:Name|Type|Status|Value|Error)$/.test(value)) && element.closest(settingsRoot)) {
-        if (/ \(experimental\)$/.test(value)) return value.replace(/ \(experimental\)$/, '（实验版）');
+    if (value === 'Basic auth' && element.localName === 'span' &&
+        element.closest('.uppercase.tracking-wide.rounded.bg-muted') === element) return '基本认证';
+    if (value === 'Mon 9:00 AM' &&
+        element.closest('[data-testid^="conversation-snooze-preset"],[data-testid^="conversation-snooze-menu-"]')) return '周一上午 9:00';
+    if (element.closest(settingsRoot)) {
         if (value === 'Name' || value === 'Type' || value === 'Status' || value === 'Value' || value === 'Error') {
             if (['th', 'label', 'dt'].includes(element.localName) || element.closest('[role="alert"]')) {
                 return { Name: '名称', Type: '类型', Status: '状态', Value: '值', Error: '错误' }[value];
@@ -354,6 +447,7 @@ function dangerText(node, translate, translateDanger) {
 const settingsRoot = '.settings-modal-container'; // Ttc / XI.Popup
 const settingsOption = '.agy-select-trigger,[data-slot="toggle-group"]';
 const settingsLabels = new Map(Object.entries({
+    Ask: '每次询问', Never: '从不',
     Queue: '排队', Default: '默认', Verbose: '详细', Strong: '高对比度',
     Narrow: '窄', Wide: '宽', Fill: '铺满', 'System UI': '系统界面字体', Unknown: '未知',
     Auto: '自动', On: '开启', Off: '关闭', Yes: '是', No: '否', Active: '活跃',
@@ -362,6 +456,7 @@ const settingsLabels = new Map(Object.entries({
 }));
 
 function isSettingsOption(element) {
+    if (element.closest('[data-testid^="computer-app-policy-"]')) return true;
     const root = element.closest(settingsRoot);
     if (root && element.closest(settingsOption)) return true;
     const popup = element.closest('[data-select-popup]');
@@ -400,6 +495,14 @@ function settingsText(element, value) {
     if (target && (isSettingsOption(element) || settingsNativeOption(element))) {
         return value.replace(label, target + (disabled ? '（已被管理员禁用）' : ''));
     }
+    // Wait for the settings trigger to link a portalled listbox. Translating
+    // Ask as a chat action here would settle the text before aria-controls changes.
+    if (base === 'Ask' && element.closest('[role="option"]') && element.closest('[data-select-popup]')) return value;
+    if (base.startsWith('Read, ') && element.closest('[aria-label="Issue actions"],[aria-label="Pull request actions"]') &&
+        /^Read(?:, (?:Update|Merge|Approve))+$/.test(base)) {
+        const actions = { Read: '读取', Update: '更新', Merge: '合并', Approve: '批准' };
+        return value.replace(base, base.split(', ').map(action => actions[action]).join('、'));
+    }
 }
 
 const durationUnits = new Map(Object.entries({
@@ -407,7 +510,11 @@ const durationUnits = new Map(Object.entries({
     m: '分钟', minute: '分钟', minutes: '分钟', s: '秒', second: '秒', seconds: '秒',
 }));
 
-function translatedCapture(format, value) {
+function translatedCapture(format, value, subject = false) {
+    if (format === 'model') {
+        if (value === 'this model') return '此模型';
+        return subject ? value + ' ' : ' ' + value;
+    }
     if (format === 'detail') return value ? `：${value.slice(2)}` : '';
     if (format === 'duration') {
         if (value === '<1m') return '不到 1 分钟';
@@ -423,7 +530,10 @@ function translatedCapture(format, value) {
         });
     }
     if (Object.hasOwn(format, value)) return format[value];
-    return format['*'] === 'preserve' ? value : undefined;
+    if (format['*'] !== 'preserve') return;
+    // Unknown surface names are proper nouns between Chinese phrases.
+    if (format.remote && /^[A-Za-z]/.test(value)) return ' ' + value + ' ';
+    return value;
 }
 
 function isProjectName(element, value) {
@@ -474,7 +584,7 @@ function modelSummary(value, allowEffortOnly = false) {
     if (label === 'No Model Selected') return value.replace(label, '未选择模型');
     if (label === 'Default (Gemini Pro)') return value.replace(label, '默认（Gemini Pro）');
     if (label.startsWith('Orchestrator ') && /^Orchestrator (?:Gemini |Claude |GPT-|Default \()/.test(label)) {
-        return value.replace(label, `协调代理 ${modelSummary(label.slice('Orchestrator '.length))}`);
+        return value.replace(label, `协调智能体 ${modelSummary(label.slice('Orchestrator '.length))}`);
     }
     const prefix = label.startsWith('Planner: ') ? 'Planner: ' : label.startsWith('Planner ') ? 'Planner ' : '';
     const suffix = label.endsWith(' (Planner)') ? ' (Planner)' : label.endsWith(' · Planner') ? ' · Planner' : '';
@@ -567,12 +677,18 @@ function translator(dictionary, templates, translateConversationCount) {
         folded.set(key, folded.has(key) && folded.get(key) !== target ? null : target);
     }
     const { buckets, fallback } = indexTemplates(templates);
+    const modelWarning = templates.some(rule => rule.scope === 'automation-model');
     return function translate(text) {
         const trimmed = text.trim();
         if (!trimmed || !hasEnglish.test(trimmed)) return text;
         const lower = trimmed.toLowerCase();
         if (protocolLiteral.test(trimmed) ||
-            (noTranslation.test(trimmed) && !guardedProductCopy.has(lower) && !geminiQuotaCopy.test(trimmed))) return text;
+            (noTranslation.test(trimmed) && !modelWarning && !guardedProductCopy.has(lower) && !geminiQuotaCopy.test(trimmed))) return text;
+        // C0b joins several billing sentences into a single tooltip.
+        if (/^(?:You need |Your 5-hour usage limit |Your plan's baseline quota )/.test(trimmed)) {
+            const parts = trimmed.split(/(?<=\.) (?=Your (?:5-hour usage limit|plan's baseline quota)|To continue using this model now, enable AI Credit overages\.)/);
+            if (parts.length > 1) return text.replace(trimmed, () => parts.map(translate).join(''));
+        }
         let result = exact.get(trimmed) ?? folded.get(lower);
         if (result === undefined || result === null) {
             const head = buckets.get('h' + trimmed.slice(0, EDGE));
@@ -588,7 +704,8 @@ function translator(dictionary, templates, translateConversationCount) {
                         // Map fixed UI values, keeping paths, names and errors verbatim.
                         for (const [group, format] of Object.entries(captures)) {
                             match[group] = format === 'conversations'
-                                ? translateConversationCount(match[group]) : translatedCapture(format, match[group]);
+                                ? translateConversationCount(match[group])
+                                : translatedCapture(format, match[group], replacement.startsWith('$' + group));
                         }
                         if (Object.keys(captures).some(group => match[group] === undefined)) continue;
                         result = replacement.replace(/\$(\d+)/g, (_, group) => match[group] ?? '');
@@ -611,6 +728,7 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
     const translate = translator(dictionary, templates.filter(rule => !rule.scope));
     const translateDanger = translator({}, templates.filter(rule => rule.scope === 'project-danger'), translate);
     const templateScopes = {
+        experimental: element => element.closest(settingsRoot),
         'mcp-config': element => element.closest('.agy-dialog')?.querySelectorAll('[data-testid="mcp-config-modal"]').length,
         'artifact-download': element => ['a', 'button'].includes(element.localName) &&
             element.closest('[data-testid="artifact-pdf-fallback"],[data-testid="artifact-no-preview"],[data-testid="binary-file-no-preview"]'),
@@ -622,10 +740,10 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
         [matches, translator({}, templates.filter(rule => rule.scope === scope))]);
     const privacySlot = '{privacyPolicyLink}';
     const thirdPartyNotice = Object.keys(dictionary).find(key => key.endsWith(privacySlot));
-    const settled = new WeakSet();
+    const refreshRoots = new WeakSet();
     const settledText = new WeakMap();
     const pending = [];
-    const queued = new WeakSet();
+    let queued = new WeakSet();
     const pendingAttrs = new Map();
     const translatedAttrs = new WeakMap();
     let next = 0;
@@ -699,7 +817,7 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
         }
         if (element.closest('[data-testid="model-selector-custom-item"]')) return value;
         if (element.closest(plannerSummary)) {
-            if (label === "The Orchestrator's own planner") return value.replace(label, '协调代理自身的规划器');
+            if (label === "The Orchestrator's own planner") return value.replace(label, '协调智能体自身的规划器');
             return modelSummary(value);
         }
         if (element.closest(modelTrigger)) {
@@ -729,7 +847,11 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
     }
 
     function protectedSlotText(element, value) {
-        if (element.closest(`${codeRow},${downloadOpen},[data-testid="mcp-server-account-select"],[data-testid="automation-model-value"],[data-testid="sidecar-project-link"]`)) return value;
+        if (element.closest('[data-testid="automation-model-value"]')) {
+            return value.replace(/ · This computer( · Same conversation)?$/, (_, same) =>
+                same ? ' · 本机 · 同一对话' : ' · 本机');
+        }
+        if (element.closest(`${codeRow},${downloadOpen},[data-testid="mcp-server-account-select"],[data-testid="sidecar-project-link"]`)) return value;
         if (element.closest(sshConfigName)) {
             // A custom path renders with tabIndex=0, unlike the fixed fallback.
             return element.getAttribute('tabindex') === null && value === '~/.ssh/config (default)'
@@ -791,6 +913,14 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
             return value;
         }
         if (element.closest('[data-testid="model-selector-custom-item"]') && value !== 'Edit Model') return value;
+        if (element.closest('[data-testid="automation-model-value"]')) return value;
+        if (key === 'aria-label') {
+            if (testId === 'cloud-trigger-credential-warning' && value.startsWith('Credentials expir')) return translate(value);
+            if (['button', 'a'].includes(element.localName) &&
+                ['Open plugin page', 'Open skill page', 'Close Logs Modal', 'Toggle file diff', 'Cancel step'].includes(value)) return translate(value);
+            if (value === 'Cancel step' && element.getAttribute('data-tooltip-id') === 'tool-cancel-step' &&
+                element.closest('[role="button"]')) return '取消步骤';
+        }
         if (fixedAttributeLabels.has(value) && ['button', 'input'].includes(element.localName)) {
             if (value === 'Close' || value === 'Edit Model' || (key === 'aria-label' && element.localName === 'button')) {
                 return fixedAttributeLabels.get(value);
@@ -809,10 +939,16 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
             value.startsWith('Account this MCP server uses: ')) return `此 MCP 服务器使用的账号：${value.slice('Account this MCP server uses: '.length)}`;
     }
 
+    function isPermissionTarget(element) {
+        const strong = element.closest('strong');
+        return strong && (strong.closest('[data-testid^="inline-permission-scope-"]') ||
+            /^(?:Yes, |是，)/.test(strong.parentElement?.firstChild?.data ?? ''));
+    }
+
     function canTranslateText(node) {
         const element = node.parentElement;
         if (!canTraverse(element) || element.closest(`input,textarea,${nameInput}`) || !inProductSlot(element)) return false;
-        if (isProjectName(element, node.data)) return false;
+        if (isPermissionTarget(element) || isProjectName(element, node.data)) return false;
         // The monospace slot contains an opaque ID, even if it matches a UI label.
         if (notFoundId(element) && sequenceText(node, element) !== undefined) return false;
         // Qoc renders either a validated voice name or the fixed empty state.
@@ -823,6 +959,7 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
 
     function canTranslateAttribute(element, key, value) {
         if (!canTraverse(element)) return false;
+        if (isPermissionTarget(element) || mixedSlotValue(element, value) !== undefined) return false;
         if (!inProductSlot(element) && !(element.closest(gutterControls) === element && element.closest(codeRow))) return false;
         if (element.closest(voiceSettingsName)) return false;
         // This input's value is already isolated. Its placeholder is product copy.
@@ -863,43 +1000,57 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
         if (slot) return value.replace(value.trim(), target);
     }
 
-    function visit(node) {
+    function visit(node, refresh = false) {
+        if (refreshRoots.delete(node)) refresh = true;
         if (node.nodeType === 3) {
+            const previous = settledText.get(node);
+            if (previous && previous.result === node.data) {
+                if (!refresh) return;
+                // A reused element may have become a data slot. Only undo our
+                // own write, never a newer value supplied by the application.
+                node.data = previous.source;
+            }
+            if (previous) settledText.delete(node);
             const value = node.data;
-            if (settled.has(node) && settledText.get(node) === value) return;
             if (!canTranslateText(node)) return;
             // The default page title is the only fixed document title.
             const element = node.parentElement;
             const result = element.localName === 'title'
                 ? (value.trim() === 'Jetski Web' ? 'Antigravity' : value)
-                : (hasPhase6Boundary(element) ? protectedSlotText(element, value) ?? modelText(element, value) : undefined) ?? effortText(element, value) ??
+                : mixedSlotValue(element, value, node) ??
+                    (hasPhase6Boundary(element) ? protectedSlotText(element, value) ?? modelText(element, value) : undefined) ?? effortText(element, value) ??
                     phase6SplitText(node) ?? splitRenderSlot(node) ?? dangerText(node, translate, translateDanger) ??
                         shortProductText(element, value) ?? settingsText(element, value) ?? linkText(element, value) ??
                             scopedTemplateText(element, value) ?? translate(value);
-            if (result !== value || (value.trim() && !hasEnglish.test(value))) {
-                settled.add(node);
-                settledText.set(node, result);
+            if (result !== value) {
+                settledText.set(node, { source: value, result });
+                node.data = result;
             }
-            if (result !== value) node.data = result;
-        } else if (node.nodeType === 1 && canTraverse(node)) {
+        } else if (node.nodeType === 1 && (refresh || canTraverse(node))) {
             for (const key of attributes) {
-                if (node.hasAttribute(key)) translateAttribute(node, key);
+                if (node.hasAttribute(key)) translateAttribute(node, key, refresh);
             }
             if (node.firstChild && !['input', 'textarea'].includes(node.localName)) {
-                traversal.push({ parent: node, next: node.firstChild });
+                traversal.push({ parent: node, next: node.firstChild, refresh });
             }
         }
     }
 
-    function translateAttribute(element, key) {
-        const value = element.getAttribute(key);
-        if (value === null || !canTranslateAttribute(element, key, value)) return;
+    function translateAttribute(element, key, refresh = false) {
+        let value = element.getAttribute(key);
         let last = translatedAttrs.get(element);
-        if (last?.[key] === value) return;
+        const previous = last?.[key];
+        if (previous && previous.result === value) {
+            if (!refresh) return;
+            value = previous.source;
+            element.setAttribute(key, value);
+        }
+        if (previous) delete last[key];
+        if (value === null || !canTranslateAttribute(element, key, value)) return;
         const result = scopedAttribute(element, key, value) ?? settingsText(element, value) ?? translate(value);
         if (result !== value) {
             if (!last) translatedAttrs.set(element, last = Object.create(null));
-            last[key] = result;
+            last[key] = { source: value, result };
             element.setAttribute(key, result);
         }
     }
@@ -929,7 +1080,7 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
                     traversal.pop();
                 } else {
                     frame.next = child.nextSibling;
-                    if (child.parentNode === frame.parent) visit(child);
+                    if (child.parentNode === frame.parent) visit(child, frame.refresh);
                 }
             } else {
                 if (initial && doc.documentElement && next === pending.length) {
@@ -981,6 +1132,10 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
                 if (attributes.includes(attributeName)) {
                     if (!pendingAttrs.has(target)) pendingAttrs.set(target, new Set());
                     pendingAttrs.get(target).add(attributeName);
+                } else if (slotAttributes.includes(attributeName)) {
+                    if (attributeName === 'class' && slotClasses(record.oldValue) === slotClasses(target.getAttribute('class'))) continue;
+                    refreshRoots.add(target);
+                    enqueue(target);
                 } else if (target.closest('.agy-select-trigger') === target && target.closest(settingsRoot)) {
                     // The popup can mount before Base UI links it to the trigger.
                     const id = target.getAttribute('aria-controls');
@@ -1005,14 +1160,18 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
         if (hasWork()) schedule();
     });
 
+    function observe() {
+        observer.observe(doc, { subtree: true, childList: true, characterData: true,
+            attributes: true, attributeOldValue: true, attributeFilter: [...attributes, ...selectionAttributes, ...slotAttributes] });
+    }
+
     try {
         revealTimer = win.setTimeout(reveal, REVEAL_MS);
         hideFirstPaint();
         // At preload time <html> may not exist yet. Start observing the Document
         // in either case, and let the parser's insertions enter the same queue.
         if (doc.documentElement) visit(doc.documentElement);
-        observer.observe(doc, { subtree: true, childList: true, characterData: true,
-            attributes: true, attributeFilter: [...attributes, ...selectionAttributes] });
+        observe();
         schedule();
     } catch (error) {
         reveal();
@@ -1020,10 +1179,24 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
         throw error;
     }
     return {
+        resume() {
+            if (!stopped) return;
+            stopped = false;
+            observe();
+            if (doc.documentElement) {
+                refreshRoots.add(doc.documentElement);
+                enqueue(doc.documentElement);
+            }
+            schedule();
+        },
         dispose() {
             stopped = true;
+            scheduled = false;
+            queued = new WeakSet();
+            next = 0;
             observer.disconnect();
             if (yieldTimer !== undefined) win.clearTimeout(yieldTimer);
+            yieldTimer = undefined;
             reveal();
             traversal = [];
             pending.length = 0;
@@ -1039,14 +1212,27 @@ function installZhCnPreload(win, { dictionary = bundled.exact, templates = bundl
     const engine = createEngine ? createEngine({ document: win.document, dictionary }) : createDomEngine(win, dictionary, templates, executeInMainWorld);
     active.add(win);
     let disposed = false;
+    let suspended = false;
+    function hide(event) {
+        if (!event?.persisted) return dispose();
+        if (!suspended) engine?.dispose?.();
+        suspended = true;
+    }
+    function show(event) {
+        if (!event.persisted || !suspended || !isEligibleWindow(win)) return;
+        suspended = false;
+        engine?.resume?.();
+    }
     function dispose() {
         if (disposed) return;
         disposed = true;
         active.delete(win);
-        win.removeEventListener('pagehide', dispose);
-        engine?.dispose?.();
+        win.removeEventListener('pagehide', hide);
+        win.removeEventListener('pageshow', show);
+        if (!suspended) engine?.dispose?.();
     }
-    win.addEventListener('pagehide', dispose, { once: true });
+    win.addEventListener('pagehide', hide);
+    win.addEventListener('pageshow', show);
     return dispose;
 }
 

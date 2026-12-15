@@ -95,8 +95,9 @@ function fixture({ protocol = 'https:', hostname = '127.0.0.1', framed = false,
         hasAttribute(key) { return this.attrs.has(key); }
         getAttribute(key) { return this.attrs.get(key) ?? null; }
         setAttribute(key, value) {
+            const oldValue = this.getAttribute(key);
             this.attrs.set(key, value);
-            notify({ type: 'attributes', target: this, attributeName: key });
+            notify({ type: 'attributes', target: this, attributeName: key, oldValue });
         }
         querySelectorAll(selector) {
             const result = [];
@@ -171,7 +172,10 @@ function fixture({ protocol = 'https:', hostname = '127.0.0.1', framed = false,
             observe(target, options) {
                 assert.equal(target, doc);
                 assert.deepEqual(options, { childList: true, subtree: true, attributes: true,
-                    attributeFilter: ['placeholder', 'title', 'data-tooltip', 'aria-label', 'aria-controls', 'aria-expanded'], characterData: true });
+                    attributeFilter: ['placeholder', 'title', 'data-tooltip', 'aria-label', 'aria-controls', 'aria-expanded',
+                        'data-testid', 'data-slot', 'class', 'role', 'id', 'data-model-label', 'data-model-name',
+                        'data-project-name', 'data-file-path', 'data-git-branch', 'data-quotable', 'data-line-number',
+                        'data-select-popup', 'data-base-ui-portal', 'data-find-ignore', 'contenteditable', 'data-tooltip-id', 'href', 'tabindex'], attributeOldValue: true, characterData: true });
                 this.options = options;
                 observers.add(this);
             }
@@ -198,12 +202,12 @@ async function controls() {
         Workspace: '工作区', View: '视图', Window: '窗口', General: '常规', Account: '账号', Permissions: '权限',
         Appearance: '外观', Browser: '浏览器', Models: '模型', Notifications: '通知', Shortcuts: '快捷键',
         Customizations: '自定义配置', Skills: '技能', Rules: '规则', 'MCP Servers': 'MCP 服务器', Hooks: '钩子',
-        Swarm: '代理集群', Subagents: '子智能体', Artifacts: '产物', 'Review Changes': '审查更改',
+        Swarm: '智能体集群', Subagents: '子智能体', Artifacts: '产物', 'Review Changes': '审查更改',
         'Build new features': '开发新功能', 'Debug and fix': '调试并修复', 'Research anything': '研究任何主题',
         'Write and edit docs': '编写和编辑文档',
         'Good to see you, Alex. What\'s next?': '很高兴见到你，Alex。接下来想做什么？',
         'Ask anything, @ to mention, / for actions': '有问题尽管问，输入 @ 提及，输入 / 选择操作',
-        '5m ago': '5 分钟前', '2 hours ago': '2 小时前', '3 agents running': '3 个代理正在运行',
+        '5m ago': '5 分钟前', '2 hours ago': '2 小时前', '3 agents running': '3 个智能体正在运行',
         '  sEtTiNgS  ': '  设置  ',
     };
     const nodes = Object.entries(values).map(([source, expected]) => [
@@ -459,7 +463,10 @@ async function splitSlots() {
     dispose();
 }
 
-const cases = { controls, isolation, hydration, mixedSlots, nameSlots, splitSlots, phase5Settings, phase5QuotaAndDanger, phase5Catalog, phase6Replay, phase6Slots, v239Delta, v240Delta, indexOrder, performance: performanceTest, templates: templateSamples };
+const cases = { controls, isolation, hydration, mixedSlots, nameSlots, splitSlots, phase5Settings, phase5QuotaAndDanger,
+    phase5Catalog, phase6Replay, phase6Slots, v239Delta, v240Delta, permissionLabels, confirmationData, csvAndNames,
+    approvalScope, budgetAndBilling, desktopCopy, automationAndBrowser, accessibleSlots, cacheResume,
+    indexOrder, performance: performanceTest, templates: templateSamples };
 cases[process.argv[3]]().catch(error => { console.error(error); process.exitCode = 1; });
 async function mixedSlots() {
     const f = fixture();
@@ -760,7 +767,7 @@ async function phase5QuotaAndDanger() {
 async function phase5Catalog() {
     const f = fixture();
     const expected = [
-        ['Unlock the power of agent swarms.', '释放多智能体集群协同的强大能力。'],
+        ['Unlock the power of agent swarms.', '释放智能体集群协同的强大能力。'],
         ['Search, upload, download, and share files.', '搜索、上传、下载和共享文件。'],
         ['Check availability, schedule events, and RSVP.', '查看空闲时段、安排日程并回复邀请。'],
         ['Using the Google Antigravity Python SDK to build AI agents', '使用 Google Antigravity Python SDK 构建 AI 智能体。'],
@@ -797,7 +804,7 @@ async function phase6Replay() {
         [el('span', 'Default', id('model-selector-effort-group'), group), 'Default'],
         [el('span', 'Medium', { class: 'shrink-0 opacity-70' }, group), '中'],
         [el('span', 'Extra High', id('model-selector-effort-option')), '极高'],
-        [el('span', 'Orchestrator'), '协调代理'],
+        [el('span', 'Orchestrator'), '协调智能体'],
         [el('span', 'Gemini 4 Neon Extra High', id('model-selector-orchestrator-model')), 'Gemini 4 Neon 极高'],
         [el('span', 'Default (Gemini Pro)', id('model-selector-orchestrator-model')), '默认（Gemini Pro）'],
         [el('span', ' Extra High', { class: 'opacity-70' }, triggerLabel), ' 极高'],
@@ -830,7 +837,7 @@ async function phase6Replay() {
         ["You have used some of your weekly limit, it will fully refresh in 4 days, 7 hours.", "您已使用部分每周额度，将在 4 天 7 小时后完全重置。"],
         ["Claude in Chrome", "Claude in Chrome"],
         ["Default (Gemini Pro)", "默认（Gemini Pro）"],
-        ["The Orchestrator’s own planner", "协调代理自身的规划器"],
+        ["The Orchestrator’s own planner", "协调智能体自身的规划器"],
         ["New", "新建"],
         ["Experimental", "Experimental"],
         ["Preview", "预览"],
@@ -901,14 +908,14 @@ async function phase6Slots() {
     attr(editModel, 'aria-label', '编辑模型');
     add('span', 'Planner: Gemini 4 Neon High', '规划器：Gemini 4 Neon 高', id('model-selector-orchestrator-model'));
     const orchestrator = el('button', undefined, id('model-selector-orchestrator'));
-    add('span', 'Orchestrator', '协调代理', {}, orchestrator);
-    add('span', "The Orchestrator's own planner", '协调代理自身的规划器', id('model-selector-orchestrator-model'), orchestrator);
+    add('span', 'Orchestrator', '协调智能体', {}, orchestrator);
+    add('span', "The Orchestrator's own planner", '协调智能体自身的规划器', id('model-selector-orchestrator-model'), orchestrator);
     add('div', 'New', '新', { class: 'bg-secondary rounded-full' }, orchestrator);
     const triggerWithPlanner = el('button', undefined, id('model-selector-trigger'));
     const triggerName = el('span', undefined, { class: 'text-ellipsis' }, triggerWithPlanner);
     text(triggerName, 'Orchestrator');
     el('span', ' Gemini 4 Neon High', { class: 'opacity-70' }, triggerName);
-    checks.push([triggerName, '协调代理 Gemini 4 Neon 高']);
+    checks.push([triggerName, '协调智能体 Gemini 4 Neon 高']);
     const bestOfNTrigger = el('button', undefined, id('model-selector-trigger'));
     add('span', '3 models selected', '已选中 3 个模型', { class: 'text-ellipsis' }, bestOfNTrigger);
     const noModel = el('button', undefined, { ...id('model-selector-trigger'), 'data-model-label': 'No Model Selected',
@@ -930,7 +937,7 @@ async function phase6Slots() {
     attr(trigger, 'data-model-label', 'Gemini 4 Neon Extra High · 1M');
     for (const [label, expected] of [
         ['Gemini API key status is unavailable.', '无法获取 Gemini API 密钥状态。'], ['Gemini limits', 'Gemini 限额'],
-        ['Gemini quota reset', 'Gemini 额度重置'], ['Gemini quota restored to 100%!', 'Gemini 额度已恢复到 100%！'],
+        ['Gemini quota reset', 'Gemini 配额重置'], ['Gemini quota restored to 100%!', 'Gemini 配额已恢复到 100%！'],
         ['Gemini 5-hour and weekly limits', 'Gemini 5 小时和每周限额'], ['Gemini 5h + Weekly', 'Gemini 5 小时 + 每周'],
         ['1d limit, resets in 4h 30m 10s', '1 天限额，4 小时 30 分钟 10 秒后重置'],
         ['Monthly limit, resets soon', '每月限额，即将重置'], ['/ 1M tokens', '/ 100 万个令牌'],
@@ -1030,7 +1037,7 @@ async function phase6Slots() {
     seq('p', ['This will restore your', ' ', emphasis('Gemini limits'), ' ', 'back to 100% using your', ' ',
         'soonest-expiring banked reset', ' ', '(', emphasis('Gemini quota reset'), ', expires Jul 20',
         '). You will have', ' ', emphasis('3 banked resets'), ' ', 'remaining afterwards.'],
-        '以下限额将恢复到 100%：Gemini 限额。本次将使用最早到期的一次累计重置（Gemini 额度重置，到期时间：Jul 20）。重置后还剩 3 次累计重置。');
+        '以下限额将恢复到 100%：Gemini 限额。本次将使用最早到期的一次累计重置（Gemini 配额重置，到期时间：Jul 20）。重置后还剩 3 次累计重置。');
     const branch = el('button', undefined, id('branch-option'));
     add('span', 'Checked out in New', 'Checked out in New', { title: 'Checked out in New', class: 'truncate' }, branch);
     add('span', 'Checked out in New', '已在 New 中检出', { class: 'text-muted-foreground' }, branch);
@@ -1080,8 +1087,8 @@ async function v240Delta() {
         ['Browser is working', '浏览器正在运行'],
         ['Unable to verify organization policy', '无法验证组织政策'],
         ['Signed in to Gemini Enterprise', '已登录 Gemini Enterprise'],
-        ['Out of quota · resets in 2h 15m', '额度已用尽 · 2 小时 15 分钟后重置'],
-        ['Out of quota · resets in <1m', '额度已用尽 · 不到 1 分钟后重置'],
+        ['Out of quota · resets in 2h 15m', '配额已用尽 · 2 小时 15 分钟后重置'],
+        ['Out of quota · resets in <1m', '配额已用尽 · 不到 1 分钟后重置'],
         ['No automations match “Morning report”.', '没有与“Morning report”匹配的自动化任务。'],
         ['No automations match “Morning report.', 'No automations match “Morning report.'],
         ["Couldn't fetch the Jira link's title.", '无法获取此 Jira 链接的标题。'],
@@ -1157,6 +1164,178 @@ async function v240Delta() {
     dispose();
 }
 
+// Pair every protected data slot with a control that still uses the UI dictionary.
+function slotFixture() {
+    const f = fixture();
+    const checks = [];
+    function add(tag, source, expected, attrs, parent) {
+        const node = f.element(tag, source, attrs, parent);
+        checks.push(() => assert.equal(node.textContent, expected, source));
+        return node;
+    }
+    function data(tag, source, attrs, parent) {
+        const node = add(tag, source, source, { ...attrs, title: source }, parent);
+        checks.push(() => assert.equal(node.getAttribute('title'), source));
+        return node;
+    }
+    return { ...f, add, data, id: name => ({ 'data-testid': name }), check: () => checks.forEach(test => test()) };
+}
+
+async function permissionLabels() {
+    const { win, element: el, id, add, check } = slotFixture();
+    for (const [source, expected] of [
+        ['Paste a code instead', '改为粘贴授权码'], ['Paste code', '粘贴授权码'], ['Submit code', '提交授权码'],
+        ['Select model with Ctrl+M', '按 Ctrl+M 选择模型'], ['Select model with ⌘⇧K', '按 ⌘⇧K 选择模型'],
+        ['Select model with', '选择模型'], ['Select a model in the model selector', '在模型选择器中选择一个模型'],
+        ['Ask', '提问'], ['Mark Read', '标为已读'], ['From', '发件人'],
+    ]) add('button', source, expected);
+    const portal = el('div', undefined, { 'data-base-ui-portal': '' });
+    const settings = el('div', undefined, { class: 'settings-modal-container' }, portal);
+    const list = el('div', undefined, { 'data-select-popup': '', id: 'modes', role: 'listbox' },
+        el('div', undefined, { 'data-base-ui-portal': '' }, portal));
+    const native = el('select', undefined, { class: 'absolute inset-0 h-full w-full cursor-pointer opacity-0' }, settings);
+    let ask;
+    for (const [label, expected] of [['Allow', '允许'], ['Ask', '每次询问'], ['Deny', '拒绝']]) {
+        const trigger = el('button', undefined, { class: 'agy-select-trigger capitalize' }, settings);
+        if (label === 'Ask') ask = trigger;
+        add('span', label, expected, {}, trigger);
+        add('div', label, expected, { role: 'option', 'data-value': label.toLowerCase() }, list);
+        add('option', label, expected, { value: label.toLowerCase() }, native);
+    }
+    const group = el('div', undefined, { 'data-slot': 'toggle-group', ...id('computer-app-policy-select-demo') }, settings);
+    for (const [label, expected] of [['Ask', '每次询问'], ['Always', '始终'], ['Never', '从不']]) {
+        add('button', label, expected, id('computer-app-policy-' + label.toLowerCase() + '-demo'), group);
+    }
+    const label = el('label');
+    const input = el('input', undefined, { type: 'checkbox', value: 'read' }, label);
+    add('span', 'Read', '读取', {}, label);
+    const option = add('option', 'Read', '读取', { value: 'read' }, native);
+    const summary = el('button', undefined, { 'aria-label': 'Pull request actions' });
+    add('span', 'Read, Update, Merge, Approve', '读取、更新、合并、批准', {}, summary);
+    add('span', 'Reads', '读取来源', {}, el('div', undefined, id('automation-details')));
+    const dispose = installZhCnPreload(win);
+    await delay(25);
+    ask.setAttribute('aria-controls', 'modes');
+    ask.setAttribute('aria-expanded', 'true');
+    await delay(10);
+    check();
+    for (const node of [input, option]) assert.equal(node.getAttribute('value'), 'read');
+    assert.equal(native.firstChild.nextSibling.getAttribute('value'), 'ask');
+    dispose();
+}
+
+async function confirmationData() {
+    const { win, element: el, text, id, add, data, check } = slotFixture();
+    const details = el('dl', undefined, id('permission-download-details'));
+    for (const [label, expected, value] of [
+        ['File', '文件', 'download'], ['From', '来源', 'From'], ['Redirected from', '重定向来源', 'Open'],
+        ['Type', '类型', 'File'], ['Save to', '保存到', 'Local'], ['Help', 'Help', 'Help'],
+    ]) {
+        add('dt', label, expected, {}, details);
+        data('dd', value, {}, details);
+    }
+    const commands = [];
+    for (const [cmd, expected] of [['help', '帮助'], ['copy', '复制'], ['move', '移动'], ['start', '开始'],
+        ['copy "Open" "Review"', null]]) {
+        const container = el('div', undefined, { ...id('permission-trigger-command'), title: cmd });
+        const prefix = text('Command: ', container);
+        data('span', cmd, { class: 'font-mono' }, container);
+        commands.push({ container, cmd, prefix });
+        if (expected) add('button', cmd, expected);
+    }
+    const direct = el('div', undefined, id('permission-trigger-command'));
+    text('Command: ', direct);
+    const literal = text('help', direct);
+    const card = el('div', undefined, id('computer-confirmation-card'));
+    for (const [source, target] of [
+        ['Confirmation', '确认'], ['Confirm action', '确认操作'], ['Verifying action…', '正在验证操作…'],
+        ['This request is no longer available.', '此请求已失效。'], ['Action denied.', '已拒绝此操作。'],
+        ['Target preview unavailable. This action can’t be allowed.', '无法预览目标，不能允许此操作。'],
+        ['Open Review to review and allow this action.', '请打开 Review 以查看并允许此操作。'],
+        ['Enter credentials directly in Open, then reply in chat.', '请直接在 Open 中输入凭据，然后在聊天中回复。'],
+        ['Send in Open', '在 Open 中发送'], ['Take a moment to review, then try again.', '请先仔细核对，然后重试。'],
+        ['Click again in Open.', '请在 Open 中再次点击。'], ["This action can't be allowed.", '无法允许此操作。'],
+        ['Already answered — nothing was performed.', '已答复，未执行任何操作。'],
+    ]) add('span', source, target, {}, card);
+    add('div', 'Agent note: Open', '智能体备注：Open', id('computer-confirmation-agent'), card);
+    data('span', 'Open', {}, card);
+    const dl = el('dl', undefined, {}, card);
+    for (const [label, target, value] of [
+        ['To', '收件人', 'Open'], ['Window', '窗口', 'Approve'], ['Site', '站点', 'Local'],
+        ['Target', '目标', 'Help'], ['Message', '消息', 'Approve'], ['Text', '文本', 'Open'],
+        ['Text', '文本', 'Approve\nOpen'],
+    ]) {
+        add('dt', label, target, {}, dl);
+        data('dd', value, { class: ['Text', 'Message'].includes(label) ? 'whitespace-pre-wrap' : '' }, dl);
+    }
+    const preview = el('dd', undefined, {}, dl);
+    const nested = data('span', 'Approve', {}, preview);
+    const crop = el('img', undefined, { ...id('computer-confirmation-crop'), title: 'Open' }, card);
+    add('button', 'Approve', '批准', {}, card);
+    add('button', 'Allow', '允许', {}, card);
+    const dispose = installZhCnPreload(win);
+    await delay(30);
+    check();
+    for (const { container, cmd, prefix } of commands) {
+        assert.equal(prefix.data, '命令： ');
+        assert.equal(container.getAttribute('title'), cmd);
+    }
+    assert.equal(literal.data, 'help');
+    assert.equal(crop.getAttribute('title'), 'Open');
+    nested.firstChild.data = 'Open';
+    nested.setAttribute('title', 'Open');
+    commands[0].container.setAttribute('title', 'copy');
+    await delay(5);
+    assert.equal(nested.textContent, 'Open');
+    assert.equal(nested.getAttribute('title'), 'Open');
+    assert.equal(commands[0].container.getAttribute('title'), 'copy');
+    dispose();
+}
+
+async function csvAndNames() {
+    const { win, element: el, id, add, data, check } = slotFixture();
+    const viewer = el('div', undefined, id('csv-file-viewer'));
+    const filter = el('input', undefined, { ...id('csv-filter-input'), placeholder: 'Filter rows...' }, viewer);
+    add('button', 'Clear', '清除', id('csv-filter-clear'), viewer);
+    const count = add('span', '2 rows', '2 行', id('csv-row-count'), viewer);
+    const grid = el('div', undefined, { ...id('csv-scroll-viewport'), role: 'grid' }, viewer);
+    data('button', 'Agent', id('csv-header-0'), grid);
+    const row = el('div', undefined, id('csv-data-row-0'), grid);
+    const cell = data('div', 'open', {}, row);
+    data('div', '中文文件.csv', {}, row);
+    add('div', 'Empty table', '空表格', id('csv-file-viewer'));
+    for (const name of ['Flash Lite', 'Flash', 'Pro', 'Open', '自定义 Pro']) {
+        data('div', name, { ...id('sidecar-model-option'), 'data-model': name });
+        for (const slot of ['schedule-editor-model', 'new-sidecar-model', 'sidecar-model-select']) {
+            for (const loading of [true, false]) {
+                const props = loading ? { 'data-loading': 'true', 'aria-busy': 'true' } : {};
+                const trigger = el('div', undefined, { ...id(slot), 'data-model': name, ...props });
+                data('span', name, { class: 'truncate select-none' }, trigger);
+            }
+        }
+    }
+    data('span', 'Review', id('coordinator-card-title'));
+    data('span', 'Local', id('conversation-hover-card-machine-name'));
+    const task = el('div', undefined, { ...id('cloud-trigger-row'), role: 'button' });
+    data('span', 'Open', { class: 'text-foreground truncate' }, el('div', undefined, {}, task));
+    data('div', 'Open', id('automation-name'), task);
+    add('button', 'Delete', '删除', id('cloud-trigger-delete'), task);
+    for (const [source, target] of [['Agent', '智能体'], ['open', '打开'], ['Review', '审查'],
+        ['Local', '本地'], ['Open', '打开'], ['Pro', '专业版']]) add('button', source, target);
+    const dispose = installZhCnPreload(win);
+    await delay(35);
+    check();
+    assert.equal(filter.getAttribute('placeholder'), '筛选行…');
+    cell.firstChild.data = 'Agent';
+    cell.setAttribute('title', 'Agent');
+    count.firstChild.data = '1 / 2 rows';
+    await delay(10);
+    assert.equal(cell.textContent, 'Agent');
+    assert.equal(cell.getAttribute('title'), 'Agent');
+    assert.equal(count.textContent, '1 / 2 行');
+    dispose();
+}
+
 async function v239Delta() {
     const f = fixture();
     const { element: el } = f;
@@ -1203,21 +1382,303 @@ async function v239Delta() {
     await delay(20);
     assert.equal(mic.textContent, '此 SSH 主机的麦克风访问权限遭拒。请退出并重新打开应用，以再次请求权限。');
     assert.equal(hub.textContent, '需要打开 Desktop Hub 窗口');
-    assert.equal(quota.textContent, '此模型的额度将于 3:00 PM 重置。');
+    assert.equal(quota.textContent, '此模型的配额将于 3:00 PM 重置。');
     assert.equal(usage.textContent, '您已达到 5 小时使用上限，将于 3:00 PM 恢复。');
     assert.match(plugin.textContent, /Expo 和 React Native/);
-    assert.match(builtin.textContent, /原生多智能体集群/);
+    assert.match(builtin.textContent, /原生智能体集群/);
     assert.match(code.textContent, /^Open Desktop Hub/);
     assert.equal(markdownLabel.textContent, '复制为 Markdown');
-    assert.equal(auth.textContent, '提交验证码');
+    assert.equal(auth.textContent, '提交授权码');
     assert.equal(folderExists.textContent, '文件夹“Example”已在使用中');
     assert.equal(taskMissing.textContent, '找不到任务“Build”。');
     assert.equal(folderMissing.textContent, '“Project”不存在。要创建吗？');
     assert.equal(badFolder.textContent, '“New folder”不是有效的文件夹名称。');
-    assert.equal(remoteArtifact.textContent, '错误：此处无法查看远程对话中的制品。');
-    assert.equal(localArtifact.textContent, '错误：此处无法查看本地对话中的制品。');
+    assert.equal(remoteArtifact.textContent, '错误：此处无法查看远程对话中的产物。');
+    assert.equal(localArtifact.textContent, '错误：此处无法查看本地对话中的产物。');
     assert.equal(selectTheme.textContent, '选择深色主题');
     assert.equal(pluginTitle.textContent, '打开 Google Drive 插件');
-    assert.doesNotMatch(fs.readFileSync(process.argv[2], 'utf8'), /onboarding-auth-code-submit[^\n]*translation: '提交代码'/);
+    assert.match(fs.readFileSync(process.argv[2], 'utf8'), /onboarding-auth-code-submit[^\n]*translation: '提交授权码'/);
     dispose();
+}
+
+async function approvalScope() {
+    const { win, add, element, text, data, id, check } = slotFixture();
+    for (const [action, target] of [
+        ['read access to this path', '读取此路径'], ['write access to this path', '写入此路径'],
+        ['reading this URL', '读取此 URL'], ['executing actions on this URL', '在此 URL 上执行操作'],
+        ['running this command', '运行此命令'], ['running this command outside the sandbox', '在沙盒外运行此命令'],
+        ['using this MCP tool', '使用此 MCP 工具'], ['access to this resource', '访问此资源'],
+        ['a one-time administrator (UAC) elevation', '请求一次管理员权限提升（UAC）'],
+    ]) {
+        add('span', 'Allow ' + action + '?', '允许' + target + (target.endsWith('URL') ? ' 吗？' : '吗？'));
+        add('span', 'Save rule to always allow ' + action + '?', '保存规则，始终允许' + target + (target.endsWith('URL') ? ' 吗？' : '吗？'));
+    }
+    add('span', 'Allow the browser agent to download a file?', '允许浏览器智能体下载文件吗？');
+    add('span', 'Save rule to always allow browser downloads from this site?', '保存规则，始终允许浏览器从此站点下载文件吗？');
+    const options = [
+        ['Yes, allow in this conversation', '是，在此对话中允许', 'CONVERSATION'],
+        ['Yes, always allow in this project', '是，在此项目中始终允许', 'PROJECT'],
+        ['Yes, always allow', '是，始终允许', 'GLOBAL'], ['Yes, allow', '是，允许', 'ONCE'],
+        ['Yes, allow this download', '是，允许本次下载', 'ONCE'], ['Yes, allow for this task', '是，在本次任务中允许', 'ONCE'],
+        ['Yes, allow this time', '是，仅允许这一次', 'ONCE'],
+        ['Yes, save rule in this conversation', '是，在此对话中保存规则', 'CONVERSATION'],
+        ['Yes, and always allow in this conversation', '是，在此对话中始终允许', 'CONVERSATION'],
+        ['Yes, allow for this conversation', '是，在此对话中允许', 'CONVERSATION'],
+        ['Yes, save rule globally', '是，在全局保存规则', 'GLOBAL'], ['Yes, and always allow', '是，始终允许', 'GLOBAL'],
+    ].map(([source, expected, scope], index) =>
+        [add('button', source, expected, { id: 'option-' + index, 'data-scope': scope }), scope]);
+    const parts = [
+        ['Yes, allow downloads from ', ' for this run', '是，本次运行允许从 Open 下载'],
+        ['Yes, allow downloads from ', ' in this conversation', '是，在此对话中允许从 Open 下载'],
+        ['Yes, always allow downloads from ', '', '是，始终允许下载，来源为 Open'],
+        ['Yes, allow ', ' in this conversation', '是，在此对话中允许 Open'],
+        ['Yes, always allow ', '', '是，始终允许 Open'],
+        ["Yes, save rule for '", "' globally", '是，在全局为“Open”保存规则'],
+        ["Yes, save rule for '", "' in this conversation", '是，在此对话中为“Open”保存规则'],
+        ["Yes, and always allow '", "' in this conversation", '是，在此对话中始终允许“Open”'],
+        ["Yes, and always allow '", "'", '是，始终允许“Open”'],
+    ].map(([prefix, suffix, expected]) => {
+        const row = element('span', undefined, id('inline-permission-scope-1'));
+        text(prefix, row);
+        data('strong', 'Open', {}, row);
+        if (suffix) text(suffix, row);
+        return [row, expected];
+    });
+    const dispose = installZhCnPreload(win);
+    await delay(35);
+    check();
+    options.forEach(([button, scope], i) => {
+        assert.equal(button.getAttribute('id'), 'option-' + i);
+        assert.equal(button.getAttribute('data-scope'), scope);
+    });
+    for (const [row, expected] of parts) assert.equal(row.textContent, expected);
+    dispose();
+}
+
+async function budgetAndBilling() {
+    const { win, add, check } = slotFixture();
+    for (const [source, expected] of [
+        ['1 rule exceeded the rules budget and was demoted from full inline content to a file-path pointer.',
+            '有 1 条规则超出规则预算，已在上下文中将全文替换为文件路径引用。'],
+        ['2 rules exceeded the rules budget and were demoted from full inline content to a file-path pointer.',
+            '有 2 条规则超出规则预算，已在上下文中将全文替换为文件路径引用。'],
+        ['1 item in Hooks exceeded the customization budget and was excluded from context.',
+            '有 1 项钩子超出自定义配置预算，已从上下文中排除。'],
+        ['2 items in Skills exceeded the customization budget and were excluded from context.',
+            '有 2 项技能超出自定义配置预算，已从上下文中排除。'],
+        ['Controls permissions for remote conversations.', '设置远程对话的权限。'],
+        ['Controls permissions for Acme conversations.', '设置 Acme 对话的权限。'],
+        ['AI Credits', 'AI 点数'], ['Model Credits', 'AI 点数'],
+        ['Model Quota', '模型配额'], ['Manage your model quota and credits.', '管理模型配额和 AI 点数。'],
+        ['Get More AI Credits', '获取更多 AI 点数'], ['Purchase Credits', '购买点数'],
+        ['Available AI credits: 21', '可用 AI 点数：21'],
+        ['Your quota for this model resets at 09:00.', '此模型的配额将于 09:00 重置。'],
+        ['Your quota for Gemini Pro resets on Dec 20, 2026.', 'Gemini Pro 的配额将于 Dec 20, 2026 重置。'],
+        ['Your quota for Gemini Pro has been reached.', 'Gemini Pro 的配额已用尽。'],
+        ['Your quota for this model has been reached. Switch to another available model to continue.',
+            '此模型的配额已用尽。请切换到其他可用模型以继续。'],
+        ['Your quota for Pro will reset on 12/20, 9:00 AM. Switch to another available model to continue.',
+            'Pro 的配额将于 12/20, 9:00 AM 重置。请切换到其他可用模型以继续。'],
+        ['You need more AI Credits to send messages. To continue using this model now, purchase more AI Credits.',
+            '发送消息需要更多 AI 点数。如需立即继续使用此模型，请购买更多 AI 点数。'],
+        ["You need at least 12 AI Credits to send messages. To continue using Gemini 3.1 Pro now, purchase more AI Credits. Your plan's baseline quota will refresh on 10:00.",
+            '发送消息至少需要 12 个 AI 点数。如需立即继续使用 Gemini 3.1 Pro，请购买更多 AI 点数。您的方案基础配额将于 10:00 重置。'],
+        ['Your 5-hour usage limit has been reached. It will refresh on 8:00 AM.', '您已达到 5 小时使用上限，将于 8:00 AM 恢复。'],
+    ]) add('span', source, expected);
+    for (const source of ['Two items in Skills exceeded the customization budget and were excluded from context.',
+        '2 misc in Skills exceeded the customization budget and were excluded from context.',
+        '2 items in Skills exceeded the customization budget and are excluded from context.']) add('span', source, source);
+    const dispose = installZhCnPreload(win);
+    await delay(30);
+    check();
+    dispose();
+}
+
+async function desktopCopy() {
+    const { win, add, id, data, element, text, check } = slotFixture();
+    const feed = element('button');
+    text('Reset (', feed);
+    const count = text('2', feed);
+    const hidden = element('button', undefined, id('agents-show-all-btn'));
+    text('Show all (', hidden);
+    text('3', hidden);
+    text(' hidden)', hidden);
+    text(' cleared)', feed);
+    const settings = element('div', undefined, { class: 'settings-modal-container' });
+    add('span', 'Feature X (experimental)', 'Feature X（实验版）', {}, settings);
+    const select = element('select', undefined, { class: 'absolute inset-0 h-full w-full cursor-pointer opacity-0' }, settings);
+    const platforms = [
+        ['Web (desktop, remote agents, enterprise)', '网页版（桌面端，远程智能体，企业版）'],
+        ['Web (mobile, remote agents, enterprise)', '网页版（移动端，远程智能体，企业版）'],
+        ['Web (desktop, remote agents, enterprise, PWA)', '网页版（桌面端，远程智能体，企业版，PWA）'],
+        ['Web (mobile, remote agents, enterprise, PWA)', '网页版（移动端，远程智能体，企业版，PWA）'],
+        ['Extension (remote agents)', '扩展（远程智能体）'], ['Extension (remote agents, enterprise)', '扩展（远程智能体，企业版）'],
+        ['Extension (Cider, remote agents)', '扩展（Cider，远程智能体）'],
+    ].map(([source, expected], i) => add('option', source, expected, { value: 'env' + i }, select));
+    for (const [source, expected] of [
+        ['Show more (3)', '显示更多（3）'], ['Show submitted (3)', '显示已提交项（3）'], ['Generation Steps (3)', '生成步骤（3）'],
+        ['Start Best-of-3', '启动多响应择优（3 选 1）'], ['Show all (3)', '显示全部（3）'], ['Hide non-admin (3)', '隐藏非管理员（3）'],
+        ['Reset (2 cleared)', '重置（已清除 2 项）'], ['3 More', '另有 3 项'],
+        ['No documents', '暂无文档'], ['No links', '暂无链接'], ['No uploads', '暂无上传内容'],
+        ['Hook', '钩子'], ['+ Add Hook', '+ 添加钩子'], ['Worktree', '工作树'], ['Worktree Name', '工作树名称'],
+        ['Account', '账号'], ['Account connection was not completed.', '账号连接未完成。'],
+        ['Agent', '智能体'], ['Swarm', '智能体集群'], ['Subagent', '子智能体'], ['Conversation Link', '对话链接'],
+        ['Loading plugin...', '正在加载插件…'], ['Loading bundle...', '正在加载插件包…'], ['Loading app...', '正在加载应用…'],
+        ['Failed to delete plugin. Please try again.', '删除插件失败。请重试。'],
+        ['Added plugins are available on your next message and sync across your desktop and remote sessions.',
+            '添加的插件从下一条消息起可用，并会在桌面端和远程会话之间同步。'],
+        ['Added plugins are available in new conversations and sync across your desktop and remote sessions.',
+            '添加的插件可在新对话中使用，并会在桌面端和远程会话之间同步。'],
+        ['Connecting...', '正在连接…'], ['Connecting…', '正在连接…'], ['Relaunching...', '正在重启…'],
+        ['Processing...', '正在处理…'], ['Recording...', '正在录音…'],
+        ['ABFS Workspace (Beta)', 'ABFS 工作区（Beta）'], ['Select ABFS Workspace (Beta)', '选择 ABFS 工作区（Beta）'],
+        ['Create ABFS Workspace (Beta)', '创建 ABFS 工作区（Beta）'],
+    ]) add('span', source, expected);
+    const snooze = element('button', undefined, { ...id('conversation-snooze-preset-next_week'), value: '123456' });
+    add('span', 'Mon 9:00 AM', '周一上午 9:00', {}, snooze);
+    data('span', 'Mon 9:00 AM');
+    const logs = element('div', undefined, id('sidecar-logs-content'));
+    data('pre', 'No logs available.', {}, logs);
+    data('pre', 'Error: Help', {}, logs);
+    add('span', 'No logs available.', '暂无日志。');
+    const dispose = installZhCnPreload(win);
+    await delay(35);
+    check();
+    assert.equal(snooze.getAttribute('value'), '123456');
+    platforms.forEach((option, i) => assert.equal(option.getAttribute('value'), 'env' + i));
+    assert.equal(feed.textContent, '重置（已清除 2 项）');
+    assert.equal(hidden.textContent, '显示全部（已隐藏 3 项）');
+    count.data = '5';
+    await delay(5);
+    assert.equal(feed.textContent, '重置（已清除 5 项）');
+    dispose();
+}
+
+async function automationAndBrowser() {
+    const { win, add, id, element, data, check } = slotFixture();
+    for (const [source, expected] of [
+        ['Flash · This computer · Same conversation', 'Flash · 本机 · 同一对话'],
+        ['Pro · Research · This computer', 'Pro · Research · 本机'], ['Pro', 'Pro'],
+        ['Custom · This computer · Lite', 'Custom · This computer · Lite'],
+    ]) add('span', source, expected, id('automation-model-value'));
+    const warning = element('div', undefined, id('automation-model-unavailable'));
+    for (const [source, expected] of [
+        ['Gemini Legacy is no longer available. Runs use Flash instead. Pick a model to change it.',
+            'Gemini Legacy 已不可用。运行时将改用 Flash。可在此更换模型。'],
+        ['Legacy is no longer available. Runs will fail until you pick another model. Pick a model to change it.',
+            'Legacy 已不可用。选择其他模型之前，运行将失败。可在此更换模型。'],
+    ]) {
+        add('span', source, expected, {}, warning);
+        data('span', source);
+    }
+    add('span', 'Legacy is no longer available. Runs use Pro instead.', 'Legacy 已不可用。运行时将改用 Pro。', {}, warning);
+    add('span', 'Legacy is no longer available. Runs will fail until you pick another model.',
+        'Legacy 已不可用。选择其他模型之前，运行将失败。', {}, warning);
+    const warnings = [
+        ['Credentials expired. This automation will not run until credentials are refreshed', '凭据已过期，刷新凭据后此自动化任务才能运行。'],
+        ['Credentials expiring soon. Refresh credentials to keep this automation running', '凭据即将过期。请刷新凭据以保持此自动化任务运行。'],
+        ['Credentials expire in 2d 1h 30m. Refresh credentials to keep this automation running', '凭据将在 2 天 1 小时 30 分钟后过期。请刷新凭据以保持此自动化任务运行。'],
+    ].map(([source, expected]) => {
+        add('span', source, expected);
+        return [element('span', undefined, { ...id('cloud-trigger-credential-warning'), role: 'img', 'aria-label': source }), expected];
+    });
+    for (const [source, expected] of [
+        ['Scheduled run is waiting for your input.', '计划运行正在等待您输入。'],
+        ['Scheduled automation is running now.', '计划的自动化任务正在运行。'],
+        ['Scheduled run finished.', '计划运行已完成。'], ['Automation saved', '自动化任务已保存'],
+        ['Typing into Browser', '正在浏览器中输入'], ['Typed into Browser', '已在浏览器中输入'],
+        ['Resizing Browser window', '正在调整浏览器窗口大小'], ['Resized Browser window', '已调整浏览器窗口大小'],
+        ['Taking Screenshot', '正在截图'], ['Took Screenshot', '已截图'],
+        ['Clicking element in Browser', '正在浏览器中点击元素'], ['Clicked element in Browser', '已在浏览器中点击元素'],
+        ['Clicking element "Open"', '正在点击元素“Open”'], ['Clicked element "Open"', '已点击元素“Open”'],
+        ['Scrolling up in Browser', '正在浏览器中向上滚动'], ['Scrolled down in Browser', '已在浏览器中向下滚动'],
+        ['Loading browser steps…', '正在加载浏览器步骤…'], ['Browser task still running…', '浏览器任务仍在运行…'],
+        ['No browser steps recorded', '未记录浏览器步骤'], ['Showing latest 5 browser steps', '正在显示最近 5 个浏览器步骤'],
+        ['-12px horizontally', '水平 -12 像素'], ['5px vertically', '垂直 5 像素'],
+        ['12px horizontally,5px vertically', '水平 12 像素，垂直 5 像素'], ['0px', '0 像素'],
+        ['-1.5px horizontally, -3px vertically', '水平 -1.5 像素，垂直 -3 像素'],
+    ]) add('span', source, expected);
+    const dispose = installZhCnPreload(win);
+    await delay(35);
+    check();
+    for (const [badge, expected] of warnings) assert.equal(badge.getAttribute('aria-label'), expected);
+    dispose();
+}
+
+async function accessibleSlots() {
+    const { win, add, id, data, element, check } = slotFixture();
+    const badge = { class: 'rounded bg-muted px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground' };
+    add('span', 'Basic auth', '基本认证', badge);
+    data('span', 'Basic auth');
+    for (const value of ['Basic ZGVtbw==', 'Bearer', 'Bearer example', 'Authorization: Basic auth', 'Authorization: Bearer example']) {
+        data('span', value, badge);
+    }
+    const controls = [
+        ['a', 'Open plugin page', '打开插件页面'], ['button', 'Close Logs Modal', '关闭日志对话框'],
+        ['button', 'Toggle file diff', '切换文件差异视图'], ['button', 'Cancel step', '取消步骤'],
+    ].map(([tag, source, expected]) => [add(tag, source, expected, { 'aria-label': source }), expected]);
+    const icon = element('span', undefined, { 'aria-label': 'Cancel step', 'data-tooltip-id': 'tool-cancel-step' },
+        element('div', undefined, { role: 'button' }));
+    const untouched = [element('code'), element('span', undefined, id('model-selector-row-label')),
+        element('div', undefined, id('user-message-content'))].map(parent =>
+        element('button', undefined, { 'aria-label': 'Cancel step' }, parent));
+    const dispose = installZhCnPreload(win);
+    await delay(25);
+    check();
+    assert.equal(icon.getAttribute('aria-label'), '取消步骤');
+    for (const [button, name] of controls) assert.equal(button.getAttribute('aria-label'), name);
+    for (const button of untouched) assert.equal(button.getAttribute('aria-label'), 'Cancel step');
+    dispose();
+}
+
+async function cacheResume() {
+    const f = fixture();
+    const unit = f.element('span', 'hours');
+    const parent = f.element('div');
+    const child = f.element('span', 'Open', { title: 'Open' }, parent);
+    const elsewhere = f.element('button', 'Close');
+    const settings = f.element('div', undefined, { class: 'settings-modal-container' });
+    const permission = f.element('span', 'Ask', {}, settings);
+    const changing = f.element('span', 'Basic auth');
+    const dispose = installZhCnPreload(f.win);
+    await delay(15);
+    assert.equal(child.textContent, '打开');
+    assert.equal(unit.textContent, 'hours');
+    let reads = 0;
+    const get = elsewhere.getAttribute.bind(elsewhere);
+    elsewhere.getAttribute = key => { reads++; return get(key); };
+    assert.equal(permission.textContent, '提问');
+    permission.setAttribute('data-slot', 'toggle-group');
+    changing.setAttribute('class', 'rounded bg-muted uppercase tracking-wide');
+    unit.setAttribute('data-testid', 'schedule-custom-unit');
+    parent.setAttribute('data-testid', 'csv-scroll-viewport');
+    await delay(10);
+    assert.equal(unit.textContent, '小时');
+    assert.equal(permission.textContent, '每次询问');
+    assert.equal(changing.textContent, '基本认证');
+    assert.equal(child.textContent, 'Open');
+    assert.equal(child.getAttribute('title'), 'Open');
+    assert.equal(reads, 0);
+    parent.setAttribute('data-testid', 'actions');
+    await delay(5);
+    assert.equal(child.textContent, '打开');
+    assert.equal(child.getAttribute('title'), '打开');
+    const cached = type => f.win.dispatchEvent(Object.assign(new Event(type), { persisted: true }));
+    for (let i = 0; i < 2; i++) {
+        cached('pagehide');
+        assert.equal(f.observers.size, 0);
+        const hidden = f.element('button', 'Open');
+        f.win.dispatchEvent(new Event('pageshow'));
+        assert.equal(f.observers.size, 0);
+        cached('pageshow');
+        cached('pageshow');
+        assert.equal(f.observers.size, 1);
+        const added = f.element('span', 'Close');
+        await delay(20);
+        assert.equal(hidden.textContent, '打开');
+        assert.equal(added.textContent, '关闭');
+    }
+    dispose();
+    cached('pageshow');
+    assert.equal(f.observers.size, 0);
 }

@@ -1,4 +1,5 @@
 from collections import Counter
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -13,7 +14,7 @@ from antigravity_zh_cn.hub_corpus import (
 
 PROTECTED_MARKERS = ('⚠️', '✓', '•', 'Mermaid', 'LaTeX', 'Google AI Studio', 'Google Workspace')
 TECHNICAL_TERMS = re.compile(
-    r"\b(?:Antigravity|MCP|SSH|WSL|CLI|SDK|API|URL|JSON|HTML|PDF|Git|Worktree|Token)\b"
+    r"\b(?:Antigravity|MCP|SSH|WSL|CLI|SDK|API|URL|JSON|HTML|PDF|Git|Token)\b"
 )
 MACHINE_TRANSLATION_DEBRIS = re.compile(
     r'踩脚|分剂|子剂|筑巢|美人鱼|四舍|物项|第1类|开发商产品|工作室密钥|等号\(|亚试剂|子试剂|校对[：:]Portnoy|⁇'
@@ -66,7 +67,7 @@ def test_dictionary_static_quality():
         if formats:
             assert re.search(r'[\u4e00-\u9fff]', rule['expected']), rule
         assert rule.get('scope') in (None, 'project-danger', 'mcp-config', 'artifact-download',
-                                     'mcp-app-pane', 'running-row', 'automation-model')
+                                     'mcp-app-pane', 'running-row', 'automation-model', 'experimental')
         for group, fmt in formats.items():
             assert f'${group}' in replacement
             if isinstance(fmt, dict):
@@ -74,7 +75,7 @@ def test_dictionary_static_quality():
                 assert all(value == 'preserve' or value.strip() == 'IDE' or re.search(r'[\u4e00-\u9fff]', value)
                            or value.strip() in {'URL', 'ID'} for value in fmt.values()), rule
             else:
-                assert fmt in {'duration', 'detail', 'conversations', 'quota-windows'}, rule
+                assert fmt in {'duration', 'detail', 'conversations', 'quota-windows', 'model'}, rule
         placeholders = sorted(map(int, re.findall(r'\{(\d+)\}', source)))
         captures = [int(group) for group in re.findall(r'\$(\d+)', replacement)]
         assert placeholders == list(range(compiled.groups))
@@ -248,13 +249,59 @@ def test_enumerations_do_not_pass_english_labels_through(source, examples):
         assert re.search(r'[\u4e00-\u9fff]', result)
 
 
+# The 2.40.0 catalog's English description keys, as SHA-256 prefixes.
+# Keep offline coverage independent of local manifests and private paths.
+CATALOG_KEYS = {
+    'official': '''
+        0ff1cafb51e066ef 22225381f7fe1c03 23b83c4b2f6f7623 24f8f31aeaf18a55 2c5a20ed1183a04e 2c5b8751d5ae093c
+        2e23a49f2d009949 3fa3d4eb5ee7c37b 473ac82fc64611b6 4afb3f0feb6ee5dd 4f9e64ac3f4de74b 58f739cb350d0df6
+        6775a62c7ff4f9b7 6b5fb1d3ed8eb035 808e5dbe6e371d25 81ce7a70b424a7f2 aaa399ab8f1fd5e4 b83964209f1ab883
+        ba5fcd254dbbcab5 cc94caeea261888e d1d602560bed043d d4d154205246ca7d d50b47017a3dc10d d969ae5d90310687
+        dc91b10d46f7ee54 e7716473ea3a3284 f5f522bd5d261f8e f7534e6e8ce7f64a
+    ''',
+    'partners': '''
+        01400c818a60bdc3 016139826ebdfd5d 021bfa01a763d9aa 04c99ecd21625e3b 0682387a290d1765 0d5eb3011ba4701e
+        0f9d412db4dc8872 105d4aef469cf609 12543d4870264376 14041f12fba48d1d 17f00a479dab7ac3 1d23e551d1c8a55f
+        1e62df9c150312f2 2287a3a1fbf5466a 22ced8e4188f05d9 22d6919bec51e017 243a1071e04a9347 245cb93109c82cb8
+        2e4ed9d5d46fc0ea 309f9b7654aafe7a 34e20f3ea47e8b2a 377f4623154edcde 38cd94fd67f7082e 3e3072f83661f12d
+        4215413877996e71 425773357db2a098 42604d3e9e9a7931 4809dd4148cf4dd5 4bfff22d39ae96ac 514f8ec918a1f376
+        544a332a245b6d48 55064c0551f2cfb3 56c19f4d18de1c5a 5acdb0a33d4a6810 602f915918865264 6214f65bfd1eb460
+        629c8bf47297b9f4 653cc45452be386f 66b85990e30149c5 676a8e1b7de7bb46 6841f7b9e7c01477 68caf5f8bf93ec73
+        69aa45c9fd446188 69d7a9354aaaf3b3 6aa87afa9682a506 6c60391965f7479a 6da25d06b073ea7a 6df2cf3212f8bacc
+        6e1a50d2c1b9a357 7284a0e49fed1f20 73ba8756eaa9ab53 77311a5496169d7c 7cd37603330d240b 7dc2ab3da2493a53
+        809e793343fab46c 821897276e2eb529 82c2f846626b550e 85045576fcc1d857 869fa87009504113 86b44088b312ffea
+        87319e189bf4076a 881ad65a953d0bc8 8b3e98fa94087d9d 9038e8db1869caf7 93727cc7b1823746 98a1a37095484b26
+        a00f194d27416aa4 a6a827226a8126b7 a9f9c4e6fa38db62 ab5bb64a9b83776b ae376db874756b99 b08afbd2e47c30ff
+        b0e4659803f20301 b1cac9f398e8b252 b1f6c4d6cd7be43c b39350c71d7e01b7 b3ca32ccae946448 b591d813e915a4c9
+        b59c588431d020a8 b610c11fa2cf8c91 b6a52cb86633e2af b8d8bbf4f6a98563 b935cd0492f95173 c14f033235be086e
+        c2e1b2e7d4879ff3 c4ae8526436380f7 d2cc53c62202490e d77b76f17b6fd916 df6541f9756ce0e6 dfc527db9cc9295c
+        e28613350e15c8bc e2d62f36e9f2ec59 e3edff6c679f1d76 eb7acdadb8e0762b f43744317d42300c f9cbc1b4d6d32d79
+        fb6b9b8e052ef19f fb979e935e441f0d fc15f62aa73928aa fdb041ac526426b5
+    ''',
+    'builtin': '''
+        020c03c9772173e0 059e0219def94016 0877115eb7b5bd07 2b5ea2536b3f8680 2f950562f65dff6f 381d4be6c6bca9bb
+        40f41cb9d68e6fbc 51179dbc032da5b3 70bc2c17023f8cbb 73ba24f3bc9c83ff 8f0462bde163b1b7 a7ec533960ed925e
+        c1c85815f88478c7 d66124534dc4a5b0 d83388eceeafd5ba f64306f8c438bfde f7ca95a868431b32 fb6a7212b979bcd9
+    ''',
+}
+
+
+def check_catalog_snapshot(group, exact, minimum):
+    keys = set(CATALOG_KEYS[group].split())
+    assert len(keys) >= minimum
+    translated = {hashlib.sha256(source.encode()).hexdigest()[:16] for source, target in exact.items()
+                  if re.search(r'[\u4e00-\u9fff]', target)}
+    assert keys <= translated
+
+
 @pytest.mark.parametrize(('market', 'entry_count'), [('official', 28), ('partners', 99)])
 def test_local_marketplace_descriptions_are_covered(market, entry_count):
     base = Path.home() / '.gemini' / 'antigravity' / 'cache' / 'marketplaces'
     path = base / f'antigravity-plugins-{market}' / 'marketplace.json'
-    if not path.is_file():
-        pytest.skip('Local Antigravity marketplace cache unavailable')
     exact, _ = load_dictionaries()
+    check_catalog_snapshot(market, exact, entry_count)
+    if not path.is_file():
+        return
     plugins = json.loads(path.read_text(encoding='utf-8'))['plugins']
     assert len(plugins) >= entry_count
     for plugin in plugins:
@@ -264,9 +311,10 @@ def test_local_marketplace_descriptions_are_covered(market, entry_count):
 
 def test_local_builtin_descriptions_are_covered():
     base = Path.home() / '.gemini' / 'antigravity' / 'builtin'
-    if not base.is_dir():
-        pytest.skip('Local Antigravity built-in resources unavailable')
     exact, _ = load_dictionaries()
+    check_catalog_snapshot('builtin', exact, 18)
+    if not base.is_dir():
+        return
     skills = list(base.glob('skills/*/SKILL.md'))
     assert len(skills) >= 17
     for skill in skills:
@@ -286,3 +334,69 @@ def test_local_builtin_descriptions_are_covered():
     for sidecar in sidecars:
         source = json.loads(sidecar.read_text(encoding='utf-8'))['description']
         assert re.search(r'[\u4e00-\u9fff]', exact[source]), sidecar
+
+
+def test_product_terminology_across_hub_and_main_process():
+    from antigravity_zh_cn.main_patches import RULES
+
+    exact, templates = load_dictionaries()
+    assert exact['Agent'] == '智能体'
+    assert exact['Subagent'] == '子智能体'
+    assert exact['Swarm'] == '智能体集群'
+    assert exact['Conversation Link'] == '对话链接'
+    assert exact['Artifacts'] == '产物'
+    assert any("'Conversation Link': '对话链接'" in rule.new for rule in RULES)
+    assert any(rule.old == "'Agent'" and rule.new == "'智能体'" for rule in RULES)
+    assert any('个智能体正在运行' in rule.new for rule in RULES if rule.path == 'dist/tray.js')
+    assert any(rule['replacement'] == '$1 个智能体正在运行' for rule in templates)
+    for source, target in [*exact.items(), *((r['source'], r['replacement']) for r in templates)]:
+        assert not re.search(r'制品|工件|会话链接|账户|多智能体集群|[，。、] |[\u4e00-\u9fff]URL|URL[\u4e00-\u9fff]', target), source
+        if '代理' in target:
+            assert 'proxy' in source.lower()
+        if 'proxy' in source.lower():
+            assert '代理' in target
+        assert not re.search(r'\b(?:Hook|Worktree)s?\b', target)
+    assert any('ssh-agent' in rule.new for rule in RULES)
+
+
+def test_each_template_has_a_reachable_sample():
+    exact, templates = load_dictionaries()
+    folded = {s.lower() for s in exact}
+    earlier = {}
+    for rule in templates:
+        scope, sample = rule.get('scope'), rule['sample']
+        if scope is None:
+            assert sample.lower() not in folded, rule['source']
+        previous = earlier.setdefault(scope, [])
+        assert not any(pattern.fullmatch(sample) for pattern in previous), rule['source']
+        previous.append(re.compile(rule['pattern']))
+
+
+def test_numbered_keys_rejected(tmp_path, monkeypatch):
+    from antigravity_zh_cn import hub_corpus
+
+    monkeypatch.setattr(hub_corpus, 'DICT_DIR', tmp_path)
+    (tmp_path / 'hub_exact.json').write_text('{"{0} More":"另有 {0} 项"}', encoding='utf-8')
+    (tmp_path / 'hub_templates.json').write_text('[]', encoding='utf-8')
+    with pytest.raises(ValueError, match='requires a template'):
+        load_dictionaries()
+
+
+def test_audit_distinguishes_literals_samples_and_unknown_slots(monkeypatch):
+    from antigravity_zh_cn import hub_corpus
+
+    corpus = {s: Counter(render=1) for s in ('Project archived', 'No links', '{0}px vertically', 'Unknown {0}')}
+    monkeypatch.setattr(hub_corpus, 'extract_corpus', lambda path: corpus)
+    monkeypatch.setattr(hub_corpus, 'extract_backend_corpus', lambda path: None)
+    result = audit()
+    assert result['display_literal_keys']['matched'] == 1
+    assert result['display_template_sources']['matched'] == 1
+    assert result['dynamic_needs_review'] == ['Unknown {0}']
+    replay = result['matcher_replay']
+    if hub_corpus.find_runtime():
+        assert replay['status'] == 'V8'
+        assert replay['literal_display_changed']['matched'] == 2
+        assert replay['passed'] == result['dictionary']['templates']
+        assert not replay['failures']
+    monkeypatch.setattr(hub_corpus, 'find_runtime', lambda: None)
+    assert audit()['matcher_replay']['status'] == 'unavailable'

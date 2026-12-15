@@ -173,6 +173,42 @@ function testSSH() {
     assert.equal(describeStatus('unrecognized', 'devbox'), undefined);
 }
 
+function testSSHErrors() {
+    const { describeRemoteError: explain, LINUX_HOST_NEEDED } = load('remote/sshArgs', {
+        path, './sshDestination': {}, './types': { REMOTE_INSTALL_ROOT: '.fixture-server' },
+    });
+    const linux = 'Antigravity 需要搭载 x64 或 arm64 架构且使用 glibc 2.26 或更高版本的 Linux 主机。';
+    assert.equal(LINUX_HOST_NEEDED, linux);
+    for (const [code, expected] of Object.entries({
+        INVALID_DESTINATION: 'SSH 主机无效。请输入 SSH 配置中的别名，或输入形如 user@host 或 user@host:2222 的地址。',
+        SSH_CONFIG_INVALID: 'SSH 无法使用此配置文件。请修正 ssh 报告的问题，或选择其他配置文件。',
+        FORWARDING_PROHIBITED: 'SSH 端口转发失败。请确认服务器已为您的账号启用 TCP 转发（AllowTcpForwarding），然后重试。',
+        UNSUPPORTED_HOST: `不支持此 SSH 主机。${linux} 暂不支持 Windows 和 macOS 主机。`,
+        SHARED_HOME_UNSUPPORTED: '另一台共享您主目录的主机正在运行 Antigravity 服务器。请连接该主机，或重新连接并选择「接管」。',
+        INSTALL_FAILED: '无法在 SSH 主机上安装 Antigravity 服务器。请确认远端磁盘空间充足，且远端主机或本机可以从互联网下载。',
+        LS_START_FAILED: 'SSH 主机上的 Antigravity 服务器启动失败。请查看该主机上 ~/.fixture-server/data 中的日志。',
+        SERVER_TOO_OLD: '远程服务器版本过旧。请重新连接以重启并更新服务器。',
+        LS_STOPPED: 'SSH 主机上的 Antigravity 服务器已停止。请重新连接以启动服务器。',
+        CONNECTION_CLOSED: 'SSH 连接已关闭。请检查网络连接后重连。',
+        CANCELLED: '连接已取消。',
+        UNKNOWN: '无法连接 SSH 主机。请在终端中尝试使用 ssh 连接，并查看 Antigravity 日志了解详情。',
+        NEW_CODE: '无法连接 SSH 主机（NEW_CODE）。',
+    })) assert.equal(explain(code, 'yes'), expected, code);
+    for (const [prompts, auth] of Object.entries({
+        yes: 'SSH 身份验证失败。请检查密码、验证码或密钥后重试。',
+        onReconnect: 'SSH 身份验证失败。请点击「重新连接」再次登录。',
+        no: 'SSH 身份验证失败。Antigravity 在 Windows 上暂不支持密码或验证码提示。请先通过 ssh-agent 配置密钥登录，再重试。',
+    })) {
+        assert.equal(explain('AUTH_FAILED', prompts), auth);
+        assert.equal(explain('HOSTKEY_REJECTED', prompts), prompts === 'no'
+            ? '此主机的 SSH 密钥未知或已更改。请在终端中使用 ssh 保存密钥。若密钥已更改，请先向主机所有者核实，连接可能被拦截。'
+            : '此主机的 SSH 密钥已更改或不受信任。若密钥已更改，请先向主机所有者核实，连接可能被拦截。');
+        const condition = prompts === 'no' ? '在没有交互提示的情况下' : '';
+        assert.equal(explain('CONNECTION_FAILED', prompts),
+            `无法连接 SSH 主机。请检查主机名、网络和 SSH 配置（如 ProxyCommand），并确认终端中的 ssh 可以${condition}连接。`);
+    }
+}
+
 async function testSSHUpgrade() {
     const expectedVersion = '2.40.0';
     const olderServer = { version: '2.39.0', pid: 123 };
@@ -293,7 +329,7 @@ function testContextMenu() {
     };
     assert.equal(Object.keys(tracked).length, 41);
     const expected = [...Object.entries(tracked), ['External Browser (Default)', '外部浏览器（默认）'],
-        ['Mute Tab', '将标签页静音'], ['Unmute Tab', '取消标签页静音'], ['Conversation Link', '会话链接'],
+        ['Mute Tab', '将标签页静音'], ['Unmute Tab', '取消标签页静音'], ['Conversation Link', '对话链接'],
         ['Built-in Browser', '内置浏览器'], ['Built-in Browser (Default)', '内置浏览器（默认）'],
         ['Open in Default Browser', '在 默认浏览器 中打开'], ['Open in Built-in Browser', '在 内置浏览器 中打开'],
         ['VS Code (Default)', 'VS Code（默认）'], ['Open in VS Code', '在 VS Code 中打开'],
@@ -309,6 +345,30 @@ function testContextMenu() {
     assert.equal(dynamicSubmenu.submenu.length, 6);
     child.click();
     assert.deepEqual(selected, ['copy-exact']);
+}
+
+async function testSSHFallbacks() {
+    const handlers = new Map();
+    const { registerSshBridgeIpc } = load('remote/sshBridge', {
+        electron: { ipcMain: { handle: (name, handler) => handlers.set(name, handler) } },
+        'electron-log/main': {}, '../utils': { isLocalHubTopFrame: () => true },
+        './remoteWindowSecurity': {}, './types': {}, './windowBackends': {},
+    });
+    registerSshBridgeIpc({});
+    for (const host of [null, 'x'.repeat(100000)]) {
+        const result = await handlers.get('ssh:connect')({}, host);
+        assert.deepEqual({ ...result }, {
+            ok: false, code: 'INVALID_DESTINATION', message: '请输入 SSH 主机，例如“devbox”或“user@host”。',
+        });
+    }
+    const local = input.sources['dist/preload.js'].match(/function createLocalSshRemoteAPI\(\) \{[\s\S]*?\n\}/);
+    assert.ok(local);
+    const api = vm.runInNewContext('(' + local[0] + ')()', {
+        electron_1: { ipcRenderer: { on() {}, async invoke() { throw new Error('refused'); } } },
+    });
+    assert.deepEqual({ ...await api.connect('devbox') },
+        { ok: false, code: 'UNKNOWN', message: '无法连接 SSH 主机。请查看应用日志。' });
+    assert.match(input.sources['dist/webviewPopupSecurity.js'], /buttons: \['确定'\]/);
 }
 
 function testPreload() {
@@ -408,6 +468,6 @@ function testTitle() {
     assert.match(result, /（SSH：devbox）$/);
 }
 
-const checks = { menu: testMenu, tray: testTray, ssh: testSSH, sshUpgrade: testSSHUpgrade, contextMenu: testContextMenu,
-    preload: testPreload, html: testHTML, title: testTitle };
+const checks = { menu: testMenu, tray: testTray, ssh: testSSH, sshErrors: testSSHErrors, sshUpgrade: testSSHUpgrade, contextMenu: testContextMenu,
+    preload: testPreload, html: testHTML, title: testTitle, sshFallbacks: testSSHFallbacks };
 Promise.resolve(checks[input.scenario]()).catch(error => { console.error(error); process.exitCode = 1; });

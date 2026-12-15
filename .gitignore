@@ -7,6 +7,13 @@ __pycache__/
 # App packages and build output
 *.asar
 *.asar.bak
+*.asar.bak.*
+*.asar.corrupt.*
+*.asar.unpacked/
+*.exe
+*.whl
+*.zip
+.antigravity-zh.lock
 dist/
 build/
 *.egg-info/

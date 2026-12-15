@@ -59,14 +59,7 @@ def make_replacements(data: bytes) -> tuple[dict[str, bytes], dict[str, bytes]]:
             except (AsarError, UnicodeError) as exc:
                 raise PatchMismatchError(f'Cannot read source: {rule.path}') from exc
         changes[rule.path] = rule.apply(changes[rule.path])
-    module = Path(__file__).with_name('zh_cn_preload.js').read_text(encoding='utf-8')
-    exact, templates = load_dictionaries()
-    marker = '/* HUB_DICTIONARY */ { exact: {}, templates: [] }'
-    if module.count(marker) != 1:
-        raise PatchMismatchError('Expected exactly one Hub dictionary injection point')
-    runtime_templates = [{key: rule[key] for key in ('pattern', 'replacement', 'captures', 'scope') if key in rule} for rule in templates]
-    compiled = json.dumps({'exact': exact, 'templates': runtime_templates}, ensure_ascii=True, separators=(',', ':'))
-    module = module.replace(marker, compiled)
+    module = compile_preload()
     # Electron sandboxed preloads have a limited require() and cannot import local
     # modules. Bundle this same module in-place and keep the separate ASAR entry.
     changes['dist/preload.js'] += '\n;(() => {\n    const module = { exports: {} };\n' + module + r'''
@@ -76,3 +69,14 @@ def make_replacements(data: bytes) -> tuple[dict[str, bytes], dict[str, bytes]]:
 })();
 '''
     return {k: v.encode('utf-8') for k, v in changes.items()}, {PRELOAD_PATH: module.encode('utf-8')}
+
+
+def compile_preload() -> str:
+    module = Path(__file__).with_name('zh_cn_preload.js').read_text(encoding='utf-8')
+    exact, templates = load_dictionaries()
+    marker = '/* HUB_DICTIONARY */ { exact: {}, templates: [] }'
+    if module.count(marker) != 1:
+        raise PatchMismatchError('Expected exactly one Hub dictionary injection point')
+    runtime_templates = [{key: rule[key] for key in ('pattern', 'replacement', 'captures', 'scope') if key in rule} for rule in templates]
+    compiled = json.dumps({'exact': exact, 'templates': runtime_templates}, ensure_ascii=True, separators=(',', ':'))
+    return module.replace(marker, compiled)
