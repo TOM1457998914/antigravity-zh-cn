@@ -67,7 +67,8 @@ def test_dictionary_static_quality():
         if formats:
             assert re.search(r'[\u4e00-\u9fff]', rule['expected']), rule
         assert rule.get('scope') in (None, 'project-danger', 'mcp-config', 'artifact-download',
-                                     'mcp-app-pane', 'running-row', 'automation-model', 'experimental')
+                                     'mcp-app-pane', 'running-row', 'automation-model', 'experimental', 'cron',
+                                     'live-announcer')
         for group, fmt in formats.items():
             assert f'${group}' in replacement
             if isinstance(fmt, dict):
@@ -75,7 +76,8 @@ def test_dictionary_static_quality():
                 assert all(value == 'preserve' or value.strip() == 'IDE' or re.search(r'[\u4e00-\u9fff]', value)
                            or value.strip() in {'URL', 'ID'} for value in fmt.values()), rule
             else:
-                assert fmt in {'duration', 'detail', 'conversations', 'quota-windows', 'model'}, rule
+                assert fmt in {'duration', 'detail', 'conversations', 'quota-windows', 'model',
+                               'cron-date', 'cron-days', 'cron-time', 'cron-suffix'}, rule
         placeholders = sorted(map(int, re.findall(r'\{(\d+)\}', source)))
         captures = [int(group) for group in re.findall(r'\$(\d+)', replacement)]
         assert placeholders == list(range(compiled.groups))

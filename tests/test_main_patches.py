@@ -35,6 +35,19 @@ def test_ssh_rules_registered():
     assert any(rule.old == '`Verification code for ${who}`' and rule.new == '`${who} 的验证码`' for rule in RULES)
 
 
+@pytest.mark.parametrize(('file', 'before', 'after'), (
+    ('cablev2.js', "title: 'Passkeys'", "title: '通行密钥'"),
+    ('qrEncoder.js', 'aria-label="Passkey QR code"', 'aria-label="通行密钥二维码"'),
+))
+def test_passkey_rules_require_one_anchor(file, before, after):
+    rule, = (rule for rule in RULES if rule.path == 'dist/' + file and rule.old == before)
+    assert rule.expected_count == 1
+    assert rule.apply('prefix ' + before + ' suffix') == 'prefix ' + after + ' suffix'
+    for source in ('missing anchor', before + before):
+        with pytest.raises(PatchMismatchError):
+            rule.apply(source)
+
+
 @pytest.fixture(scope='module')
 def factory_and_changes(real_archive):
     initial = real_archive.read_bytes()
@@ -78,13 +91,17 @@ def test_real_archive_round_trip_and_unchanged_sidecar(real_archive, factory_and
 
 
 @pytest.mark.parametrize('case', ['menu', 'tray', 'ssh', 'sshErrors', 'sshUpgrade', 'contextMenu',
-                                  'preload', 'html', 'title', 'sshFallbacks'])
+                                  'preload', 'html', 'title', 'sshFallbacks', 'passkeys'])
 def test_v8_mock_control_flow(request, case):
     if case == 'preload':
         source = {PRELOAD_PATH: compile_preload()}
     else:
-        _, replacements, additions = request.getfixturevalue('factory_and_changes')
+        initial, replacements, additions = request.getfixturevalue('factory_and_changes')
         source = {name: text.decode() for name, text in (replacements | additions).items()}
+        if case == 'passkeys':
+            original_qr = extract_file_bytes(initial, 'dist/qrEncoder.js').decode()
+            assert source['dist/qrEncoder.js'].replace('aria-label="通行密钥二维码"', 'aria-label="Passkey QR code"') == original_qr
+            source['dist/qrEncoderOriginal.js'] = original_qr
     runtime = find_runtime()
     if not runtime:
         pytest.skip('No Node runtime for isolated behavioral mocks')

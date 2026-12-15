@@ -20,7 +20,9 @@ from .js_check import DEFAULT_APP_DIR, LOCAL_FACTORY, check_javascript
 from .main_patches import FACTORY_SHA256, PRELOAD_PATH, VERSION, PatchMismatchError, archive_version, make_replacements
 
 # Prior deterministic localization builds from the pinned 2.40.1 factory archive.
-PRIOR_BUILD_SHA256S = frozenset()
+PRIOR_BUILD_SHA256S = frozenset({
+    '6abadf15c53812597d33e4c9a0914a3f0b9c3d392563b6bbd6acffbbf32fae13',  # 0.3.1 release (1e8e3f3)
+})
 PROCESS_NAMES = frozenset({'antigravity.exe', 'language_server.exe'})
 _RELEASE = r'[0-9]+\.[0-9]+\.[0-9]+'
 _RETAINED = re.compile(rf'app\.asar\.(?:bak\.{_RELEASE}|corrupt)\.[0-9a-f]{{12}}(?:\.[0-9]+)?')

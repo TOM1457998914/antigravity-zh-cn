@@ -1,0 +1,2914 @@
+[
+  {
+    "id": "EXA-0014",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "data-agent-kit-plugin",
+    "name": "Data Agent Kit",
+    "en": "Create a PySpark notebook to train a distributed Random Forest model on the BigQuery table my_transactions",
+    "zh": "创建 PySpark 笔记本，用 BigQuery 表 my_transactions 训练分布式随机森林模型"
+  },
+  {
+    "id": "EXA-0015",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "data-agent-kit-plugin",
+    "name": "Data Agent Kit",
+    "en": "Find datasets about customer orders in Knowledge Catalog and show their lineage",
+    "zh": "在 Knowledge Catalog 中查找客户订单数据集并展示数据血缘"
+  },
+  {
+    "id": "EXA-0016",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "data-agent-kit-plugin",
+    "name": "Data Agent Kit",
+    "en": "My last Dataflow job failed. Find the root cause in the logs and propose a fix",
+    "zh": "上次 Dataflow 作业失败了，查阅日志找出根因并提出修复方案"
+  },
+  {
+    "id": "EXA-0017",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "gcalendar",
+    "name": "Google Calendar",
+    "en": "Book 30 minutes with Priya and Sam next week",
+    "zh": "下周约 Priya 和 Sam 开 30 分钟的会"
+  },
+  {
+    "id": "EXA-0018",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "gcalendar",
+    "name": "Google Calendar",
+    "en": "What's on my calendar today? Flag any conflicts",
+    "zh": "查看我今天的日程并标出冲突"
+  },
+  {
+    "id": "EXA-0019",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "gcalendar",
+    "name": "Google Calendar",
+    "en": "Block focus time before Friday's launch review",
+    "zh": "在周五的发布评审前留出专注时间"
+  },
+  {
+    "id": "EXA-0020",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "gdocs",
+    "name": "Google Docs",
+    "en": "Summarize this design doc and list the open questions",
+    "zh": "总结这份设计文档并列出待解决的问题"
+  },
+  {
+    "id": "EXA-0021",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "gdocs",
+    "name": "Google Docs",
+    "en": "Draft a launch announcement in a new doc from my notes",
+    "zh": "根据笔记新建文档，起草发布公告"
+  },
+  {
+    "id": "EXA-0022",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "gdocs",
+    "name": "Google Docs",
+    "en": "Reply to the open comments on my doc and resolve them",
+    "zh": "回复并解决我文档中尚未处理的评论"
+  },
+  {
+    "id": "EXA-0023",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "gdrive",
+    "name": "Google Drive",
+    "en": "Find last quarter's budget and share it with Alex",
+    "zh": "找到上季度预算并分享给 Alex"
+  },
+  {
+    "id": "EXA-0024",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "gdrive",
+    "name": "Google Drive",
+    "en": "Move this week's design exports into the Launch folder",
+    "zh": "把本周导出的设计稿移到 Launch 文件夹"
+  },
+  {
+    "id": "EXA-0025",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "gdrive",
+    "name": "Google Drive",
+    "en": "Download the Q3 report as a PDF",
+    "zh": "将第三季度报告下载为 PDF"
+  },
+  {
+    "id": "EXA-0026",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "gmail",
+    "name": "Gmail",
+    "en": "Summarize my unread emails from today",
+    "zh": "总结今天的未读邮件"
+  },
+  {
+    "id": "EXA-0027",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "gmail",
+    "name": "Gmail",
+    "en": "Draft a reply to the latest thread about launch readiness",
+    "zh": "起草回复，回应最新的上线准备讨论"
+  },
+  {
+    "id": "EXA-0028",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "gmail",
+    "name": "Gmail",
+    "en": "Find emails with attachments from last week",
+    "zh": "查找上周带附件的邮件"
+  },
+  {
+    "id": "EXA-0029",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "gsheets",
+    "name": "Google Sheets",
+    "en": "Find the trends and outliers in this sales sheet",
+    "zh": "找出这份销售表的趋势与异常值"
+  },
+  {
+    "id": "EXA-0030",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "gsheets",
+    "name": "Google Sheets",
+    "en": "Build a monthly budget tracker with formulas and a chart",
+    "zh": "制作带公式和图表的月度预算跟踪表"
+  },
+  {
+    "id": "EXA-0031",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "gsheets",
+    "name": "Google Sheets",
+    "en": "Import this CSV and turn it into a pivot table by region",
+    "zh": "导入这份 CSV，按地区创建数据透视表"
+  },
+  {
+    "id": "EXA-0032",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "gslides",
+    "name": "Google Slides",
+    "en": "Turn my project notes into a 10-slide pitch deck",
+    "zh": "将项目笔记整理成 10 页推介幻灯片"
+  },
+  {
+    "id": "EXA-0033",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "gslides",
+    "name": "Google Slides",
+    "en": "Add a summary slide and speaker notes to my review deck",
+    "zh": "为评审幻灯片添加总结页和演讲者备注"
+  },
+  {
+    "id": "EXA-0034",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "gslides",
+    "name": "Google Slides",
+    "en": "Export the final deck as a PDF",
+    "zh": "将最终版幻灯片导出为 PDF"
+  },
+  {
+    "id": "EXA-0035",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "android-cli-plugin",
+    "name": "Android CLI",
+    "en": "Create a new Android project called MyFirstApp using the empty-activity template",
+    "zh": "使用 empty-activity 模板创建名为 MyFirstApp 的 Android 项目"
+  },
+  {
+    "id": "EXA-0036",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "android-cli-plugin",
+    "name": "Android CLI",
+    "en": "Run my app on a Samsung Galaxy Ultra device.",
+    "zh": "在 Samsung Galaxy Ultra 设备上运行我的应用。"
+  },
+  {
+    "id": "EXA-0037",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "android-cli-plugin",
+    "name": "Android CLI",
+    "en": "Test my app and make sure that it's ready to publish to Google Play.",
+    "zh": "测试我的应用，确认能否发布到 Google Play。"
+  },
+  {
+    "id": "EXA-0038",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "firebase",
+    "name": "Firebase",
+    "en": "Set up Firebase in my app and connect it to a Firebase project",
+    "zh": "在应用中设置 Firebase 并连接到 Firebase 项目"
+  },
+  {
+    "id": "EXA-0039",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "firebase",
+    "name": "Firebase",
+    "en": "Add Firebase Authentication with Google sign-in to my app",
+    "zh": "为应用接入 Firebase Authentication，支持 Google 登录"
+  },
+  {
+    "id": "EXA-0040",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "firebase",
+    "name": "Firebase",
+    "en": "Write and audit Firestore security rules for my data model",
+    "zh": "为我的数据模型编写并审核 Firestore 安全规则"
+  },
+  {
+    "id": "EXA-0041",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "firebase",
+    "name": "Firebase",
+    "en": "Add a Gemini-powered feature to my app with Firebase AI Logic",
+    "zh": "使用 Firebase AI Logic 为应用添加 Gemini 功能"
+  },
+  {
+    "id": "EXA-0042",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "firebase",
+    "name": "Firebase",
+    "en": "Deploy my web app with Firebase App Hosting",
+    "zh": "用 Firebase App Hosting 部署我的 Web 应用"
+  },
+  {
+    "id": "EXA-0043",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "google-developer-knowledge",
+    "name": "Google Developer Knowledge",
+    "en": "Look up the exact gcloud CLI command and IAM roles needed to deploy a Cloud Run service with Secret Manager",
+    "zh": "查明使用 Secret Manager 部署 Cloud Run 服务所需的具体 gcloud CLI 命令与 IAM 角色"
+  },
+  {
+    "id": "EXA-0044",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "google-developer-knowledge",
+    "name": "Google Developer Knowledge",
+    "en": "Search official Google documentation for how to implement structured outputs with the Gemini API",
+    "zh": "查阅 Google 官方文档，了解如何用 Gemini API 实现结构化输出"
+  },
+  {
+    "id": "EXA-0045",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "google-developer-knowledge",
+    "name": "Google Developer Knowledge",
+    "en": "Compare Cloud Run, GKE Autopilot, and App Engine based on official Google Cloud architecture guides",
+    "zh": "根据 Google Cloud 官方架构指南比较 Cloud Run、GKE Autopilot 和 App Engine"
+  },
+  {
+    "id": "EXA-0046",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "gemini-api",
+    "name": "Gemini API",
+    "en": "Build a stateful multi-turn chat script using the Interactions API and the latest models",
+    "zh": "使用 Interactions API 和最新模型编写保留状态的多轮聊天脚本"
+  },
+  {
+    "id": "EXA-0047",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "gemini-api",
+    "name": "Gemini API",
+    "en": "Create a real-time voice agent using the Gemini Live API and non-blocking function calling",
+    "zh": "用 Gemini Live API 和非阻塞函数调用创建实时语音智能体"
+  },
+  {
+    "id": "EXA-0048",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "gemini-api",
+    "name": "Gemini API",
+    "en": "Migrate my project from client.models.generate_content to the Interactions API",
+    "zh": "将项目从 client.models.generate_content 迁移到 Interactions API"
+  },
+  {
+    "id": "EXA-0049",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "google-cloud-developer",
+    "name": "Google Cloud Developer",
+    "en": "Help me set up a new Google Cloud project, link billing, and configure local authentication.",
+    "zh": "帮我设置新的 Google Cloud 项目，关联结算账号并配置本地身份验证。"
+  },
+  {
+    "id": "EXA-0050",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "google-cloud-developer",
+    "name": "Google Cloud Developer",
+    "en": "Configure Application Default Credentials (ADC) and IAM permissions for my local development environment.",
+    "zh": "为本地开发环境配置应用默认凭据（ADC）和 IAM 权限。"
+  },
+  {
+    "id": "EXA-0051",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "google-cloud-developer",
+    "name": "Google Cloud Developer",
+    "en": "Search official Google Cloud documentation using Developer Knowledge and validate my gcloud CLI commands.",
+    "zh": "通过 Developer Knowledge 搜索 Google Cloud 官方文档并验证我的 gcloud CLI 命令。"
+  },
+  {
+    "id": "EXA-0052",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "google-health-developer",
+    "name": "Google Health Developer",
+    "en": "Which OAuth scopes does the Google Health API use, and which data types map to each scope?",
+    "zh": "Google Health API 使用哪些 OAuth 范围？每个范围对应哪些数据类型？"
+  },
+  {
+    "id": "EXA-0053",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "google-health-developer",
+    "name": "Google Health Developer",
+    "en": "Show me how to fetch daily sleep stages and heart rate metrics using the Google Health REST API",
+    "zh": "演示如何用 Google Health REST API 获取每日睡眠阶段和心率指标"
+  },
+  {
+    "id": "EXA-0054",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "google-health-developer",
+    "name": "Google Health Developer",
+    "en": "How do I set up webhook subscriptions in the Google Health API to receive updates when new sleep or workout data arrives?",
+    "zh": "如何在 Google Health API 中订阅 Webhook，在有新的睡眠或锻炼数据时接收更新？"
+  },
+  {
+    "id": "EXA-0055",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "google-home-developer",
+    "name": "Google Home Developer",
+    "en": "How do I commission a Matter device and read its OnOff trait using the Google Home APIs on Android?",
+    "zh": "如何在 Android 上用 Google Home API 配对 Matter 设备并读取 OnOff 特征？"
+  },
+  {
+    "id": "EXA-0056",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "google-home-developer",
+    "name": "Google Home Developer",
+    "en": "Show me how to implement action.devices.SYNC and action.devices.EXECUTE for a Cloud-to-cloud light device",
+    "zh": "演示如何为云对云灯具实现 action.devices.SYNC 和 action.devices.EXECUTE"
+  },
+  {
+    "id": "EXA-0057",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "google-home-developer",
+    "name": "Google Home Developer",
+    "en": "How do I configure an OpenThread Border Router and form a Thread 1.4 network?",
+    "zh": "如何配置 OpenThread 边界路由器并组建 Thread 1.4 网络？"
+  },
+  {
+    "id": "EXA-0058",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "modern-web-guidance-plugin",
+    "name": "Modern Web Guidance",
+    "en": "Audit this project for modern web best practices and modernization opportunities",
+    "zh": "按现代 Web 最佳实践审查项目，找出可改进之处"
+  },
+  {
+    "id": "EXA-0059",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "modern-web-guidance-plugin",
+    "name": "Modern Web Guidance",
+    "en": "What is the recommended modern way to implement responsive dialogs and popovers?",
+    "zh": "目前推荐如何实现响应式对话框和弹出层？"
+  },
+  {
+    "id": "EXA-0060",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "modern-web-guidance-plugin",
+    "name": "Modern Web Guidance",
+    "en": "Build a Chrome Extension with a side panel using Manifest V3 best practices",
+    "zh": "遵循 Manifest V3 最佳实践，开发带侧边栏的 Chrome 扩展"
+  },
+  {
+    "id": "EXA-0061",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "chemistry",
+    "name": "Chemistry",
+    "en": "Launch an interactive viewer compare these 8 approved COX-1/COX-2 NSAIDs and analgesics: Aspirin, Ibuprofen, Naproxen, Celecoxib, Rofecoxib, Etoricoxib, Diclofenac, and Indomethacin.",
+    "zh": "打开交互式查看器，比较这 8 种获批的 COX-1/COX-2 非甾体抗炎药和镇痛药，包括阿司匹林、布洛芬、萘普生、塞来昔布、罗非昔布、依托考昔、双氯芬酸和吲哚美辛。"
+  },
+  {
+    "id": "EXA-0062",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "chemistry",
+    "name": "Chemistry",
+    "en": "Show me the two-step mechanism for the synthesis of aspirin from salicylic acid and acetic anhydride.",
+    "zh": "展示水杨酸和乙酸酐合成阿司匹林的两步反应机理。"
+  },
+  {
+    "id": "EXA-0063",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "chemistry",
+    "name": "Chemistry",
+    "en": "Can you show me the resonance structures of pyrrole?",
+    "zh": "能展示一下吡咯的共振结构吗？"
+  },
+  {
+    "id": "EXA-0064",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "genomics",
+    "name": "Genomics",
+    "en": "Rank rs1421085, rs9939609 and rs17817449 at the FTO obesity locus by AlphaGenome AVI score.",
+    "zh": "按 AlphaGenome AVI 评分对 FTO 肥胖相关位点的 rs1421085、rs9939609 和 rs17817449 排序。"
+  },
+  {
+    "id": "EXA-0065",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "genomics",
+    "name": "Genomics",
+    "en": "Which tissues does rs1421085 affect gene expression in? Check GTEx eQTLs.",
+    "zh": "查询 GTEx eQTL，了解 rs1421085 影响哪些组织中的基因表达。"
+  },
+  {
+    "id": "EXA-0066",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "genomics",
+    "name": "Genomics",
+    "en": "Predict how chr11:5226929:C>T affects splicing using AlphaGenome Atlas AVI.",
+    "zh": "使用 AlphaGenome Atlas AVI 预测 chr11:5226929:C>T 对剪接的影响。"
+  },
+  {
+    "id": "EXA-0067",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "mass-spectrometry",
+    "name": "Mass Spectrometry",
+    "en": "Analyze the Q-TOF tandem mass spectrum in spectrum.json (precursor m/z 395.1387, [M-H]-) end-to-end and summarize the chemical evidence for the top candidate.",
+    "zh": "完整分析 spectrum.json 中的 Q-TOF 串联质谱（前体 m/z 395.1387，[M-H]-），总结支持首选候选物的化学证据。"
+  },
+  {
+    "id": "EXA-0068",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "mass-spectrometry",
+    "name": "Mass Spectrometry",
+    "en": "Predict the top candidate molecular formulas and fragment-peak formulas for the Q-TOF MS2 spectrum in spectrum.json (precursor m/z 395.1387, [M-H]-) using SIRIUS.",
+    "zh": "用 SIRIUS 预测 spectrum.json 中 Q-TOF MS2 谱（前体 m/z 395.1387，[M-H]-）最可能的分子式和碎片峰化学式。"
+  },
+  {
+    "id": "EXA-0069",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "mass-spectrometry",
+    "name": "Mass Spectrometry",
+    "en": "Search the GNPS reference libraries for experimental MS2 matches (including mass-shifted analogs) to spectrum.json (precursor m/z 395.1387, [M-H]-) within a 0.01 Da tolerance.",
+    "zh": "以 0.01 Da 容差在 GNPS 谱库中检索与 spectrum.json（前体 m/z 395.1387，[M-H]-）匹配的实验 MS2 谱，包括质量偏移的类似物。"
+  },
+  {
+    "id": "EXA-0070",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "scientific-literature",
+    "name": "Scientific Literature",
+    "en": "Write a literature review on earthquake mechanics and show me the sources of the papers which evidence the content in this review.",
+    "zh": "撰写地震力学文献综述，并列出支持文中论述的论文来源。"
+  },
+  {
+    "id": "EXA-0071",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "scientific-literature",
+    "name": "Scientific Literature",
+    "en": "Query PubMed database for papers on using plants to clean heavy metals from soil.",
+    "zh": "在 PubMed 中查找利用植物去除土壤重金属的论文。"
+  },
+  {
+    "id": "EXA-0072",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "scientific-literature",
+    "name": "Scientific Literature",
+    "en": "Find preprints from the past month on asteroid deflection and planetary defense.",
+    "zh": "查找过去一个月有关小行星偏转与行星防御的预印本。"
+  },
+  {
+    "id": "EXA-0073",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "structural-biology",
+    "name": "Structural Biology",
+    "en": "Fetch the AlphaFold structure of tardigrade Dsup (UniProt P0DOW4), open it in 3D, and explain what its confidence profile reveals about protecting DNA.",
+    "zh": "获取水熊虫 Dsup（UniProt P0DOW4）的 AlphaFold 结构，打开三维视图，解释置信度分布对理解 DNA 保护作用的意义。"
+  },
+  {
+    "id": "EXA-0074",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "structural-biology",
+    "name": "Structural Biology",
+    "en": "Find the top 5 interaction partners of human CLOCK in STRING and explain how they work together to keep 24-hour time.",
+    "zh": "在 STRING 中找出人类 CLOCK 最主要的 5 个相互作用伙伴，解释它们如何协同维持 24 小时节律。"
+  },
+  {
+    "id": "EXA-0075",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "structural-biology",
+    "name": "Structural Biology",
+    "en": "Visualize the engineered plastic-eating enzyme FAST-PETase (PDB 7SH6) in 3D and annotate its active site and key thermostability mutations.",
+    "zh": "以三维方式展示塑料降解酶 FAST-PETase（PDB 7SH6），标注活性位点和影响热稳定性的关键突变。"
+  },
+  {
+    "id": "EXA-0076",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "flutter",
+    "name": "Dart and Flutter",
+    "en": "Build a responsive Flutter layout that adapts across mobile, tablet, and desktop form factors",
+    "zh": "构建适配手机、平板和桌面的响应式 Flutter 布局"
+  },
+  {
+    "id": "EXA-0077",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "flutter",
+    "name": "Dart and Flutter",
+    "en": "Write a widget test using WidgetTester to verify UI rendering and user interactions",
+    "zh": "用 WidgetTester 编写组件测试，验证界面渲染和用户交互"
+  },
+  {
+    "id": "EXA-0078",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "flutter",
+    "name": "Dart and Flutter",
+    "en": "Audit my app for accessibility",
+    "zh": "检查应用的无障碍支持"
+  },
+  {
+    "id": "EXA-0079",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "flutter",
+    "name": "Dart and Flutter",
+    "en": "Diagnose and fix layout overflows or constraint issues in this Flutter widget",
+    "zh": "诊断并修复此 Flutter 组件的布局溢出或约束问题"
+  },
+  {
+    "id": "EXA-0080",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "looker",
+    "name": "Looker",
+    "en": "List available Looker models and explores in my instance",
+    "zh": "列出我的 Looker 实例中可用的模型和探索视图"
+  },
+  {
+    "id": "EXA-0081",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "looker",
+    "name": "Looker",
+    "en": "Run a query against an explore and summarize the top trends",
+    "zh": "在探索视图中运行查询并总结主要趋势"
+  },
+  {
+    "id": "EXA-0082",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "looker",
+    "name": "Looker",
+    "en": "Check the health of my Looker instance and dashboards",
+    "zh": "检查我的 Looker 实例和信息中心运行状况"
+  },
+  {
+    "id": "EXA-0083",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "robotics",
+    "name": "Robotics",
+    "en": "Localize the target object in 3D from RGB-only cameras",
+    "zh": "仅用 RGB 相机确定目标物体的三维位置"
+  },
+  {
+    "id": "EXA-0084",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "robotics",
+    "name": "Robotics",
+    "en": "Plan a collision-free joint trajectory in MuJoCo",
+    "zh": "在 MuJoCo 中规划无碰撞的关节轨迹"
+  },
+  {
+    "id": "EXA-0085",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "robotics",
+    "name": "Robotics",
+    "en": "Run closed-loop eye-in-hand visual servoing",
+    "zh": "运行眼在手上的闭环视觉伺服"
+  },
+  {
+    "id": "EXA-0086",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "robotics",
+    "name": "Robotics",
+    "en": "Run the Sim-to-Real Gauntlet and compare paired CRN controller candidates",
+    "zh": "运行 Sim-to-Real Gauntlet，比较配对的 CRN 候选控制器"
+  },
+  {
+    "id": "EXA-0087",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "robotics",
+    "name": "Robotics",
+    "en": "Use mujoco-playground with motion-planning, rgb-object-localization, and visual-servoing to pick a block on YAM or SO-101 in sim and zero-shot to real",
+    "zh": "使用 mujoco-playground、motion-planning、rgb-object-localization 和 visual-servoing，在仿真中用 YAM 或 SO-101 抓取积木并零样本迁移到实机"
+  },
+  {
+    "id": "EXA-0088",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "robotics",
+    "name": "Robotics",
+    "en": "Use mujoco-playground-rl to create and train a quadruped joystick locomotion RL task on a new MuJoCo Menagerie robot",
+    "zh": "使用 mujoco-playground-rl 在新的 MuJoCo Menagerie 机器人上创建并训练四足摇杆运动强化学习任务"
+  },
+  {
+    "id": "EXA-0089",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "robotics",
+    "name": "Robotics",
+    "en": "Launch a live MuJoCo Studio simulation in this workspace",
+    "zh": "在此工作区启动实时 MuJoCo Studio 仿真"
+  },
+  {
+    "id": "EXA-0090",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "robotics",
+    "name": "Robotics",
+    "en": "Create a SimReady MuJoCo asset in Blender from a product URL or reference photo",
+    "zh": "在 Blender 中依据产品网址或参考照片创建 SimReady MuJoCo 资产"
+  },
+  {
+    "id": "EXA-0091",
+    "marketplace": "antigravity-plugins-official",
+    "plugin": "robotics",
+    "name": "Robotics",
+    "en": "Audit an existing MuJoCo model.xml with the 10-scenario physics suite and fix any defects",
+    "zh": "用 10 种场景的物理测试套件检查现有 MuJoCo model.xml 并修复缺陷"
+  },
+  {
+    "id": "EXA-0092",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "harvey",
+    "name": "Harvey",
+    "en": "What Vault projects do I have access to in Harvey, and what documents are in them?",
+    "zh": "我在 Harvey 中能访问哪些 Vault 项目？各有哪些文档？"
+  },
+  {
+    "id": "EXA-0093",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "harvey",
+    "name": "Harvey",
+    "en": "Analyze the contracts in my Vault project and summarize key indemnification and termination clauses.",
+    "zh": "分析 Vault 项目中的合同并总结主要赔偿和终止条款。"
+  },
+  {
+    "id": "EXA-0094",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "harvey",
+    "name": "Harvey",
+    "en": "List the knowledge sources available in my Harvey workspace and tell me what each one covers.",
+    "zh": "列出 Harvey 工作区中可用的知识来源并说明各自涵盖的内容。"
+  },
+  {
+    "id": "EXA-0095",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "n8n-skills",
+    "name": "n8n",
+    "en": "Find workflows on my n8n instance.",
+    "zh": "查找我的 n8n 实例中的工作流。"
+  },
+  {
+    "id": "EXA-0096",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "n8n-skills",
+    "name": "n8n",
+    "en": "Help me build and test an n8n workflow.",
+    "zh": "帮我构建并测试一个 n8n 工作流。"
+  },
+  {
+    "id": "EXA-0097",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "n8n-skills",
+    "name": "n8n",
+    "en": "Review an n8n workflow for errors.",
+    "zh": "检查 n8n 工作流是否有错误。"
+  },
+  {
+    "id": "EXA-0098",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "stripe",
+    "name": "Stripe",
+    "en": "List our active Stripe products and their recurring subscription prices",
+    "zh": "列出我们在售的 Stripe 产品及其周期订阅价格"
+  },
+  {
+    "id": "EXA-0099",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "stripe",
+    "name": "Stripe",
+    "en": "Create a Stripe payment link for a $49/month Pro plan",
+    "zh": "为每月 49 美元的 Pro 套餐创建 Stripe 支付链接"
+  },
+  {
+    "id": "EXA-0100",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "stripe",
+    "name": "Stripe",
+    "en": "Search Stripe documentation for how to verify webhook signatures",
+    "zh": "在 Stripe 文档中查询如何验证 Webhook 签名"
+  },
+  {
+    "id": "EXA-0101",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "adspirer-analytics",
+    "name": "Adspirer Marketing Analytics",
+    "en": "Show spend, conversions, CPA and ROAS by channel for the last 30 days, with a blended total",
+    "zh": "按渠道列出最近 30 天的支出、转化、单次获客成本和广告支出回报率，并给出综合数据"
+  },
+  {
+    "id": "EXA-0102",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "adspirer-analytics",
+    "name": "Adspirer Marketing Analytics",
+    "en": "Audit my conversion tracking across my ad platforms, GA4 and Tag Manager",
+    "zh": "检查各广告平台、GA4 和 Tag Manager 的转化跟踪"
+  },
+  {
+    "id": "EXA-0103",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "adspirer-analytics",
+    "name": "Adspirer Marketing Analytics",
+    "en": "Find ad spend that is not converting and suggest what to cut",
+    "zh": "找出未带来转化的广告支出，建议削减哪些开支"
+  },
+  {
+    "id": "EXA-0104",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "anydo",
+    "name": "Any.do",
+    "en": "Show my Any.do lists.",
+    "zh": "显示我的 Any.do 清单。"
+  },
+  {
+    "id": "EXA-0105",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "anydo",
+    "name": "Any.do",
+    "en": "Find my tasks due this week.",
+    "zh": "查找本周到期的任务。"
+  },
+  {
+    "id": "EXA-0106",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "anydo",
+    "name": "Any.do",
+    "en": "Show my calendar events for tomorrow.",
+    "zh": "显示明天的日历安排。"
+  },
+  {
+    "id": "EXA-0107",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "arize-skills",
+    "name": "Arize AX",
+    "en": "List my Arize projects and show recent traces with errors",
+    "zh": "列出我的 Arize 项目和近期出错的跟踪记录"
+  },
+  {
+    "id": "EXA-0108",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "arize-skills",
+    "name": "Arize AX",
+    "en": "Add Arize tracing to this application",
+    "zh": "为此应用添加 Arize 跟踪"
+  },
+  {
+    "id": "EXA-0109",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "arize-skills",
+    "name": "Arize AX",
+    "en": "Show the prompt version labeled production in my Arize Prompt Hub",
+    "zh": "显示 Arize Prompt Hub 中标记为 production 的提示词版本"
+  },
+  {
+    "id": "EXA-0110",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "atlassian-twg-cli",
+    "name": "Atlassian Teamwork Graph CLI",
+    "en": "Help me implement [JIRA-123]. Retrieve the requirements, acceptance criteria, and linked design decisions. Inspect this repository and propose an implementation plan before changing code.",
+    "zh": "帮我实现 [JIRA-123]。获取需求、验收标准和关联的设计决策。检查仓库，修改代码前先拟定实施方案。"
+  },
+  {
+    "id": "EXA-0111",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "atlassian-twg-cli",
+    "name": "Atlassian Teamwork Graph CLI",
+    "en": "Investigate [JIRA-123] in this repository. Find related bugs, previous fixes, and relevant technical decisions. Recommend a fix and the tests needed to verify it.",
+    "zh": "在仓库中调查 [JIRA-123]，查找相关缺陷、历次修复与技术决策，建议修复方案和验证所需的测试。"
+  },
+  {
+    "id": "EXA-0112",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "atlassian-twg-cli",
+    "name": "Atlassian Teamwork Graph CLI",
+    "en": "Review my current changes against [JIRA-123] and its linked specification. Flag missed requirements, conflicting decisions, and missing tests.",
+    "zh": "对照 [JIRA-123] 及其关联规范审查当前改动，标出遗漏的需求、冲突的决策和缺失的测试。"
+  },
+  {
+    "id": "EXA-0113",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "auth0",
+    "name": "Auth0",
+    "en": "Add Auth0 login to my app",
+    "zh": "为应用接入 Auth0 登录"
+  },
+  {
+    "id": "EXA-0114",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "auth0",
+    "name": "Auth0",
+    "en": "Debug why my Auth0 login is failing",
+    "zh": "排查 Auth0 登录失败的原因"
+  },
+  {
+    "id": "EXA-0115",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "auth0",
+    "name": "Auth0",
+    "en": "Audit my Auth0 tenant's health and security",
+    "zh": "检查我的 Auth0 租户的运行状况和安全性"
+  },
+  {
+    "id": "EXA-0116",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "base44",
+    "name": "Base44",
+    "en": "Create a new Base44 app with a Task entity and deploy it",
+    "zh": "新建并部署包含 Task 实体的 Base44 应用"
+  },
+  {
+    "id": "EXA-0117",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "base44",
+    "name": "Base44",
+    "en": "Add a backend function to my Base44 app that sends a welcome email",
+    "zh": "为 Base44 应用添加发送欢迎邮件的后端函数"
+  },
+  {
+    "id": "EXA-0118",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "base44",
+    "name": "Base44",
+    "en": "Check my Base44 function logs and find why requests are failing",
+    "zh": "查看 Base44 函数日志，找出请求失败的原因"
+  },
+  {
+    "id": "EXA-0119",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "betterstack",
+    "name": "Better Stack",
+    "en": "Show me all monitors that are currently down.",
+    "zh": "显示当前所有不可用的监控项。"
+  },
+  {
+    "id": "EXA-0120",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "betterstack",
+    "name": "Better Stack",
+    "en": "Who's on call right now?",
+    "zh": "现在谁值班？"
+  },
+  {
+    "id": "EXA-0121",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "betterstack",
+    "name": "Better Stack",
+    "en": "Create a dashboard showing error rates for my API service.",
+    "zh": "创建显示我的 API 服务错误率的仪表板。"
+  },
+  {
+    "id": "EXA-0122",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "boardwise",
+    "name": "BoardWise",
+    "en": "I got a letter from my state nursing board. What does it mean?",
+    "zh": "我收到州护理委员会的来信，内容是什么意思？"
+  },
+  {
+    "id": "EXA-0123",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "boardwise",
+    "name": "BoardWise",
+    "en": "Find the deadlines in this board notice.",
+    "zh": "找出这份委员会通知中的截止日期。"
+  },
+  {
+    "id": "EXA-0124",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "boardwise",
+    "name": "BoardWise",
+    "en": "What documents do I need for a CE audit?",
+    "zh": "继续教育审核需要哪些文件？"
+  },
+  {
+    "id": "EXA-0125",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "browse",
+    "name": "Browserbase",
+    "en": "Go to Hacker News and get the top 5 stories",
+    "zh": "去 Hacker News 获取排名前 5 的文章"
+  },
+  {
+    "id": "EXA-0126",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "browse",
+    "name": "Browserbase",
+    "en": "Open browserbase.com and take a screenshot of the pricing page",
+    "zh": "打开 browserbase.com 并截取定价页面"
+  },
+  {
+    "id": "EXA-0127",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "browse",
+    "name": "Browserbase",
+    "en": "Find the latest release notes for Stagehand and summarize them",
+    "zh": "查找并总结 Stagehand 的最新发布说明"
+  },
+  {
+    "id": "EXA-0128",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "canva",
+    "name": "Canva",
+    "en": "Resize this Canva design for Instagram and LinkedIn",
+    "zh": "调整这份 Canva 设计的尺寸以适配 Instagram 和 LinkedIn"
+  },
+  {
+    "id": "EXA-0129",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "canva",
+    "name": "Canva",
+    "en": "Review this Canva design and suggest improvements",
+    "zh": "审阅这份 Canva 设计并提出改进建议"
+  },
+  {
+    "id": "EXA-0130",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "canva",
+    "name": "Canva",
+    "en": "Check this Canva design against my brand kit",
+    "zh": "根据我的品牌套件检查这份 Canva 设计"
+  },
+  {
+    "id": "EXA-0131",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "clerk",
+    "name": "Clerk",
+    "en": "Add Clerk auth to my Next.js app",
+    "zh": "为 Next.js 应用添加 Clerk 身份验证"
+  },
+  {
+    "id": "EXA-0132",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "clerk",
+    "name": "Clerk",
+    "en": "Set up organizations for my B2B app",
+    "zh": "为 B2B 应用设置组织"
+  },
+  {
+    "id": "EXA-0133",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "clerk",
+    "name": "Clerk",
+    "en": "Sync users to Postgres via Clerk webhooks",
+    "zh": "通过 Clerk Webhook 将用户同步至 Postgres"
+  },
+  {
+    "id": "EXA-0134",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "clickup",
+    "name": "ClickUp",
+    "en": "Run my daily standup from my open ClickUp tasks",
+    "zh": "根据未完成的 ClickUp 任务整理每日站会内容"
+  },
+  {
+    "id": "EXA-0135",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "clickup",
+    "name": "ClickUp",
+    "en": "Break this initiative down into ordered subtasks in ClickUp",
+    "zh": "在 ClickUp 中将此计划拆成有序子任务"
+  },
+  {
+    "id": "EXA-0136",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "clickup",
+    "name": "ClickUp",
+    "en": "Set up last quarter's project again for a new client",
+    "zh": "为新客户重新搭建上季度的项目"
+  },
+  {
+    "id": "EXA-0137",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "cloudflare",
+    "name": "Cloudflare",
+    "en": "Deploy this project to Cloudflare Workers",
+    "zh": "将此项目部署到 Cloudflare Workers"
+  },
+  {
+    "id": "EXA-0138",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "cloudflare",
+    "name": "Cloudflare",
+    "en": "Which Cloudflare storage fits this app: D1, KV, R2 or Durable Objects?",
+    "zh": "这款应用适合哪种 Cloudflare 存储，D1、KV、R2 还是 Durable Objects？"
+  },
+  {
+    "id": "EXA-0139",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "cloudflare",
+    "name": "Cloudflare",
+    "en": "List my Cloudflare zones and Workers and flag anything that needs attention",
+    "zh": "列出我的 Cloudflare 区域和 Workers，标出需要关注的项目"
+  },
+  {
+    "id": "EXA-0140",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "coderabbit",
+    "name": "CodeRabbit",
+    "en": "Check my CodeRabbit connection and selected organization.",
+    "zh": "检查 CodeRabbit 连接及所选组织。"
+  },
+  {
+    "id": "EXA-0141",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "coderabbit",
+    "name": "CodeRabbit",
+    "en": "Review my uncommitted changes. Review only; do not edit.",
+    "zh": "仅审查未提交的更改，不做编辑。"
+  },
+  {
+    "id": "EXA-0142",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "coderabbit",
+    "name": "CodeRabbit",
+    "en": "Which findings from my latest Deep Scan should I fix first?",
+    "zh": "最近一次深度扫描中应优先解决哪些问题？"
+  },
+  {
+    "id": "EXA-0143",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "context7",
+    "name": "Context7",
+    "en": "How do I set up a proxy in the latest Next.js?",
+    "zh": "如何在最新版 Next.js 中设置代理？"
+  },
+  {
+    "id": "EXA-0144",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "context7",
+    "name": "Context7",
+    "en": "Show me how to define relations in Prisma",
+    "zh": "演示如何在 Prisma 中定义关系"
+  },
+  {
+    "id": "EXA-0145",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "context7",
+    "name": "Context7",
+    "en": "What are the Supabase auth methods?",
+    "zh": "Supabase 有哪些身份验证方式？"
+  },
+  {
+    "id": "EXA-0146",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "courtlistener",
+    "name": "CourtListener",
+    "en": "Find recent federal appellate opinions on qualified immunity for excessive force",
+    "zh": "查找近期关于过度使用武力案件中有限豁免权的联邦上诉法院意见"
+  },
+  {
+    "id": "EXA-0147",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "courtlistener",
+    "name": "CourtListener",
+    "en": "Check whether the citations in this brief are real",
+    "zh": "核实这份诉状中的引证是否真实"
+  },
+  {
+    "id": "EXA-0148",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "courtlistener",
+    "name": "CourtListener",
+    "en": "Show me the docket and latest filings in a federal case",
+    "zh": "显示一起联邦案件的案卷和最新提交的文件"
+  },
+  {
+    "id": "EXA-0149",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "courtroom5",
+    "name": "Courtroom5",
+    "en": "My landlord in North Carolina kept my whole security deposit after I moved out. Do I have a case?",
+    "zh": "我在北卡罗来纳州搬出后房东扣留了全部押金。我有理由起诉吗？"
+  },
+  {
+    "id": "EXA-0150",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "courtroom5",
+    "name": "Courtroom5",
+    "en": "I was served with a debt collection lawsuit in North Carolina on November 10. How long do I have to respond?",
+    "zh": "我于 11 月 10 日在北卡罗来纳州收到追债诉讼文书，需要在多久内答辩？"
+  },
+  {
+    "id": "EXA-0151",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "courtroom5",
+    "name": "Courtroom5",
+    "en": "I filed my answer in a small claims case in Florida. What should I do next?",
+    "zh": "我已在佛罗里达州的一起小额诉讼中提交答辩状，接下来该做什么？"
+  },
+  {
+    "id": "EXA-0152",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "crowdstrike",
+    "name": "CrowdStrike Falcon",
+    "en": "Show me new high severity detections from the last 7 days",
+    "zh": "显示过去 7 天新增的高严重性检测结果"
+  },
+  {
+    "id": "EXA-0153",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "crowdstrike",
+    "name": "CrowdStrike Falcon",
+    "en": "Find threat actors targeting financial services",
+    "zh": "查找针对金融服务业的威胁行为者"
+  },
+  {
+    "id": "EXA-0154",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "crowdstrike",
+    "name": "CrowdStrike Falcon",
+    "en": "Which MCP servers have AI agents connected to across the fleet?",
+    "zh": "设备群中的 AI 智能体连接过哪些 MCP 服务器？"
+  },
+  {
+    "id": "EXA-0155",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "datadog",
+    "name": "Datadog",
+    "en": "Show me error logs for the \"checkout\" service from the last hour",
+    "zh": "显示 checkout 服务过去一小时的错误日志"
+  },
+  {
+    "id": "EXA-0156",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "datadog",
+    "name": "Datadog",
+    "en": "What monitors are currently alerting?",
+    "zh": "哪些监控项正在报警？"
+  },
+  {
+    "id": "EXA-0157",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "datadog",
+    "name": "Datadog",
+    "en": "Find traces for service \"api-gateway\" with latency > 500ms",
+    "zh": "查找 api-gateway 服务中延迟超过 500 毫秒的跟踪记录"
+  },
+  {
+    "id": "EXA-0158",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "descrybe-legal-engine",
+    "name": "Descrybe Legal Engine",
+    "en": "Use Descrybe to look up 347 U.S. 483. Give me the case name, court, and year, with a link to the opinion.",
+    "zh": "用 Descrybe 查询 347 U.S. 483，给出案名、法院、年份及判决意见链接。"
+  },
+  {
+    "id": "EXA-0159",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "descrybe-legal-engine",
+    "name": "Descrybe Legal Engine",
+    "en": "Use Descrybe to check whether Brown v. Board of Education, 347 U.S. 483, contains the sentence “Separate educational facilities are inherently unequal.” Show the matching passage.",
+    "zh": "用 Descrybe 核实 Brown v. Board of Education, 347 U.S. 483 是否含有原句“Separate educational facilities are inherently unequal.”，并显示匹配段落。"
+  },
+  {
+    "id": "EXA-0160",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "descrybe-legal-engine",
+    "name": "Descrybe Legal Engine",
+    "en": "Use Descrybe to find the California statute on returning a residential security deposit. Cite the section and link to the source.",
+    "zh": "用 Descrybe 查找加州有关退还住宅押金的法规，列出条款和来源链接。"
+  },
+  {
+    "id": "EXA-0161",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "directcase-legal-search",
+    "name": "DirectCase Legal Search",
+    "en": "Find CJEU case law on the right to be forgotten and summarize the key holdings with citations",
+    "zh": "查找欧盟法院有关被遗忘权的判例，概述主要裁判要旨并注明出处"
+  },
+  {
+    "id": "EXA-0162",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "directcase-legal-search",
+    "name": "DirectCase Legal Search",
+    "en": "Quote Article 6(1)(f) GDPR and show how courts have interpreted legitimate interest",
+    "zh": "引用 GDPR 第 6 条第 1 款第 f 项，说明法院如何解释合法利益"
+  },
+  {
+    "id": "EXA-0163",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "directcase-legal-search",
+    "name": "DirectCase Legal Search",
+    "en": "Check the case citations in this document against DirectCase sources",
+    "zh": "对照 DirectCase 来源核实此文档中的判例引证"
+  },
+  {
+    "id": "EXA-0164",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "docusign",
+    "name": "Docusign",
+    "en": "Help me build an NDA signing feature in this project.",
+    "zh": "帮我在项目中开发保密协议签署功能。"
+  },
+  {
+    "id": "EXA-0165",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "docusign",
+    "name": "Docusign",
+    "en": "Test my Docusign integration in a developer account.",
+    "zh": "在开发者账号中测试 Docusign 集成。"
+  },
+  {
+    "id": "EXA-0166",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "docusign",
+    "name": "Docusign",
+    "en": "Help me diagnose this Docusign integration error.",
+    "zh": "帮我排查这项 Docusign 集成错误。"
+  },
+  {
+    "id": "EXA-0167",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "dropbox",
+    "name": "Dropbox",
+    "en": "Find and summarize the Q4 planning deck in Dropbox",
+    "zh": "在 Dropbox 中找到并总结第四季度规划幻灯片"
+  },
+  {
+    "id": "EXA-0168",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "dropbox",
+    "name": "Dropbox",
+    "en": "Create a shared link for the Launch folder",
+    "zh": "为 Launch 文件夹创建共享链接"
+  },
+  {
+    "id": "EXA-0169",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "dropbox",
+    "name": "Dropbox",
+    "en": "Review duplicate exports in this folder and ask before deleting anything",
+    "zh": "检查此文件夹中重复导出的文件，删除前先征求我的意见"
+  },
+  {
+    "id": "EXA-0170",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "dynatrace",
+    "name": "Dynatrace",
+    "en": "What are the active problems in my Dynatrace environment and their root causes?",
+    "zh": "我的 Dynatrace 环境中有哪些未解决的问题？根因是什么？"
+  },
+  {
+    "id": "EXA-0171",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "dynatrace",
+    "name": "Dynatrace",
+    "en": "Show me the top error logs from the last hour and the services producing them",
+    "zh": "显示过去一小时最常见的错误日志及对应服务"
+  },
+  {
+    "id": "EXA-0172",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "dynatrace",
+    "name": "Dynatrace",
+    "en": "Write a DQL query for the p95 response time of my slowest services",
+    "zh": "编写 DQL 查询，查看最慢的服务的第 95 百分位响应时间"
+  },
+  {
+    "id": "EXA-0173",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "endor-labs-agent-kit",
+    "name": "Endor Labs Agent Kit",
+    "en": "Use the SCA remediation agent to fix the P0 findings in this repo for my tenant",
+    "zh": "使用 SCA 修复智能体处理此仓库中与我租户相关的 P0 问题"
+  },
+  {
+    "id": "EXA-0174",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "endor-labs-agent-kit",
+    "name": "Endor Labs Agent Kit",
+    "en": "Triage the top AI SAST findings for my repo and propose a PR to fix them",
+    "zh": "对仓库中优先级最高的 AI SAST 发现进行分类并拟定修复 PR"
+  },
+  {
+    "id": "EXA-0175",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "endor-labs-agent-kit",
+    "name": "Endor Labs Agent Kit",
+    "en": "Plan a safe dependency remediation using Endor Labs evidence",
+    "zh": "根据 Endor Labs 提供的证据规划安全的依赖项修复方案"
+  },
+  {
+    "id": "EXA-0176",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "expo",
+    "name": "Expo",
+    "en": "Build an iOS and Android app with Expo and React Native",
+    "zh": "用 Expo 和 React Native 构建 iOS 和 Android 应用"
+  },
+  {
+    "id": "EXA-0177",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "expo",
+    "name": "Expo",
+    "en": "Run and test my app on an iOS simulator or Android emulator",
+    "zh": "在 iOS 或 Android 模拟器上运行并测试应用"
+  },
+  {
+    "id": "EXA-0178",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "expo",
+    "name": "Expo",
+    "en": "Build and deploy my mobile app to TestFlight, the App Store, or Google Play",
+    "zh": "构建移动应用并部署到 TestFlight、App Store 或 Google Play"
+  },
+  {
+    "id": "EXA-0179",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "figma",
+    "name": "Figma",
+    "en": "Implement this Figma frame as a React component: <link>",
+    "zh": "将此 Figma 画框实现为 React 组件 <link>"
+  },
+  {
+    "id": "EXA-0180",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "figma",
+    "name": "Figma",
+    "en": "Connect my Button component to its Figma component with Code Connect",
+    "zh": "通过 Code Connect 将我的 Button 组件连接到对应的 Figma 组件"
+  },
+  {
+    "id": "EXA-0181",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "figma",
+    "name": "Figma",
+    "en": "Create a Figma design for a login screen that matches my design system",
+    "zh": "在 Figma 中设计符合我的设计系统的登录界面"
+  },
+  {
+    "id": "EXA-0182",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "forge-agent-lens",
+    "name": "CoreWeave Forge Agent Lens",
+    "en": "Verify my CoreWeave Agent Lens setup and prerequisites",
+    "zh": "核验 CoreWeave Agent Lens 设置及前置条件"
+  },
+  {
+    "id": "EXA-0183",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "forge-agent-lens",
+    "name": "CoreWeave Forge Agent Lens",
+    "en": "Configure CoreWeave Agent Lens privacy mode to exclude prompt and tool content",
+    "zh": "配置 CoreWeave Agent Lens 隐私模式以排除提示词和工具内容"
+  },
+  {
+    "id": "EXA-0184",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "forge-agent-lens",
+    "name": "CoreWeave Forge Agent Lens",
+    "en": "Troubleshoot why my traces are not appearing in CoreWeave Agent Lens",
+    "zh": "排查跟踪记录未出现在 CoreWeave Agent Lens 中的原因"
+  },
+  {
+    "id": "EXA-0185",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "grafana-cloud-mcp",
+    "name": "Grafana Cloud",
+    "en": "Ask Grafana Assistant why checkout latency is spiking right now",
+    "zh": "询问 Grafana Assistant 为何结算延迟正在飙升"
+  },
+  {
+    "id": "EXA-0186",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "grafana-cloud-mcp",
+    "name": "Grafana Cloud",
+    "en": "Investigate errors from the latest deployment",
+    "zh": "调查最近一次部署产生的错误"
+  },
+  {
+    "id": "EXA-0187",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "grafana-cloud-mcp",
+    "name": "Grafana Cloud",
+    "en": "Summarize active incidents and related alerts",
+    "zh": "总结当前事件及相关告警"
+  },
+  {
+    "id": "EXA-0188",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "granola",
+    "name": "Granola",
+    "en": "What did we decide in my meetings this week?",
+    "zh": "本周会议做了哪些决定？"
+  },
+  {
+    "id": "EXA-0189",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "granola",
+    "name": "Granola",
+    "en": "What action items came out of my last meeting?",
+    "zh": "上次会议产生了哪些待办事项？"
+  },
+  {
+    "id": "EXA-0190",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "granola",
+    "name": "Granola",
+    "en": "Summarize what my team discussed about this project",
+    "zh": "总结团队围绕此项目的讨论"
+  },
+  {
+    "id": "EXA-0191",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "harness-antigravity",
+    "name": "Harness",
+    "en": "List recent failed pipelines in my Harness project and explain the failures.",
+    "zh": "列出我的 Harness 项目中近期失败的流水线并解释原因。"
+  },
+  {
+    "id": "EXA-0192",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "harness-antigravity",
+    "name": "Harness",
+    "en": "Create a CI pipeline for this repository and show me the YAML before saving.",
+    "zh": "为此仓库创建 CI 流水线，保存前让我查看 YAML。"
+  },
+  {
+    "id": "EXA-0193",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "harness-antigravity",
+    "name": "Harness",
+    "en": "Review deployment readiness for my Harness service.",
+    "zh": "评估我的 Harness 服务是否已准备好部署。"
+  },
+  {
+    "id": "EXA-0194",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "ideals",
+    "name": "Ideals",
+    "en": "List my Ideals data rooms and show recent activity in the most active one",
+    "zh": "列出我的 Ideals 资料室，显示最活跃资料室的近期动态"
+  },
+  {
+    "id": "EXA-0195",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "ideals",
+    "name": "Ideals",
+    "en": "Find the latest signed NDA in my data room and summarize its key terms",
+    "zh": "在资料室中找到最新签署的保密协议并总结关键条款"
+  },
+  {
+    "id": "EXA-0196",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "ideals",
+    "name": "Ideals",
+    "en": "Show open Q&A questions in my data room that have no answer yet",
+    "zh": "显示资料室问答区尚未回复的问题"
+  },
+  {
+    "id": "EXA-0197",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "incident-io",
+    "name": "incident.io",
+    "en": "Run the extensions skill",
+    "zh": "运行 extensions 技能"
+  },
+  {
+    "id": "EXA-0198",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "incident-io",
+    "name": "incident.io",
+    "en": "What incidents are open right now?",
+    "zh": "目前有哪些未解决的事件？"
+  },
+  {
+    "id": "EXA-0199",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "incident-io",
+    "name": "incident.io",
+    "en": "Who's on call this week?",
+    "zh": "这周谁值班？"
+  },
+  {
+    "id": "EXA-0200",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "intercom",
+    "name": "Intercom",
+    "en": "Show me the most common topics in open Intercom conversations this week",
+    "zh": "显示本周未关闭的 Intercom 对话中最常见的话题"
+  },
+  {
+    "id": "EXA-0201",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "intercom",
+    "name": "Intercom",
+    "en": "Install the Intercom Messenger in this app with identity verification",
+    "zh": "在应用中安装 Intercom Messenger 并启用身份验证"
+  },
+  {
+    "id": "EXA-0202",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "invideo",
+    "name": "invideo",
+    "en": "List my invideo projects",
+    "zh": "列出我的 invideo 项目"
+  },
+  {
+    "id": "EXA-0203",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "invideo",
+    "name": "invideo",
+    "en": "Edit the clips in this folder into a 30-second vertical ad in invideo with captions and music",
+    "zh": "用 invideo 将此文件夹的素材剪成 30 秒竖屏广告，加上字幕和音乐"
+  },
+  {
+    "id": "EXA-0204",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "invideo",
+    "name": "invideo",
+    "en": "Edit this video in invideo: trim the pauses, grade it golden hour, duck the music",
+    "zh": "用 invideo 剪辑此视频，去除停顿，调成黄金时刻的色调，并在有对白时压低音乐音量"
+  },
+  {
+    "id": "EXA-0205",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "keenable",
+    "name": "Keenable",
+    "en": "Find the release notes for the libraries in this project since our pinned versions and list the breaking changes",
+    "zh": "查找项目各依赖库从锁定版本以来的发布说明，列出不兼容的变更"
+  },
+  {
+    "id": "EXA-0206",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "keenable",
+    "name": "Keenable",
+    "en": "Search github.com for reports of this error from the last 30 days and tell me if there is a known fix",
+    "zh": "在 github.com 搜索过去 30 天有关此错误的报告，查明有无已知修复方案"
+  },
+  {
+    "id": "EXA-0207",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "keenable",
+    "name": "Keenable",
+    "en": "Research the leading agent observability tools and compare them in a table with a source for every claim",
+    "zh": "调研主要的智能体可观测性工具，用表格比较并逐项注明来源"
+  },
+  {
+    "id": "EXA-0208",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "keenable-select",
+    "name": "Keenable SELECT",
+    "en": "Which open-source vector databases come up most in 2026 comparisons? Give me a table with license, latest version and a source for each",
+    "zh": "哪些开源向量数据库最常出现在 2026 年的横向比较中？用表格列出许可证、最新版本和来源"
+  },
+  {
+    "id": "EXA-0209",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "keenable-select",
+    "name": "Keenable SELECT",
+    "en": "List AI agent startups that announced a seed round in the last 30 days, with amount, lead investor and source",
+    "zh": "列出过去 30 天宣布获得种子轮融资的 AI 智能体初创公司，附金额、领投方和来源"
+  },
+  {
+    "id": "EXA-0210",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "keenable-select",
+    "name": "Keenable SELECT",
+    "en": "Compare the pricing of the main LLM observability tools in one table: free tier, paid entry price, what is metered",
+    "zh": "用一张表对比主要大语言模型可观测性工具的免费额度、付费起价和计量项目"
+  },
+  {
+    "id": "EXA-0211",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "kling-ai",
+    "name": "Kling AI",
+    "en": "Show my Kling AI models and credit balance.",
+    "zh": "显示我的可灵 AI 模型和积分余额。"
+  },
+  {
+    "id": "EXA-0212",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "kling-ai",
+    "name": "Kling AI",
+    "en": "Prepare a Kling Image 4.0 product photo of a ceramic mug in soft morning light. Show me the settings before generating.",
+    "zh": "准备用 Kling Image 4.0 生成晨光柔和的陶瓷杯产品照，生成前先展示设置。"
+  },
+  {
+    "id": "EXA-0213",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "kling-ai",
+    "name": "Kling AI",
+    "en": "Prepare a 5-second 1080p HDR video with Kling 4.0 of neon reflecting on a rain-soaked street. Show me the settings and wait for approval.",
+    "zh": "准备用 Kling 4.0 制作 5 秒 1080p HDR 视频，展现雨后街道上的霓虹倒影。展示设置并等待批准。"
+  },
+  {
+    "id": "EXA-0214",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "lawve",
+    "name": "Lawve",
+    "en": "Find a skill on Lawve to review this legal argument from opposing counsel’s perspective, then identify weaknesses I should address.",
+    "zh": "在 Lawve 查找技能，从对方律师的角度审查这份法律论证，找出需要改进的薄弱环节。"
+  },
+  {
+    "id": "EXA-0215",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "lawve",
+    "name": "Lawve",
+    "en": "Find and apply a skill on Lawve to help classify our recruitment AI tool under the EU AI Act and identify the obligations that follow.",
+    "zh": "在 Lawve 查找并使用技能，按欧盟《人工智能法案》对招聘 AI 工具分类并确定相关义务。"
+  },
+  {
+    "id": "EXA-0216",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "lawve",
+    "name": "Lawve",
+    "en": "Use a relevant skill on Lawve to make this legal letter clearer and more persuasive, while preserving the facts and my position.",
+    "zh": "使用 Lawve 上的相关技能改写这封法律信函，保留事实和我的立场，增强清晰度和说服力。"
+  },
+  {
+    "id": "EXA-0217",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "leapwork-play",
+    "name": "Leapwork Play",
+    "en": "Create a test case for this bug in Leapwork",
+    "zh": "在 Leapwork 中为此缺陷创建测试用例"
+  },
+  {
+    "id": "EXA-0218",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "leapwork-play",
+    "name": "Leapwork Play",
+    "en": "Run my Leapwork runlist and show me what failed",
+    "zh": "运行我的 Leapwork 运行列表并显示失败项"
+  },
+  {
+    "id": "EXA-0219",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "leapwork-play",
+    "name": "Leapwork Play",
+    "en": "Find out why my last Leapwork run failed and fix the failing step",
+    "zh": "查明上次 Leapwork 运行失败的原因并修复失败步骤"
+  },
+  {
+    "id": "EXA-0220",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "legal-data-hunter",
+    "name": "Legal Data Hunter",
+    "en": "Analyze EU-to-third-country data transfers under GDPR Article 46 SCCs, with verified citations",
+    "zh": "根据 GDPR 第 46 条标准合同条款分析从欧盟向第三国传输数据的问题，附经核实的引文"
+  },
+  {
+    "id": "EXA-0221",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "legal-data-hunter",
+    "name": "Legal Data Hunter",
+    "en": "Find Article 1240 of the French Code civil and give me the official source link",
+    "zh": "查找法国《民法典》第 1240 条并提供官方来源链接"
+  },
+  {
+    "id": "EXA-0222",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "legal-data-hunter",
+    "name": "Legal Data Hunter",
+    "en": "Compare how France, Germany, and the EU handle the GDPR one-stop-shop mechanism",
+    "zh": "比较法国、德国和欧盟如何实施 GDPR 一站式机制"
+  },
+  {
+    "id": "EXA-0223",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "legalquants",
+    "name": "LegalQuants",
+    "en": "What have LegalQuants members learned about using AI for contract review?",
+    "zh": "LegalQuants 成员在使用 AI 审查合同时积累了哪些经验？"
+  },
+  {
+    "id": "EXA-0224",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "legalquants",
+    "name": "LegalQuants",
+    "en": "Find LegalQuants community discussions on evaluating legal AI tools, with citations.",
+    "zh": "查找 LegalQuants 社区有关评估法律 AI 工具的讨论并附出处。"
+  },
+  {
+    "id": "EXA-0225",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "legalquants",
+    "name": "LegalQuants",
+    "en": "Show my LegalQuants profile and what is missing before I can publish it.",
+    "zh": "显示我的 LegalQuants 个人资料，指出发布前还需补充的内容。"
+  },
+  {
+    "id": "EXA-0226",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "levels-fyi",
+    "name": "Levels.fyi",
+    "en": "I'm a Google L5 in Seattle making $190k base and $120k stock a year. Am I underpaid?",
+    "zh": "我是西雅图的 Google L5 员工，年基本工资 19 万美元，另有 12 万美元股票。我的薪酬偏低吗？"
+  },
+  {
+    "id": "EXA-0227",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "levels-fyi",
+    "name": "Levels.fyi",
+    "en": "I have a Stripe offer: $210k base, $400k RSUs over 4 years. Is it good?",
+    "zh": "我收到了 Stripe 的录用邀请，基本工资 21 万美元，另有 4 年共 40 万美元的限制性股票单位。待遇如何？"
+  },
+  {
+    "id": "EXA-0228",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "levels-fyi",
+    "name": "Levels.fyi",
+    "en": "Find remote product manager jobs that pay at least $200k base.",
+    "zh": "查找基本工资至少 20 万美元的远程产品经理职位。"
+  },
+  {
+    "id": "EXA-0229",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "linear",
+    "name": "Linear",
+    "en": "Show my assigned Linear issues, grouped by priority.",
+    "zh": "按优先级分组显示分配给我的 Linear 问题。"
+  },
+  {
+    "id": "EXA-0230",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "linear",
+    "name": "Linear",
+    "en": "Summarize recent updates to my Linear projects.",
+    "zh": "总结我的 Linear 项目近期更新。"
+  },
+  {
+    "id": "EXA-0231",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "linear",
+    "name": "Linear",
+    "en": "Find Linear issues related to the code I am working on.",
+    "zh": "查找与我正在编写的代码相关的 Linear 问题。"
+  },
+  {
+    "id": "EXA-0232",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "meshy",
+    "name": "Meshy",
+    "en": "Turn this reference image into a textured 3D model and download it as GLB.",
+    "zh": "将此参考图转成带纹理的三维模型，下载为 GLB。"
+  },
+  {
+    "id": "EXA-0233",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "meshy",
+    "name": "Meshy",
+    "en": "Generate a low-poly treasure chest for my game and export it as FBX.",
+    "zh": "为游戏生成低多边形宝箱并导出为 FBX。"
+  },
+  {
+    "id": "EXA-0234",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "meshy",
+    "name": "Meshy",
+    "en": "Make a concept image of a sci-fi helmet, then turn it into a 3D model.",
+    "zh": "绘制科幻头盔概念图，再转换为三维模型。"
+  },
+  {
+    "id": "EXA-0235",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "midpage",
+    "name": "Midpage Legal Research",
+    "en": "Find recent federal cases on trade secret misappropriation.",
+    "zh": "查找近期涉及侵占商业秘密的联邦案件。"
+  },
+  {
+    "id": "EXA-0236",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "midpage",
+    "name": "Midpage Legal Research",
+    "en": "Can a California tenant recover damages under a late delivery provision in a commercial lease?",
+    "zh": "加州承租人能否依据商业租约中的延迟交付条款获得赔偿？"
+  },
+  {
+    "id": "EXA-0237",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "mobbin",
+    "name": "Mobbin",
+    "en": "Find home screen examples from banking apps and save them to a collection",
+    "zh": "查找银行应用首页示例并保存到收藏集"
+  },
+  {
+    "id": "EXA-0238",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "mobbin",
+    "name": "Mobbin",
+    "en": "Compare how AI tools design their pricing sections",
+    "zh": "比较 AI 工具定价区的设计"
+  },
+  {
+    "id": "EXA-0239",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "mobbin",
+    "name": "Mobbin",
+    "en": "Review my paywall screen against the ones I saved in collections",
+    "zh": "将我的付费墙界面与收藏的示例对照评审"
+  },
+  {
+    "id": "EXA-0240",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "monday",
+    "name": "monday.com",
+    "en": "Onboard me to monday.com",
+    "zh": "带我上手 monday.com"
+  },
+  {
+    "id": "EXA-0241",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "monday",
+    "name": "monday.com",
+    "en": "Create a monday.com item for each TODO in this file and assign them to me",
+    "zh": "为此文件中的每个 TODO 创建 monday.com 条目并分配给我"
+  },
+  {
+    "id": "EXA-0242",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "monday",
+    "name": "monday.com",
+    "en": "Create a monday.com bug report form with summary, steps to reproduce and severity questions",
+    "zh": "创建 monday.com 缺陷报告表单，包含摘要、复现步骤和严重程度"
+  },
+  {
+    "id": "EXA-0243",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "mongodb-atlas",
+    "name": "MongoDB Atlas (Managed MCP)",
+    "en": "List my Atlas clusters and the databases on each one",
+    "zh": "列出我的 Atlas 集群及每个集群中的数据库"
+  },
+  {
+    "id": "EXA-0244",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "mongodb-atlas",
+    "name": "MongoDB Atlas (Managed MCP)",
+    "en": "Review the schema of my orders collection and suggest improvements",
+    "zh": "检查 orders 集合的结构并提出改进建议"
+  },
+  {
+    "id": "EXA-0245",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "mongodb-atlas",
+    "name": "MongoDB Atlas (Managed MCP)",
+    "en": "Find slow queries on my Atlas cluster and recommend indexes",
+    "zh": "找出 Atlas 集群中的慢查询并推荐索引"
+  },
+  {
+    "id": "EXA-0246",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "mumo",
+    "name": "mumo",
+    "en": "Is there anything we've discussed recently, or in this project, that could benefit from another perspective? Give me a few options, then have Claude and GPT weigh in on the one I pick.",
+    "zh": "最近讨论的内容或这个项目中，有什么值得换个角度看看？列几个选项，让 Claude 和 GPT 评价我选中的一项。"
+  },
+  {
+    "id": "EXA-0247",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "mumo",
+    "name": "mumo",
+    "en": "Summarize what we're building and the risks most likely to prevent a successful outcome. Then have Claude and GPT weigh in. Ask specifically how we can best mitigate those risks, and if there are others we're missing.",
+    "zh": "总结我们在构建的内容及最可能妨碍成功的风险。请 Claude 和 GPT 评估如何有效降低风险，以及是否还有遗漏。"
+  },
+  {
+    "id": "EXA-0248",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "mumo",
+    "name": "mumo",
+    "en": "Ask Claude and GPT: Postgres or MongoDB for a new SaaS app? Show me where they agree and disagree, then give me your recommendation.",
+    "zh": "询问 Claude 和 GPT，新的 SaaS 应用该选 Postgres 还是 MongoDB？展示共识与分歧，再给出你的建议。"
+  },
+  {
+    "id": "EXA-0249",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "neo4j",
+    "name": "Neo4j",
+    "en": "Design a graph data model for my application's domain",
+    "zh": "为应用的业务领域设计图数据模型"
+  },
+  {
+    "id": "EXA-0250",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "neo4j",
+    "name": "Neo4j",
+    "en": "Write and optimize a Cypher query to find related nodes",
+    "zh": "编写并优化查找相关节点的 Cypher 查询"
+  },
+  {
+    "id": "EXA-0251",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "neo4j",
+    "name": "Neo4j",
+    "en": "Build a GraphRAG pipeline with Neo4j vector indexes",
+    "zh": "使用 Neo4j 向量索引构建 GraphRAG 流水线"
+  },
+  {
+    "id": "EXA-0252",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "netlify",
+    "name": "Netlify",
+    "en": "Deploy this project to Netlify",
+    "zh": "将此项目部署到 Netlify"
+  },
+  {
+    "id": "EXA-0253",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "netlify",
+    "name": "Netlify",
+    "en": "Add a Netlify Function that serves a JSON API endpoint",
+    "zh": "添加提供 JSON API 端点的 Netlify 函数"
+  },
+  {
+    "id": "EXA-0254",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "netlify",
+    "name": "Netlify",
+    "en": "Store and query this app's data with Netlify Database",
+    "zh": "使用 Netlify Database 存储和查询此应用的数据"
+  },
+  {
+    "id": "EXA-0255",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "notion",
+    "name": "Notion",
+    "en": "Set up Notion so you can use my workspace as context",
+    "zh": "设置 Notion，以便你将我的工作区用作上下文"
+  },
+  {
+    "id": "EXA-0256",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "notion",
+    "name": "Notion",
+    "en": "Turn this spec in Notion into an implementation plan with tasks",
+    "zh": "把这份 Notion 规范转换为带任务的实施计划"
+  },
+  {
+    "id": "EXA-0257",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "notion",
+    "name": "Notion",
+    "en": "Write a weekly update for my project from what changed in Notion",
+    "zh": "根据 Notion 中的变更撰写项目周报"
+  },
+  {
+    "id": "EXA-0258",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "orca-security",
+    "name": "Orca Security",
+    "en": "Show my top critical alerts in Orca",
+    "zh": "显示我在 Orca 中最重要的紧急告警"
+  },
+  {
+    "id": "EXA-0259",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "orca-security",
+    "name": "Orca Security",
+    "en": "Which attack paths lead to my most sensitive assets?",
+    "zh": "哪些攻击路径通向我最敏感的资产？"
+  },
+  {
+    "id": "EXA-0260",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "orca-security",
+    "name": "Orca Security",
+    "en": "What is my compliance status for CIS AWS Foundations?",
+    "zh": "我对 CIS AWS Foundations 基准的遵循情况如何？"
+  },
+  {
+    "id": "EXA-0261",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "pandadoc",
+    "name": "PandaDoc",
+    "en": "List my 5 most recently modified PandaDoc documents with their status.",
+    "zh": "列出最近修改的 5 份 PandaDoc 文档及其状态。"
+  },
+  {
+    "id": "EXA-0262",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "pandadoc",
+    "name": "PandaDoc",
+    "en": "Show my signing pipeline and identify documents that are stuck.",
+    "zh": "显示签署流程并找出停滞的文档。"
+  },
+  {
+    "id": "EXA-0263",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "pandadoc",
+    "name": "PandaDoc",
+    "en": "Find unsigned documents and draft follow-up messages without sending them.",
+    "zh": "查找尚未签署的文档并起草跟进消息，暂不发送。"
+  },
+  {
+    "id": "EXA-0264",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "parallel",
+    "name": "Parallel",
+    "en": "Use Parallel to find the upgrade guide for this project's main framework and tell me what we'd need to change.",
+    "zh": "使用 Parallel 查找项目主框架的升级指南，并说明需要哪些改动。"
+  },
+  {
+    "id": "EXA-0265",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "parallel",
+    "name": "Parallel",
+    "en": "Use Parallel to find official docs and examples for the feature we're building. Match the versions in this project.",
+    "zh": "用 Parallel 查找正在开发的功能的官方文档和示例，与项目版本匹配。"
+  },
+  {
+    "id": "EXA-0266",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "parallel",
+    "name": "Parallel",
+    "en": "Use Parallel to look up this error in official docs and GitHub issues, then suggest a fix with sources.",
+    "zh": "用 Parallel 在官方文档和 GitHub 问题中查找此错误，提出修复建议并注明来源。"
+  },
+  {
+    "id": "EXA-0267",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "passim",
+    "name": "Passim AI",
+    "en": "Check whether Matter of A-R-C-G- is still good law and summarize its treatment history",
+    "zh": "核实 Matter of A-R-C-G- 案是否仍有法律效力，概述其后续适用情况"
+  },
+  {
+    "id": "EXA-0268",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "passim",
+    "name": "Passim AI",
+    "en": "Search unpublished BIA and AAO decisions on extreme hardship waivers",
+    "zh": "查找 BIA 和 AAO 关于极端困难豁免的未公开裁决"
+  },
+  {
+    "id": "EXA-0269",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "passim",
+    "name": "Passim AI",
+    "en": "Look up the current INA, CFR, and USCIS Policy Manual rules for unlawful presence waivers",
+    "zh": "查询 INA、CFR 和 USCIS 政策手册中有关非法居留豁免的现行规则"
+  },
+  {
+    "id": "EXA-0270",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "ping-identity-pingone",
+    "name": "PingOne",
+    "en": "Register a new OIDC application and connect it to a login flow in my PingOne environment.",
+    "zh": "在我的 PingOne 环境中注册新的 OIDC 应用并关联登录流程。"
+  },
+  {
+    "id": "EXA-0271",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "ping-identity-pingone",
+    "name": "PingOne",
+    "en": "Enable MFA for this user — complete common user security and access tasks.",
+    "zh": "为此用户启用多重身份验证，完成常见的用户安全和访问管理任务。"
+  },
+  {
+    "id": "EXA-0272",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "policymate",
+    "name": "PolicyMate",
+    "en": "What are the three most important updates in my PolicyMate feed this week?",
+    "zh": "本周我的 PolicyMate 动态中最重要的三条更新是什么？"
+  },
+  {
+    "id": "EXA-0273",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "policymate",
+    "name": "PolicyMate",
+    "en": "Which hearings and committee meetings are coming up in my PolicyMate spaces?",
+    "zh": "我的 PolicyMate 空间即将举行哪些听证会和委员会会议？"
+  },
+  {
+    "id": "EXA-0274",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "policymate",
+    "name": "PolicyMate",
+    "en": "Turn this morning's PolicyMate briefing into a short client email",
+    "zh": "将今天早上的 PolicyMate 简报整理成一封简短的客户邮件"
+  },
+  {
+    "id": "EXA-0275",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "postman",
+    "name": "Postman",
+    "en": "Create a collection for the API in this repo, add tests, and run them.",
+    "zh": "为此仓库的 API 创建集合，添加并运行测试。"
+  },
+  {
+    "id": "EXA-0276",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "postman",
+    "name": "Postman",
+    "en": "I'm changing the credit card service. What APIs in my company use it?",
+    "zh": "我正在修改信用卡服务，公司里哪些 API 在使用它？"
+  },
+  {
+    "id": "EXA-0277",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "postman",
+    "name": "Postman",
+    "en": "What depends on the billing-api collection, and what would changing its response schema break?",
+    "zh": "哪些项目依赖 billing-api 集合？更改响应结构会影响什么？"
+  },
+  {
+    "id": "EXA-0278",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "qodo",
+    "name": "Qodo",
+    "en": "Connect my Qodo account and verify this coding agent is ready.",
+    "zh": "连接我的 Qodo 账号并确认编程智能体已就绪。"
+  },
+  {
+    "id": "EXA-0279",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "qodo",
+    "name": "Qodo",
+    "en": "Explain how this code works, including its history and cross-repository impact.",
+    "zh": "解释这段代码的工作原理、演变历史和跨仓库影响。"
+  },
+  {
+    "id": "EXA-0280",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "qodo",
+    "name": "Qodo",
+    "en": "Review my local changes with Qodo before I push them.",
+    "zh": "推送前用 Qodo 审查我的本地更改。"
+  },
+  {
+    "id": "EXA-0281",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "railway",
+    "name": "Railway",
+    "en": "Deploy this app to Railway",
+    "zh": "将此应用部署到 Railway"
+  },
+  {
+    "id": "EXA-0282",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "railway",
+    "name": "Railway",
+    "en": "Check the Railway status for this project",
+    "zh": "查看此项目的 Railway 状态"
+  },
+  {
+    "id": "EXA-0283",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "railway",
+    "name": "Railway",
+    "en": "Debug my latest failed Railway deployment",
+    "zh": "排查我最近一次失败的 Railway 部署"
+  },
+  {
+    "id": "EXA-0284",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "res-ipsa",
+    "name": "Res Ipsa",
+    "en": "Find leading New Zealand cases on contractual interpretation and note up the leading authority.",
+    "zh": "查找新西兰有关合同解释的主要判例，并核查权威判例的后续适用情况。"
+  },
+  {
+    "id": "EXA-0285",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "res-ipsa",
+    "name": "Res Ipsa",
+    "en": "Note up Hessell v R [2009] NZCA 450 — what happened on appeal, and which later cases should I read?",
+    "zh": "核查 Hessell v R [2009] NZCA 450 的上诉结果和值得阅读的后续判例。"
+  },
+  {
+    "id": "EXA-0286",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "res-ipsa",
+    "name": "Res Ipsa",
+    "en": "Find New Zealand legislation and cases on propensity evidence under s 43 of the Evidence Act 2006.",
+    "zh": "查找新西兰《2006 年证据法》第 43 条有关倾向性证据的立法和判例。"
+  },
+  {
+    "id": "EXA-0287",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "scandit-sdk",
+    "name": "Scandit SDK",
+    "en": "Help me choose the right Scandit product for my scanning use case.",
+    "zh": "帮我针对扫描场景选择合适的 Scandit 产品。"
+  },
+  {
+    "id": "EXA-0288",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "scandit-sdk",
+    "name": "Scandit SDK",
+    "en": "Add SparkScan barcode scanning to my app.",
+    "zh": "为应用添加 SparkScan 条码扫描功能。"
+  },
+  {
+    "id": "EXA-0289",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "scandit-sdk",
+    "name": "Scandit SDK",
+    "en": "Migrate my app from the Scandit SDK v6 API to v8.",
+    "zh": "将应用从 Scandit SDK v6 API 迁移到 v8。"
+  },
+  {
+    "id": "EXA-0290",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "scriptivox",
+    "name": "Scriptivox",
+    "en": "Transcribe this recording and write meeting minutes with action items",
+    "zh": "转录这段录音，撰写带待办事项的会议纪要"
+  },
+  {
+    "id": "EXA-0291",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "scriptivox",
+    "name": "Scriptivox",
+    "en": "Turn my latest podcast episode into show notes with chapters",
+    "zh": "将最新一期播客整理成带章节的节目简介"
+  },
+  {
+    "id": "EXA-0292",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "scriptivox",
+    "name": "Scriptivox",
+    "en": "Create SRT subtitles from my most recent transcript",
+    "zh": "用最近的转录文本生成 SRT 字幕"
+  },
+  {
+    "id": "EXA-0293",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "semrush",
+    "name": "Semrush",
+    "en": "Run a technical SEO audit on example.com",
+    "zh": "对 example.com 进行技术 SEO 审核"
+  },
+  {
+    "id": "EXA-0294",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "semrush",
+    "name": "Semrush",
+    "en": "Find keyword ideas for project management software",
+    "zh": "为项目管理软件寻找关键词创意"
+  },
+  {
+    "id": "EXA-0295",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "semrush",
+    "name": "Semrush",
+    "en": "Who are the real search competitors of example.com?",
+    "zh": "example.com 真正的搜索竞争对手有哪些？"
+  },
+  {
+    "id": "EXA-0296",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "sentinelone-purple-mcp",
+    "name": "SentinelOne Purple AI",
+    "en": "Summarize the highest-severity open alerts in my SentinelOne console",
+    "zh": "总结我的 SentinelOne 控制台中严重性最高的未关闭告警"
+  },
+  {
+    "id": "EXA-0297",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "sentinelone-purple-mcp",
+    "name": "SentinelOne Purple AI",
+    "en": "Ask Purple AI which endpoints showed suspicious PowerShell activity this week",
+    "zh": "询问 Purple AI 本周哪些终端出现了可疑的 PowerShell 活动"
+  },
+  {
+    "id": "EXA-0298",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "sentinelone-purple-mcp",
+    "name": "SentinelOne Purple AI",
+    "en": "Show me the vulnerable applications in my SentinelOne inventory",
+    "zh": "显示我的 SentinelOne 资产清单中存在漏洞的应用"
+  },
+  {
+    "id": "EXA-0299",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "sentry",
+    "name": "Sentry",
+    "en": "Set up Sentry in this project",
+    "zh": "在此项目中设置 Sentry"
+  },
+  {
+    "id": "EXA-0300",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "sentry",
+    "name": "Sentry",
+    "en": "Investigate my most frequent production errors",
+    "zh": "调查生产环境中最常见的错误"
+  },
+  {
+    "id": "EXA-0301",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "sentry",
+    "name": "Sentry",
+    "en": "Configure alerts for my Sentry project",
+    "zh": "为我的 Sentry 项目配置告警"
+  },
+  {
+    "id": "EXA-0302",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "smarter-drafter",
+    "name": "Smarter Drafter",
+    "en": "Draft an NDA for a new client using our firm's Smarter Drafter template",
+    "zh": "用本所的 Smarter Drafter 模板为新客户起草保密协议"
+  },
+  {
+    "id": "EXA-0303",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "smarter-drafter",
+    "name": "Smarter Drafter",
+    "en": "Find the Smarter Drafter form for a letter of engagement",
+    "zh": "查找 Smarter Drafter 中的委托函表单"
+  },
+  {
+    "id": "EXA-0304",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "smarter-drafter",
+    "name": "Smarter Drafter",
+    "en": "Which details does our employment agreement form need?",
+    "zh": "劳动合同表单需要哪些信息？"
+  },
+  {
+    "id": "EXA-0305",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "soc",
+    "name": "Exabeam Agentic SOC",
+    "en": "Triage my open Exabeam cases and tell me what to look at first",
+    "zh": "对未结的 Exabeam 事件分类，告诉我优先查看哪些"
+  },
+  {
+    "id": "EXA-0306",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "soc",
+    "name": "Exabeam Agentic SOC",
+    "en": "Investigate the highest-risk Exabeam alert from the last 24 hours and give me a verdict",
+    "zh": "调查过去 24 小时风险最高的 Exabeam 告警并给出判断"
+  },
+  {
+    "id": "EXA-0307",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "soc",
+    "name": "Exabeam Agentic SOC",
+    "en": "Find the noisiest Exabeam detection rules and propose tuning",
+    "zh": "找出产生干扰最多的 Exabeam 检测规则，提出调优建议"
+  },
+  {
+    "id": "EXA-0308",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "spacefast",
+    "name": "Spacefast",
+    "en": "Build a website for my project and publish it on Spacefast.",
+    "zh": "为我的项目建站并发布到 Spacefast。"
+  },
+  {
+    "id": "EXA-0309",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "spacefast",
+    "name": "Spacefast",
+    "en": "Publish this dashboard and give me a link to share.",
+    "zh": "发布此仪表板，提供可分享的链接。"
+  },
+  {
+    "id": "EXA-0310",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "spacefast",
+    "name": "Spacefast",
+    "en": "Update the content and design of my existing Spacefast site.",
+    "zh": "更新现有 Spacefast 网站的内容和设计。"
+  },
+  {
+    "id": "EXA-0311",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "supabase",
+    "name": "Supabase",
+    "en": "Set up Supabase Auth and protected routes for my app",
+    "zh": "为应用配置 Supabase Auth 和受保护路由"
+  },
+  {
+    "id": "EXA-0312",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "supabase",
+    "name": "Supabase",
+    "en": "Review my Supabase schema and RLS policies for security issues",
+    "zh": "检查我的 Supabase 数据库结构及行级安全策略是否存在安全问题"
+  },
+  {
+    "id": "EXA-0313",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "supabase",
+    "name": "Supabase",
+    "en": "Optimize my Postgres queries and indexes using Supabase best practices",
+    "zh": "按照 Supabase 最佳实践优化 Postgres 查询和索引"
+  },
+  {
+    "id": "EXA-0314",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "superpowers",
+    "name": "Superpowers",
+    "en": "I've got an idea for something I'd like to build",
+    "zh": "我有个想做的东西，想聊聊构思"
+  },
+  {
+    "id": "EXA-0315",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "superpowers",
+    "name": "Superpowers",
+    "en": "Let's figure out why this broke",
+    "zh": "一起查查这里为什么出了问题"
+  },
+  {
+    "id": "EXA-0316",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "syntheia",
+    "name": "Syntheia",
+    "en": "List the documents in my Syntheia workspace and their indexing status",
+    "zh": "列出 Syntheia 工作区的文档及索引状态"
+  },
+  {
+    "id": "EXA-0317",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "syntheia",
+    "name": "Syntheia",
+    "en": "What is the termination notice period in each of my agreements? Quote the clause.",
+    "zh": "逐份说明我的协议规定的终止通知期，并引用相关条款。"
+  },
+  {
+    "id": "EXA-0318",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "syntheia",
+    "name": "Syntheia",
+    "en": "Redline the two Word documents in this folder with Syntheia and summarise the key changes",
+    "zh": "用 Syntheia 对此文件夹中的两份 Word 文档做修订对比，概述主要变更"
+  },
+  {
+    "id": "EXA-0319",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "tavily",
+    "name": "Tavily",
+    "en": "Find key decision-makers at [company] and summarize their professional backgrounds.",
+    "zh": "找出 [company] 的关键决策者并总结他们的职业背景。"
+  },
+  {
+    "id": "EXA-0320",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "tavily",
+    "name": "Tavily",
+    "en": "Research [company], including its products, competitors, and latest news.",
+    "zh": "调研 [company] 的产品、竞争对手和最新动态。"
+  },
+  {
+    "id": "EXA-0321",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "tavily",
+    "name": "Tavily",
+    "en": "Find the latest documentation and code examples for integrating [API or library] into my project.",
+    "zh": "查找将 [API or library] 集成到项目的最新文档和代码示例。"
+  },
+  {
+    "id": "EXA-0322",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "testmu-ai",
+    "name": "TestMu AI",
+    "en": "Generate a HyperExecute YAML for my Playwright TypeScript tests and run it.",
+    "zh": "为 Playwright TypeScript 测试生成 HyperExecute YAML 并运行。"
+  },
+  {
+    "id": "EXA-0323",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "testmu-ai",
+    "name": "TestMu AI",
+    "en": "Use Kane CLI to open my app's login page, sign in and confirm the dashboard loads.",
+    "zh": "用 Kane CLI 打开应用登录页，登录并确认仪表板加载成功。"
+  },
+  {
+    "id": "EXA-0324",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "testmu-ai",
+    "name": "TestMu AI",
+    "en": "Use Rook to test the refund agent in this repository against its refund policy.",
+    "zh": "用 Rook 对照退款政策测试此仓库中的退款智能体。"
+  },
+  {
+    "id": "EXA-0325",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "trellis-law",
+    "name": "Trellis Law",
+    "en": "Summarize the status and recent motion practice in People of the State of New York v. Valve Corporation, NY No. 450952/2026",
+    "zh": "总结纽约州人民诉 Valve 公司案（纽约州案号 450952/2026）的进展及近期动议情况"
+  },
+  {
+    "id": "EXA-0326",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "trellis-law",
+    "name": "Trellis Law",
+    "en": "Give me a profile of lawsuits filed against Tesla in the past 3 years.",
+    "zh": "概述过去 3 年针对特斯拉提起的诉讼。"
+  },
+  {
+    "id": "EXA-0327",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "trellis-law",
+    "name": "Trellis Law",
+    "en": "How does Judge Timothy B. Taylor in California handle discovery disputes?",
+    "zh": "加利福尼亚州法官 Timothy B. Taylor 如何处理证据开示争议？"
+  },
+  {
+    "id": "EXA-0328",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "trello",
+    "name": "Trello",
+    "en": "Summarize the cards that are due this week across my Trello boards.",
+    "zh": "总结我的各个 Trello 看板中本周到期的卡片。"
+  },
+  {
+    "id": "EXA-0329",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "trello",
+    "name": "Trello",
+    "en": "Create a Trello card on my board for each TODO in this file.",
+    "zh": "为此文件中的每个 TODO 在我的 Trello 看板上创建卡片。"
+  },
+  {
+    "id": "EXA-0330",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "trello",
+    "name": "Trello",
+    "en": "Show what is in my Trello Inbox and suggest a board and list for each card.",
+    "zh": "显示 Trello 收件箱内容，为每张卡片推荐看板和列表。"
+  },
+  {
+    "id": "EXA-0331",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "unity",
+    "name": "Unity",
+    "en": "Set up a tilemap level with rule tiles for my 2D Unity game.",
+    "zh": "为我的 Unity 2D 游戏设置使用规则瓦片的瓦片地图关卡。"
+  },
+  {
+    "id": "EXA-0332",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "unity",
+    "name": "Unity",
+    "en": "Help me implement in-app purchases and set up ad mediation with LevelPlay.",
+    "zh": "帮我实现应用内购买并通过 LevelPlay 设置广告聚合。"
+  },
+  {
+    "id": "EXA-0333",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "unity",
+    "name": "Unity",
+    "en": "Set up multiplayer lobbies and networking for my Unity game.",
+    "zh": "为我的 Unity 游戏设置多人大厅和网络连接。"
+  },
+  {
+    "id": "EXA-0334",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "vasara",
+    "name": "Vasara",
+    "en": "Find rulings on contractual penalties that courts held to be grossly excessive and reduced.",
+    "zh": "查找法院认定合同违约金显著过高并予以调减的判决。"
+  },
+  {
+    "id": "EXA-0335",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "vasara",
+    "name": "Vasara",
+    "en": "Wyszukaj orzecznictwo, w którym sądy uznały zastrzeżoną w umowie karę umowną za rażąco wygórowaną i dokonały jej miarkowania.",
+    "zh": "查找法院认定合同约定的违约金显著过高并予以调减的判例。"
+  },
+  {
+    "id": "EXA-0336",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "vasara",
+    "name": "Vasara",
+    "en": "Rask teismų sprendimus, kuriuose sutartyje numatytos netesybos pripažintos aiškiai per didelėmis ir sumažintos.",
+    "zh": "查找法院认定合同约定的违约金明显过高并予以调减的裁决。"
+  },
+  {
+    "id": "EXA-0337",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "vercel-plugin",
+    "name": "Vercel",
+    "en": "Help me deploy this app to Vercel",
+    "zh": "帮我将应用部署到 Vercel"
+  },
+  {
+    "id": "EXA-0338",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "vercel-plugin",
+    "name": "Vercel",
+    "en": "Investigate my latest failed Vercel deployment",
+    "zh": "调查最近一次失败的 Vercel 部署"
+  },
+  {
+    "id": "EXA-0339",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "vercel-plugin",
+    "name": "Vercel",
+    "en": "Build an AI agent with the Vercel AI SDK",
+    "zh": "用 Vercel AI SDK 构建 AI 智能体"
+  },
+  {
+    "id": "EXA-0340",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "virustotal",
+    "name": "VirusTotal",
+    "en": "Check a file I downloaded before I run it. Ask me for its local path, compute SHA-256 without executing it, and look up its existing VirusTotal report. Do not upload it.",
+    "zh": "在运行前检查下载的文件。先询问本地路径，在不执行文件的情况下计算 SHA-256，查询已有的 VirusTotal 报告。不要上传文件。"
+  },
+  {
+    "id": "EXA-0341",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "virustotal",
+    "name": "VirusTotal",
+    "en": "Help me assess a suspicious link. Explain what a URL lookup shares before asking for it, then retrieve its existing VirusTotal report. Do not open the link or submit it for analysis.",
+    "zh": "帮我评估可疑链接。先说明网址查询会分享什么，再询问链接，调取已有的 VirusTotal 报告。不要打开链接或提交分析。"
+  },
+  {
+    "id": "EXA-0342",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "virustotal",
+    "name": "VirusTotal",
+    "en": "Investigate an IP address from my logs. Ask for the IP and a brief description of the activity, retrieve its existing VirusTotal report, and explain the evidence and its limits. Do not request a new analysis.",
+    "zh": "调查日志中的 IP 地址。先询问 IP 和活动概况，调取已有的 VirusTotal 报告，解释证据和局限。不要请求新的分析。"
+  },
+  {
+    "id": "EXA-0343",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "whenever",
+    "name": "Whenever",
+    "en": "Help me turn a recurring task into a Whenever workflow.",
+    "zh": "帮我将重复任务转为 Whenever 工作流。"
+  },
+  {
+    "id": "EXA-0344",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "whenever",
+    "name": "Whenever",
+    "en": "Show my Whenever workflows and their current state.",
+    "zh": "显示我的 Whenever 工作流及当前状态。"
+  },
+  {
+    "id": "EXA-0345",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "whenever",
+    "name": "Whenever",
+    "en": "Explain the latest recorded failure in one of my workflows.",
+    "zh": "解释工作流最近一次记录的失败。"
+  },
+  {
+    "id": "EXA-0346",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "whywontai",
+    "name": "Why Won't AI",
+    "en": "Which AI crawlers can read example.com?",
+    "zh": "哪些 AI 爬虫能读取 example.com？"
+  },
+  {
+    "id": "EXA-0347",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "whywontai",
+    "name": "Why Won't AI",
+    "en": "Run a Why Won't AI scan of my site and list the top issues",
+    "zh": "用 Why Won't AI 扫描我的网站，列出主要问题"
+  },
+  {
+    "id": "EXA-0348",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "whywontai",
+    "name": "Why Won't AI",
+    "en": "Can my product be listed in AI agent directories?",
+    "zh": "我的产品可以被 AI 智能体目录收录吗？"
+  },
+  {
+    "id": "EXA-0349",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "wispr-flow",
+    "name": "Wispr Flow",
+    "en": "What did we decide in yesterday's pricing meeting?",
+    "zh": "昨天的定价会上做了哪些决定？"
+  },
+  {
+    "id": "EXA-0350",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "wispr-flow",
+    "name": "Wispr Flow",
+    "en": "Summarize my calls with Acme this month and list open action items.",
+    "zh": "总结本月我与 Acme 的通话并列出未完成事项。"
+  },
+  {
+    "id": "EXA-0351",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "wispr-flow",
+    "name": "Wispr Flow",
+    "en": "Prep me for my next meeting.",
+    "zh": "帮我为下次会议做准备。"
+  },
+  {
+    "id": "EXA-0352",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "wix",
+    "name": "Wix",
+    "en": "Build a headless online store on Wix and release it to Wix hosting",
+    "zh": "在 Wix 构建前后端分离的网店并发布到 Wix 托管平台"
+  },
+  {
+    "id": "EXA-0353",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "wix",
+    "name": "Wix",
+    "en": "Add a dashboard page with Wix Design System UI to my Wix app",
+    "zh": "使用 Wix Design System 界面组件为 Wix 应用添加仪表板页面"
+  },
+  {
+    "id": "EXA-0354",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "wix",
+    "name": "Wix",
+    "en": "List my Wix sites and add three products to my store",
+    "zh": "列出我的 Wix 网站并向网店添加三件商品"
+  },
+  {
+    "id": "EXA-0355",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "wordpress",
+    "name": "WordPress",
+    "en": "Review my site’s traffic and suggest what I should publish next.",
+    "zh": "分析我的网站流量，建议下一步发布什么。"
+  },
+  {
+    "id": "EXA-0356",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "wordpress",
+    "name": "WordPress",
+    "en": "Update the “Learn more” button on my page to “Book a consultation” and link it to my Contact page.",
+    "zh": "把页面上的“Learn more”按钮改为“Book a consultation”，链接到我的联系页面。"
+  },
+  {
+    "id": "EXA-0357",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "wordpress",
+    "name": "WordPress",
+    "en": "Draft a blog post announcing 20% off all products this weekend.",
+    "zh": "起草博客文章，宣布本周末所有商品八折优惠。"
+  },
+  {
+    "id": "EXA-0358",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "zapier",
+    "name": "Zapier",
+    "en": "Upload this video to YouTube with a title and description.",
+    "zh": "将此视频连同标题和说明上传到 YouTube。"
+  },
+  {
+    "id": "EXA-0359",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "zapier",
+    "name": "Zapier",
+    "en": "Post this image to our Instagram business account.",
+    "zh": "将此图片发布到我们的 Instagram 商家账号。"
+  },
+  {
+    "id": "EXA-0360",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "zapier",
+    "name": "Zapier",
+    "en": "Find unread Gmail messages from clients and draft replies.",
+    "zh": "查找 Gmail 中来自客户的未读邮件并起草回复。"
+  },
+  {
+    "id": "EXA-0361",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "zoho-bigin",
+    "name": "Bigin",
+    "en": "Show my open deals in Bigin",
+    "zh": "显示 Bigin 中未关闭的商机"
+  },
+  {
+    "id": "EXA-0362",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "zoho-bigin",
+    "name": "Bigin",
+    "en": "List my Bigin tasks due this week",
+    "zh": "列出本周到期的 Bigin 任务"
+  },
+  {
+    "id": "EXA-0363",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "zoho-bigin",
+    "name": "Bigin",
+    "en": "Add a new contact to Bigin",
+    "zh": "在 Bigin 中添加联系人"
+  },
+  {
+    "id": "EXA-0364",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "zoho-crm-plugin",
+    "name": "Zoho CRM",
+    "en": "Write a Deluge function that updates a Deal's stage when its related Task is closed",
+    "zh": "编写 Deluge 函数，在关联任务关闭时更新商机阶段"
+  },
+  {
+    "id": "EXA-0365",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "zoho-crm-plugin",
+    "name": "Zoho CRM",
+    "en": "Write a COQL query for all open Leads created this month, with their owner names",
+    "zh": "编写 COQL 查询，列出本月创建且尚未关闭的所有潜在客户及负责人姓名"
+  },
+  {
+    "id": "EXA-0366",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "zoho-crm-plugin",
+    "name": "Zoho CRM",
+    "en": "Create a ClientScript that hides the Fax field on Contacts when Lead Source is Web",
+    "zh": "创建 ClientScript，在潜在客户来源为 Web 时隐藏联系人中的传真字段"
+  },
+  {
+    "id": "EXA-0367",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "zoho-desk-antigravity",
+    "name": "Zoho Desk",
+    "en": "Prioritize Zoho Desk ticket 12345 and explain the evidence.",
+    "zh": "评定 Zoho Desk 工单 12345 的优先级并说明依据。"
+  },
+  {
+    "id": "EXA-0368",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "zoho-desk-antigravity",
+    "name": "Zoho Desk",
+    "en": "Review this ticket and recommend High, Medium, or Low priority.",
+    "zh": "审核此工单，建议设为高、中或低优先级。"
+  },
+  {
+    "id": "EXA-0369",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "zoho-desk-antigravity",
+    "name": "Zoho Desk",
+    "en": "Triage a ticket and recommend the right support team.",
+    "zh": "对工单分类并推荐合适的支持团队。"
+  },
+  {
+    "id": "EXA-0370",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "zoho-projects",
+    "name": "Zoho Projects",
+    "en": "Show my open tasks and issues in Zoho Projects.",
+    "zh": "显示 Zoho Projects 中未完成的任务和未解决的问题。"
+  },
+  {
+    "id": "EXA-0371",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "zoho-projects",
+    "name": "Zoho Projects",
+    "en": "Help me implement a Zoho Projects task or fix an issue in this repository.",
+    "zh": "帮我在此仓库中完成 Zoho Projects 任务或修复问题。"
+  },
+  {
+    "id": "EXA-0372",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "zoho-projects",
+    "name": "Zoho Projects",
+    "en": "Update my task with the changes made and tests performed and log 2 hours today for it.",
+    "zh": "将改动和测试情况更新到任务中，并登记今天的 2 小时工时。"
+  },
+  {
+    "id": "EXA-0373",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "zohobooks-antigravity",
+    "name": "Zoho Books",
+    "en": "List my overdue Zoho Books invoices and summarize what each customer owes",
+    "zh": "列出 Zoho Books 中的逾期发票，汇总每位客户的欠款"
+  },
+  {
+    "id": "EXA-0374",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "zohobooks-antigravity",
+    "name": "Zoho Books",
+    "en": "Show uncategorized bank transactions and suggest matches",
+    "zh": "显示未分类的银行交易并建议匹配项"
+  },
+  {
+    "id": "EXA-0375",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "zohobooks-antigravity",
+    "name": "Zoho Books",
+    "en": "Create an invoice for customer Acme Corp with 10 hours of consulting at 150 per hour",
+    "zh": "为客户 Acme Corp 开具发票，咨询服务 10 小时，每小时 150"
+  },
+  {
+    "id": "EXA-0376",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "intercom",
+    "name": "Intercom",
+    "en": "Summarize every Intercom conversation from <EMAIL>",
+    "zh": "总结来自 <EMAIL> 的所有 Intercom 对话"
+  },
+  {
+    "id": "EXA-0377",
+    "marketplace": "antigravity-plugins-partners",
+    "plugin": "ping-identity-pingone",
+    "name": "PingOne",
+    "en": "Investigate audit logs for suspicious activity, <EMAIL> had trouble signing on this afternoon. What happened?",
+    "zh": "检查审计日志中的异常活动。<EMAIL> 今天下午登录遇到困难，发生了什么？"
+  }
+]

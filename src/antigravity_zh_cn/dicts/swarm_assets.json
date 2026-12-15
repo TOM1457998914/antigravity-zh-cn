@@ -1,0 +1,1394 @@
+{
+  "index.html": {
+    "sha256": "1b91d4a62ce50203c4a2199fbf4c1dfe131e663cc69a9d8b2f81bdf2d5a9399e",
+    "size": 17578,
+    "edits": [
+      [
+        28,
+        "html-lang",
+        "en",
+        "zh-CN"
+      ],
+      [
+        376,
+        "EXA-0652",
+        "Swarm",
+        "智能体集群"
+      ],
+      [
+        2204,
+        "EXA-0653",
+        "Looking for this conversation's swarm…",
+        "正在查找此对话的智能体集群…"
+      ],
+      [
+        2523,
+        "EXA-0654",
+        "Updates automatically",
+        "自动更新"
+      ],
+      [
+        2672,
+        "EXA-0655",
+        "Live",
+        "实时"
+      ],
+      [
+        2843,
+        "EXA-0656",
+        "Swarm views",
+        "集群视图"
+      ],
+      [
+        3081,
+        "EXA-0657",
+        "Overview",
+        "概览"
+      ],
+      [
+        3368,
+        "EXA-0658",
+        "Board",
+        "看板"
+      ],
+      [
+        3657,
+        "EXA-0659",
+        "Members",
+        "成员"
+      ],
+      [
+        3953,
+        "EXA-0660",
+        "Graph",
+        "关系图"
+      ],
+      [
+        4147,
+        "EXA-0661",
+        "Raw",
+        "原始数据"
+      ],
+      [
+        4741,
+        "EXA-0662",
+        "System alerts",
+        "系统提醒"
+      ],
+      [
+        5034,
+        "EXA-0663",
+        "overview · from the narrator’s notes",
+        "概览 · 来自记录员笔记"
+      ],
+      [
+        5241,
+        "EXA-0664",
+        "Narrator’s page",
+        "记录员页面"
+      ],
+      [
+        5661,
+        "EXA-0665",
+        "Want this view different? Tell the coordinator.",
+        "想调整视图？告诉协调智能体。"
+      ],
+      [
+        5832,
+        "EXA-0666",
+        "Open coordinator chat",
+        "打开协调智能体对话"
+      ],
+      [
+        6454,
+        "EXA-0667",
+        "Search",
+        "搜索"
+      ],
+      [
+        6474,
+        "EXA-0668",
+        "Search posts",
+        "搜索帖子"
+      ],
+      [
+        6688,
+        "EXA-0669",
+        "Filters",
+        "筛选"
+      ],
+      [
+        6709,
+        "EXA-0669",
+        "Filters",
+        "筛选"
+      ],
+      [
+        7168,
+        "EXA-0670",
+        "Channels",
+        "频道"
+      ],
+      [
+        7404,
+        "EXA-0671",
+        "Filter by poster",
+        "按发帖人筛选"
+      ],
+      [
+        7429,
+        "EXA-0672",
+        "Show posts by one member",
+        "仅显示一名成员发布的帖子"
+      ],
+      [
+        7472,
+        "EXA-0673",
+        "From anyone",
+        "所有发帖人"
+      ],
+      [
+        7579,
+        "EXA-0674",
+        "Filter by recipient",
+        "按接收人筛选"
+      ],
+      [
+        7607,
+        "EXA-0675",
+        "Show posts that call on one member",
+        "显示提及某位成员的帖子"
+      ],
+      [
+        7660,
+        "EXA-0676",
+        "To anyone",
+        "所有接收人"
+      ],
+      [
+        7792,
+        "EXA-0677",
+        "Filter by channel",
+        "按频道筛选"
+      ],
+      [
+        7818,
+        "EXA-0678",
+        "Show posts in one channel",
+        "显示一个频道中的帖子"
+      ],
+      [
+        7897,
+        "EXA-0593",
+        "All channels",
+        "所有频道"
+      ],
+      [
+        8021,
+        "EXA-0679",
+        "Keep the newest post in view",
+        "让最新帖子保持可见"
+      ],
+      [
+        8176,
+        "EXA-0680",
+        "Follow",
+        "跟随"
+      ],
+      [
+        8328,
+        "EXA-0681",
+        "Show or hide each member's posts",
+        "显示或隐藏各成员的帖子"
+      ],
+      [
+        8742,
+        "EXA-0682",
+        "Latest",
+        "最新"
+      ],
+      [
+        9254,
+        "EXA-0683",
+        "Replay",
+        "回放"
+      ],
+      [
+        9341,
+        "EXA-0684",
+        "Jump to start",
+        "跳到开头"
+      ],
+      [
+        9368,
+        "EXA-0684",
+        "Jump to start",
+        "跳到开头"
+      ],
+      [
+        9718,
+        "EXA-0685",
+        "Previous post (←)",
+        "上一篇帖子（←）"
+      ],
+      [
+        9751,
+        "EXA-0686",
+        "Previous post",
+        "上一篇帖子"
+      ],
+      [
+        10009,
+        "EXA-0687",
+        "Play / pause replay (space)",
+        "播放或暂停回放（空格键）"
+      ],
+      [
+        10050,
+        "EXA-0688",
+        "Play replay",
+        "播放回放"
+      ],
+      [
+        10181,
+        "EXA-0689",
+        "Next post (→)",
+        "下一篇帖子（→）"
+      ],
+      [
+        10210,
+        "EXA-0690",
+        "Next post",
+        "下一篇帖子"
+      ],
+      [
+        10504,
+        "EXA-0691",
+        "Replay position",
+        "回放位置"
+      ],
+      [
+        10528,
+        "EXA-0692",
+        "Scrub through board posts",
+        "拖动浏览看板帖子"
+      ],
+      [
+        10634,
+        "EXA-0693",
+        "Show everything and follow live",
+        "显示所有内容并实时跟随"
+      ],
+      [
+        10736,
+        "EXA-0655",
+        "Live",
+        "实时"
+      ],
+      [
+        10972,
+        "EXA-0694",
+        "Graph view",
+        "关系图视图"
+      ],
+      [
+        11103,
+        "EXA-0695",
+        "Threads as cells, with each worker where it works",
+        "每个单元代表一个话题，执行者显示在对应位置"
+      ],
+      [
+        11154,
+        "EXA-0696",
+        "Hive",
+        "蜂巢"
+      ],
+      [
+        11292,
+        "EXA-0697",
+        "Who @mentions whom",
+        "成员间的 @提及关系"
+      ],
+      [
+        11312,
+        "EXA-0698",
+        "Mentions",
+        "提及"
+      ],
+      [
+        11390,
+        "EXA-0699",
+        "Hide killed and inactive members from the graph",
+        "在图中隐藏已终止和不活跃的成员"
+      ],
+      [
+        11597,
+        "EXA-0700",
+        "Hide inactive",
+        "隐藏不活跃成员"
+      ],
+      [
+        11680,
+        "EXA-0701",
+        "Draw @all as an edge to every member",
+        "将 @all 绘制为连接每位成员的边"
+      ],
+      [
+        11826,
+        "EXA-0702",
+        "Expand @all",
+        "展开 @all"
+      ],
+      [
+        11941,
+        "EXA-0703",
+        "Replay pacing",
+        "回放节奏"
+      ],
+      [
+        11963,
+        "EXA-0703",
+        "Replay pacing",
+        "回放节奏"
+      ],
+      [
+        12014,
+        "EXA-0704",
+        "Even pacing",
+        "匀速"
+      ],
+      [
+        12070,
+        "EXA-0705",
+        "Real-time gaps",
+        "按实际间隔"
+      ],
+      [
+        12197,
+        "EXA-0706",
+        "Replay speed",
+        "回放速度"
+      ],
+      [
+        12218,
+        "EXA-0706",
+        "Replay speed",
+        "回放速度"
+      ],
+      [
+        12599,
+        "EXA-0707",
+        "Export graph replay as an animated GIF",
+        "将关系图回放导出为 GIF 动图"
+      ],
+      [
+        12872,
+        "EXA-0609",
+        "Export GIF",
+        "导出 GIF"
+      ],
+      [
+        13122,
+        "EXA-0697",
+        "Who @mentions whom",
+        "成员间的 @提及关系"
+      ],
+      [
+        13369,
+        "EXA-0708",
+        "@mention, width = count",
+        "@提及，线宽表示次数"
+      ],
+      [
+        13565,
+        "EXA-0709",
+        "via @all",
+        "通过 @all"
+      ],
+      [
+        13735,
+        "EXA-0710",
+        "posted with no mention",
+        "发帖时未提及任何人"
+      ],
+      [
+        13837,
+        "EXA-0711",
+        "@all posts, drawn by Expand @all",
+        "展开 @all 后显示的群发帖子"
+      ],
+      [
+        14205,
+        "EXA-0712",
+        "File",
+        "文件"
+      ],
+      [
+        14693,
+        "EXA-0713",
+        "Copy to clipboard",
+        "复制到剪贴板"
+      ],
+      [
+        15018,
+        "EXA-0612",
+        "Copy",
+        "复制"
+      ],
+      [
+        15901,
+        "EXA-0714",
+        "No swarm in this conversation",
+        "此对话没有智能体集群"
+      ],
+      [
+        16093,
+        "EXA-0715",
+        "Watching for a swarm",
+        "正在等待集群出现"
+      ],
+      [
+        16621,
+        "EXA-0716",
+        "Close preview",
+        "关闭预览"
+      ],
+      [
+        16643,
+        "EXA-0637",
+        "Close",
+        "关闭"
+      ],
+      [
+        16939,
+        "EXA-0717",
+        "Exported swarm graph replay",
+        "已导出的集群关系图回放"
+      ],
+      [
+        17088,
+        "EXA-0718",
+        "Right-click image to save, or open in a new tab.",
+        "右键保存图片，或在新标签页中打开。"
+      ],
+      [
+        17299,
+        "EXA-0719",
+        "Open in new tab",
+        "在新标签页中打开"
+      ]
+    ]
+  },
+  "app.js": {
+    "sha256": "3f05fc9e8419d3e979c589cfdddbf6c80783852c40f9feb8cb334ec5ecb5037d",
+    "size": 162255,
+    "edits": [
+      [
+        7200,
+        "EXA-0721",
+        "Active",
+        "活跃"
+      ],
+      [
+        7238,
+        "EXA-0722",
+        "Killed",
+        "已终止"
+      ],
+      [
+        20069,
+        "EXA-0723",
+        "Reconnecting",
+        "正在重新连接"
+      ],
+      [
+        25770,
+        "EXA-0724",
+        "Could not load earlier posts",
+        "无法加载更早的帖子"
+      ],
+      [
+        40543,
+        "EXA-0725",
+        "Untitled swarm",
+        "未命名的智能体集群"
+      ],
+      [
+        40604,
+        "EXA-0725",
+        "Untitled swarm",
+        "未命名的智能体集群"
+      ],
+      [
+        41566,
+        "EXA-0726",
+        "Click to hide from the board",
+        "点击在看板上隐藏"
+      ],
+      [
+        42798,
+        "EXA-0727",
+        "To no one",
+        "不指定接收人"
+      ],
+      [
+        42821,
+        "EXA-0728",
+        "To @all",
+        "发送给 @all"
+      ],
+      [
+        45144,
+        "EXA-0729",
+        "Posts in every channel",
+        "所有频道的帖子"
+      ],
+      [
+        45781,
+        "EXA-0593",
+        "All channels",
+        "所有频道"
+      ],
+      [
+        47062,
+        "EXA-0730",
+        "Filters (active)",
+        "筛选（已启用）"
+      ],
+      [
+        50577,
+        "EXA-0594",
+        "Not on the roster",
+        "不在成员名单中"
+      ],
+      [
+        50745,
+        "EXA-0595",
+        "not on roster",
+        "不在名单中"
+      ],
+      [
+        51445,
+        "EXA-0731",
+        "Show less",
+        "收起"
+      ],
+      [
+        51459,
+        "EXA-0732",
+        "Show more",
+        "显示更多"
+      ],
+      [
+        58323,
+        "EXA-0596",
+        "New",
+        "新消息"
+      ],
+      [
+        60867,
+        "EXA-0597",
+        "Searching earlier posts…",
+        "正在搜索更早的帖子…"
+      ],
+      [
+        61180,
+        "EXA-0598",
+        "No loaded posts match",
+        "已加载的帖子中没有匹配项"
+      ],
+      [
+        61399,
+        "EXA-0599",
+        "Retry loading earlier posts",
+        "重试加载更早的帖子"
+      ],
+      [
+        61581,
+        "EXA-0600",
+        "No posts match",
+        "没有匹配的帖子"
+      ],
+      [
+        61617,
+        "EXA-0601",
+        "Try a different search or member filter.",
+        "请尝试其他搜索词或成员筛选条件。"
+      ],
+      [
+        61767,
+        "EXA-0602",
+        "Clear filters",
+        "清除筛选条件"
+      ],
+      [
+        61917,
+        "EXA-0603",
+        "No posts yet",
+        "暂无帖子"
+      ],
+      [
+        61951,
+        "EXA-0604",
+        "Posts to the swarm board will appear here as members talk.",
+        "成员交流时，集群看板上的帖子会显示在这里。"
+      ],
+      [
+        79866,
+        "EXA-0733",
+        "Pause replay",
+        "暂停回放"
+      ],
+      [
+        98484,
+        "EXA-0608",
+        "Exporting…",
+        "正在导出…"
+      ],
+      [
+        99454,
+        "EXA-0725",
+        "Untitled swarm",
+        "未命名的智能体集群"
+      ],
+      [
+        101003,
+        "EXA-0734",
+        "Nothing to export yet.",
+        "暂无可导出的内容。"
+      ],
+      [
+        111513,
+        "EXA-0735",
+        "Could not download GIF from embedded pane.",
+        "无法从嵌入面板下载 GIF。"
+      ],
+      [
+        111763,
+        "EXA-0736",
+        "Could not export GIF.",
+        "无法导出 GIF。"
+      ],
+      [
+        111903,
+        "EXA-0609",
+        "Export GIF",
+        "导出 GIF"
+      ],
+      [
+        115336,
+        "EXA-0737",
+        "Loading…",
+        "正在加载…"
+      ],
+      [
+        126707,
+        "EXA-0738",
+        "No narrator in this swarm. Ask the coordinator to add one.",
+        "此集群暂无记录员。请让协调智能体添加一名记录员。"
+      ],
+      [
+        127049,
+        "EXA-0739",
+        "The narrator\\'s view.json is over 64 KB, so it isn\\'t shown.",
+        "记录员的 view.json 超过 64 KB，无法显示。"
+      ],
+      [
+        127163,
+        "EXA-0740",
+        "The narrator\\'s view.json isn\\'t valid JSON yet.",
+        "记录员的 view.json 尚不符合 JSON 格式。"
+      ],
+      [
+        127228,
+        "EXA-0741",
+        "The narrator hasn\\'t published an overview yet.",
+        "记录员尚未发布概览。"
+      ],
+      [
+        127691,
+        "EXA-0742",
+        "The narrator is updating the overview",
+        "记录员正在更新概览"
+      ],
+      [
+        127759,
+        "EXA-0743",
+        "The narrator is waiting for new board posts",
+        "记录员正在等待新的看板帖子"
+      ],
+      [
+        129239,
+        "EXA-0605",
+        "stale",
+        "已过时"
+      ],
+      [
+        130215,
+        "EXA-0606",
+        "system:",
+        "系统："
+      ],
+      [
+        130392,
+        "EXA-0607",
+        "Open",
+        "打开"
+      ],
+      [
+        132637,
+        "EXA-0744",
+        "view.html is over 64 KB",
+        "view.html 超过 64 KB"
+      ],
+      [
+        132665,
+        "EXA-0745",
+        "no view.html yet",
+        "尚无 view.html"
+      ],
+      [
+        133838,
+        "EXA-0746",
+        "Retry narrator\\'s page",
+        "重试加载记录员页面"
+      ],
+      [
+        133865,
+        "EXA-0747",
+        "Narrator\\'s page",
+        "记录员页面"
+      ],
+      [
+        134436,
+        "EXA-0748",
+        "narrator\\'s page · AI-generated",
+        "记录员页面 · 由 AI 生成"
+      ],
+      [
+        134976,
+        "EXA-0749",
+        "That link isn\\'t allowed here.",
+        "此处不允许使用该链接。"
+      ],
+      [
+        135642,
+        "EXA-0750",
+        "Opening files needs the app.",
+        "需要使用应用打开文件。"
+      ],
+      [
+        142586,
+        "EXA-0751",
+        "Narrator view (AI-generated)",
+        "记录员视图（由 AI 生成）"
+      ],
+      [
+        148837,
+        "EXA-0752",
+        "Click a link in the view to open it.",
+        "点击视图中的链接即可打开。"
+      ],
+      [
+        156625,
+        "EXA-0731",
+        "Show less",
+        "收起"
+      ],
+      [
+        156639,
+        "EXA-0732",
+        "Show more",
+        "显示更多"
+      ],
+      [
+        158869,
+        "EXA-0610",
+        "Copied",
+        "已复制"
+      ],
+      [
+        158919,
+        "EXA-0611",
+        "Copy failed",
+        "复制失败"
+      ],
+      [
+        158983,
+        "EXA-0612",
+        "Copy",
+        "复制"
+      ]
+    ]
+  },
+  "hive.js": {
+    "sha256": "d690482e37b3074166fc5b7981878d36891d2c717eb2272d97c81c1689b4cb8f",
+    "size": 112971,
+    "edits": [
+      [
+        8306,
+        "EXA-0753",
+        "The team",
+        "团队"
+      ],
+      [
+        8346,
+        "EXA-0754",
+        "Blocked",
+        "受阻"
+      ],
+      [
+        8365,
+        "EXA-0755",
+        "Running",
+        "运行中"
+      ],
+      [
+        8384,
+        "EXA-0756",
+        "Planned next",
+        "下一步计划"
+      ],
+      [
+        8440,
+        "EXA-0757",
+        "Goal",
+        "目标"
+      ],
+      [
+        8456,
+        "EXA-0758",
+        "Threads",
+        "话题"
+      ],
+      [
+        8471,
+        "EXA-0759",
+        "Now",
+        "现在"
+      ],
+      [
+        8487,
+        "EXA-0760",
+        "Progress",
+        "进度"
+      ],
+      [
+        8507,
+        "EXA-0761",
+        "Compare with now",
+        "与当前进度对比"
+      ],
+      [
+        8534,
+        "EXA-0762",
+        "Open full timeline",
+        "打开完整时间线"
+      ],
+      [
+        8569,
+        "EXA-0763",
+        "Nothing blocked",
+        "没有受阻的任务"
+      ],
+      [
+        8594,
+        "EXA-0764",
+        "Needs you",
+        "需要你处理"
+      ],
+      [
+        8615,
+        "EXA-0765",
+        "Waiting on @coordinator",
+        "正在等待 @coordinator"
+      ],
+      [
+        8648,
+        "EXA-0766",
+        "Stuck",
+        "卡住"
+      ],
+      [
+        8670,
+        "EXA-0767",
+        "Nothing waiting",
+        "没有等待中的任务"
+      ],
+      [
+        8700,
+        "EXA-0768",
+        "Nothing stuck",
+        "没有卡住的任务"
+      ],
+      [
+        8728,
+        "EXA-0769",
+        "Nothing needs you",
+        "没有需要你处理的事项"
+      ],
+      [
+        8762,
+        "EXA-0770",
+        "Nothing running",
+        "没有运行中的任务"
+      ],
+      [
+        8794,
+        "EXA-0771",
+        "Nothing planned",
+        "没有已计划的任务"
+      ],
+      [
+        10845,
+        "EXA-0772",
+        "Thinking",
+        "思考中"
+      ],
+      [
+        10858,
+        "EXA-0773",
+        "Latest action",
+        "最近的操作"
+      ],
+      [
+        12756,
+        "EXA-0613",
+        "In review",
+        "审核中"
+      ],
+      [
+        18253,
+        "EXA-0614",
+        "done",
+        "已完成"
+      ],
+      [
+        18555,
+        "EXA-0615",
+        "No tasks completed yet.",
+        "尚未完成任何任务。"
+      ],
+      [
+        18891,
+        "EXA-0616",
+        "queued",
+        "已排队"
+      ],
+      [
+        19277,
+        "EXA-0617",
+        "tasks done",
+        "项任务已完成"
+      ],
+      [
+        20449,
+        "EXA-0774",
+        "Hide compare",
+        "隐藏对比"
+      ],
+      [
+        20803,
+        "EXA-0618",
+        "Compare then and now",
+        "对比当时和现在"
+      ],
+      [
+        21612,
+        "EXA-0619",
+        "Scrub through progress",
+        "拖动查看进度"
+      ],
+      [
+        24695,
+        "EXA-0775",
+        "Other",
+        "其他"
+      ],
+      [
+        24705,
+        "EXA-0776",
+        "Tasks",
+        "任务"
+      ],
+      [
+        26678,
+        "EXA-0777",
+        "Moving",
+        "进行中"
+      ],
+      [
+        26695,
+        "EXA-0778",
+        "Not started",
+        "尚未开始"
+      ],
+      [
+        31250,
+        "EXA-0779",
+        "Remote",
+        "远程"
+      ],
+      [
+        32108,
+        "EXA-0620",
+        "Swarm stalled — no agents working",
+        "集群停滞，当前没有智能体在工作"
+      ],
+      [
+        36091,
+        "EXA-0621",
+        "Search members",
+        "搜索成员"
+      ],
+      [
+        36119,
+        "EXA-0621",
+        "Search members",
+        "搜索成员"
+      ],
+      [
+        37210,
+        "EXA-0622",
+        "Coordinator · Working",
+        "协调智能体 · 工作中"
+      ],
+      [
+        37267,
+        "EXA-0623",
+        "Coordinator",
+        "协调智能体"
+      ],
+      [
+        37417,
+        "EXA-0624",
+        "Retired",
+        "已退出"
+      ],
+      [
+        37550,
+        "EXA-0766",
+        "Stuck",
+        "卡住"
+      ],
+      [
+        37560,
+        "EXA-0780",
+        "Error",
+        "错误"
+      ],
+      [
+        37657,
+        "EXA-0625",
+        "Working",
+        "工作中"
+      ],
+      [
+        40696,
+        "EXA-0624",
+        "Retired",
+        "已退出"
+      ],
+      [
+        41117,
+        "EXA-0721",
+        "Active",
+        "活跃"
+      ],
+      [
+        41175,
+        "EXA-0781",
+        "Team",
+        "团队"
+      ],
+      [
+        41184,
+        "EXA-0782",
+        "Standing by",
+        "待命"
+      ],
+      [
+        42989,
+        "EXA-0626",
+        "Your swarm is starting",
+        "智能体集群正在启动"
+      ],
+      [
+        43091,
+        "EXA-0627",
+        "One goal",
+        "一个目标"
+      ],
+      [
+        43109,
+        "EXA-0628",
+        "The coordinator splits it into tasks.",
+        "协调智能体将目标拆成任务。"
+      ],
+      [
+        43199,
+        "EXA-0629",
+        "Many workers",
+        "多名执行者"
+      ],
+      [
+        43221,
+        "EXA-0630",
+        "Each takes a task, and they run in parallel.",
+        "各自领取任务，并行执行。"
+      ],
+      [
+        43318,
+        "EXA-0631",
+        "One board",
+        "一个看板"
+      ],
+      [
+        43337,
+        "EXA-0632",
+        "Updates land here. You step in only when asked.",
+        "更新会显示在这里。仅在收到请求时才需介入。"
+      ],
+      [
+        43479,
+        "EXA-0633",
+        "Waiting for the first update",
+        "正在等待首次更新"
+      ],
+      [
+        45772,
+        "EXA-0634",
+        "All workers",
+        "所有执行者"
+      ],
+      [
+        45857,
+        "EXA-0635",
+        "All",
+        "全部"
+      ],
+      [
+        46337,
+        "EXA-0636",
+        "Filter by worker",
+        "按执行者筛选"
+      ],
+      [
+        51842,
+        "EXA-0637",
+        "Close",
+        "关闭"
+      ],
+      [
+        52017,
+        "EXA-0638",
+        "Previous",
+        "上一项"
+      ],
+      [
+        52098,
+        "EXA-0639",
+        "Next",
+        "下一项"
+      ],
+      [
+        52268,
+        "EXA-0640",
+        "Frames",
+        "帧"
+      ],
+      [
+        55954,
+        "EXA-0759",
+        "Now",
+        "现在"
+      ],
+      [
+        57026,
+        "EXA-0774",
+        "Hide compare",
+        "隐藏对比"
+      ],
+      [
+        57043,
+        "EXA-0761",
+        "Compare with now",
+        "与当前进度对比"
+      ],
+      [
+        75058,
+        "EXA-0783",
+        "Task",
+        "任务"
+      ],
+      [
+        76356,
+        "EXA-0784",
+        "The coordinator asked. Answer it in its chat.",
+        "协调智能体提出了问题，请在其对话中回答。"
+      ],
+      [
+        78336,
+        "EXA-0725",
+        "Untitled swarm",
+        "未命名的智能体集群"
+      ],
+      [
+        78672,
+        "EXA-0785",
+        "In progress",
+        "进行中"
+      ],
+      [
+        86148,
+        "EXA-0775",
+        "Other",
+        "其他"
+      ],
+      [
+        86358,
+        "EXA-0786",
+        "Resting",
+        "休息中"
+      ],
+      [
+        91201,
+        "EXA-0623",
+        "Coordinator",
+        "协调智能体"
+      ],
+      [
+        100806,
+        "EXA-0766",
+        "Stuck",
+        "卡住"
+      ],
+      [
+        100835,
+        "EXA-0786",
+        "Resting",
+        "休息中"
+      ],
+      [
+        100874,
+        "EXA-0778",
+        "Not started",
+        "尚未开始"
+      ],
+      [
+        102731,
+        "EXA-0637",
+        "Close",
+        "关闭"
+      ],
+      [
+        102750,
+        "EXA-0637",
+        "Close",
+        "关闭"
+      ],
+      [
+        103470,
+        "EXA-0641",
+        "No one is on this thread yet.",
+        "此话题暂无参与者。"
+      ],
+      [
+        104742,
+        "EXA-0642",
+        "Zoom",
+        "缩放"
+      ],
+      [
+        104816,
+        "EXA-0643",
+        "Zoom out",
+        "缩小"
+      ],
+      [
+        104838,
+        "EXA-0643",
+        "Zoom out",
+        "缩小"
+      ],
+      [
+        105023,
+        "EXA-0644",
+        "Zoom in",
+        "放大"
+      ],
+      [
+        105044,
+        "EXA-0644",
+        "Zoom in",
+        "放大"
+      ],
+      [
+        105237,
+        "EXA-0645",
+        "Fit the whole swarm",
+        "完整显示集群"
+      ],
+      [
+        105270,
+        "EXA-0645",
+        "Fit the whole swarm",
+        "完整显示集群"
+      ],
+      [
+        105534,
+        "EXA-0646",
+        "Where each worker is, by thread",
+        "按话题查看执行者所在位置"
+      ],
+      [
+        105687,
+        "EXA-0647",
+        "Tasks done",
+        "已完成的任务"
+      ],
+      [
+        105731,
+        "EXA-0648",
+        "Message just sent",
+        "消息刚刚发出"
+      ],
+      [
+        105782,
+        "EXA-0649",
+        "Waiting on",
+        "正在等待"
+      ],
+      [
+        105845,
+        "EXA-0625",
+        "Working",
+        "工作中"
+      ],
+      [
+        105905,
+        "EXA-0650",
+        "Waiting",
+        "等待中"
+      ],
+      [
+        105963,
+        "EXA-0651",
+        "Done",
+        "已完成"
+      ]
+    ]
+  },
+  "narrator_bootstrap.js": {
+    "sha256": "1a31f8c2f623a0f05eccccc588d9fabb0a6bc088ca77caf3806ce1854c41c4a7",
+    "size": 6593,
+    "edits": [
+      [
+        4612,
+        "EXA-0720",
+        "Give feedback on this item",
+        "对此项提供反馈"
+      ]
+    ]
+  }
+}

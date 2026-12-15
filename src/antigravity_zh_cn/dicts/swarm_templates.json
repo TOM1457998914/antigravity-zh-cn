@@ -1,0 +1,34 @@
+[
+  {
+    "id": "TEM-0095",
+    "offset": 103919,
+    "source": "Exporting ${filename}…",
+    "replacement": "正在导出 ${filename}…",
+    "sample": "Exporting example.gif…",
+    "expected": "正在导出 example.gif…"
+  },
+  {
+    "id": "TEM-0096",
+    "offset": 104183,
+    "source": "Rendering ${filename}…",
+    "replacement": "正在渲染 ${filename}…",
+    "sample": "Rendering example.gif…",
+    "expected": "正在渲染 example.gif…"
+  },
+  {
+    "id": "TEM-0097",
+    "offset": 108042,
+    "source": "Exporting ${Math.round(((i + 1) / plan.length) * 100)}%",
+    "replacement": "正在导出，已完成 ${Math.round(((i + 1) / plan.length) * 100)}%",
+    "sample": "Exporting 50%",
+    "expected": "正在导出，已完成 50%"
+  },
+  {
+    "id": "TEM-0098",
+    "offset": 109995,
+    "source": "Download ${filename}",
+    "replacement": "下载 ${filename}",
+    "sample": "Download example.gif",
+    "expected": "下载 example.gif"
+  }
+]

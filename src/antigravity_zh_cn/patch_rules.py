@@ -1,6 +1,12 @@
 """Literal anchors. Counts are part of the reviewed 2.40.1 patch contract."""
 
 STRUCTURAL = {
+    'customScheme': [
+        ('const redirects_1 = require("./redirects");',
+         'const redirects_1 = require("./redirects");\nconst swarmZh = require("./zh_cn_swarm");', 1),
+        ('return (0, redirects_1.pluginResponse)(response, targetUrl, url);',
+         'return (0, redirects_1.pluginResponse)(await swarmZh.localizeSwarmResponse(request, url, targetUrl, response), targetUrl, url);', 1),
+    ],
     'menu': [
         ("    // Adds a \"New Window\" item", "    const file = menu.items.find((item) => item.label === 'File')?.submenu;\n    const help = menu.items.find((item) => item.label === 'Help')?.submenu;\n    // Adds a \"New Window\" item", 1),
         ("addItemToSubmenu(menu, 'File', 0,", 'file?.insert(0,', 1),
@@ -150,8 +156,12 @@ function localizeContextMenuLabel(label) {
 function buildContextMenuTemplate(items, onSelect) {''', 1),
         ("label: item.label ?? '',", "label: localizeContextMenuLabel(item.label),", 2),
     ],
-    'preload': [('// Not SSH windows: no built-in browser tabs; flag overrides are the laptop\'s.',
-                 '// The isolated zh-CN bootstrap is bundled below.\n// Not SSH windows: no built-in browser tabs; flag overrides are the laptop\'s.', 1)],
+    'preload': [
+        ('// Not SSH windows: no built-in browser tabs; flag overrides are the laptop\'s.',
+         '// The isolated zh-CN bootstrap is bundled below.\n// Not SSH windows: no built-in browser tabs; flag overrides are the laptop\'s.', 1),
+        ("electron_1.ipcRenderer.invoke('notification:send', options)",
+         "electron_1.ipcRenderer.invoke('notification:send', localizeHubNotification(options))", 1),
+    ],
 }
 
 # (old anchor, Chinese replacement, exact count); helper uses one occurrence.
@@ -196,9 +206,11 @@ TRANSLATIONS = {
     'webauthn': once(('Choose a Passkey', '选择通行密钥'), ('`Account ${index + 1}`', '`账号 ${index + 1}`'),
                      ('`Sign in to ${rpLabel}`', '`登录 ${rpLabel}`'), ('Select a passkey account to continue:', '请选择要使用通行密钥登录的账号：'),
                      ("[...accountLabels, 'Cancel']", "[...accountLabels, '取消']")),
-    'cablev2': once(('<title>Passkeys</title>', '<title>通行密钥</title>'), ('>Use your phone or tablet<', '>使用手机或平板电脑<'),
+    'cablev2': once(("title: 'Passkeys'", "title: '通行密钥'"),
+                   ('<title>Passkeys</title>', '<title>通行密钥</title>'), ('>Use your phone or tablet<', '>使用手机或平板电脑<'),
                    ('Scan this QR code with the camera on the device that has your passkey for ${safeRpId}', '请使用保存了 ${safeRpId} 通行密钥的设备扫描此二维码'),
                    ('Connecting to your device…', '正在连接您的设备…'), ('Verify on your device to continue…', '请在您的设备上完成验证…')),
+    'qrEncoder': once(('aria-label="Passkey QR code"', 'aria-label="通行密钥二维码"')),
     'preload': once(("Couldn't connect to the SSH host. See the app log.", "无法连接 SSH 主机。请查看应用日志。")),
     'remote/sshBridge': once(('Enter an SSH host, for example "devbox" or "user@host".',
                               '请输入 SSH 主机，例如“devbox”或“user@host”。')),

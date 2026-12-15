@@ -369,7 +369,7 @@ def audit(path=DEFAULT_LS_EXE, *, phase4_report=None):
               'display_template_sources': stats(dynamic),
               'dynamic_needs_review': sorted(set(dynamic) - template_sources),
               'matcher_replay': _replay(templates, visible),
-              'context_notes': ['No logs available. stays literal in pre', 'Basic auth requires an auth badge',
+              'context_notes': ['Only the empty sidecar log placeholder is translated in pre', 'Basic auth requires an auth badge',
                                 'Split nodes, protected slots and accessible names require DOM tests'],
               'all_candidates': stats({text: counts.total() for text, counts in corpus.items()}),
               'display_candidates': stats(visible),

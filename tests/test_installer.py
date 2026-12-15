@@ -102,6 +102,19 @@ def test_restore_rejects_unknown_archives_and_recovers_missing_clone(sandbox):
     assert ops.status(app).version == '2.40.1'
 
 
+def test_unknown_localization_marker_does_not_authorize_upgrade_or_restore(sandbox):
+    app, archive, original = sandbox
+    backup = archive.with_suffix('.asar.bak')
+    backup.write_bytes(original)
+    unknown = rebuild_asar(original, {}, additions={ops.PRELOAD_PATH: b'exports.unknown = true;'})
+    archive.write_bytes(unknown)
+    assert ops.status(app).localization == 'localization-marker'
+    for operation in (ops.apply, ops.restore):
+        with pytest.raises(ops.InstallerError, match='supported'):
+            operation(app)
+        assert archive.read_bytes() == unknown and backup.read_bytes() == original
+
+
 def test_blocks_sidecar_tampering_and_build_source_output(sandbox, tmp_path):
     app, archive, original = sandbox
     with pytest.raises(ops.InstallerError, match='differ'):
@@ -440,30 +453,35 @@ def test_recovery_does_not_overwrite_new_arrival_or_changed_archive(sandbox, mon
 
 def test_factory_digest_is_not_a_prior_localization_build():
     assert ops.FACTORY_SHA256 not in ops.PRIOR_BUILD_SHA256S
-    assert not ops.PRIOR_BUILD_SHA256S
 
 
-def test_explicit_upgrade_from_prior_build_reuses_factory_backup(sandbox, monkeypatch):
-    prior_sha = 'simulated-prior-build'
+def test_upgrade_and_direct_restore_from_0_3_1_reuse_factory_backup(sandbox, monkeypatch):
+    prior_sha = '6abadf15c53812597d33e4c9a0914a3f0b9c3d392563b6bbd6acffbbf32fae13'
     app, archive, original = sandbox
     backup = archive.with_suffix('.asar.bak')
     old = rebuild_asar(original, {'dist/test.js': b'let priorBuild = true;'},
-                       archive.with_name('app.asar.unpacked'))
+                       archive.with_name('app.asar.unpacked'), additions={ops.PRELOAD_PATH: b'exports.old = true;'})
     monkeypatch.setattr(ops, 'LOCAL_FACTORY', app)
-    monkeypatch.setattr(ops, 'PRIOR_BUILD_SHA256S', (ops.PRIOR_BUILD_SHA256S - {prior_sha}) | {ops.digest(old)})
+    # Give only the miniature 0.3.1 fixture the release digest, keeping the real allowlist.
+    digest = ops.digest
+    monkeypatch.setattr(ops, 'digest', lambda data: prior_sha if data == old else digest(data))
     archive.write_bytes(old)
+    assert ops.status(app).localization == 'localization-marker'
     with pytest.raises(ops.InstallerError, match='pinned factory'):
         ops.apply(app, allow_live_install=True)
     backup.write_bytes(original)
+    assert ops.status(app).localization == 'localized'
     original_backup_time = backup.stat().st_mtime_ns
     with pytest.raises(ops.InstallerError, match='Protected local installation'):
         ops.apply(app)
     assert ops.apply(app, allow_live_install=True) == ops.digest(archive.read_bytes())
     assert archive.read_bytes() != old
+    assert ops.status(app).localization == 'localized'
     assert backup.stat().st_mtime_ns == original_backup_time
     archive.write_bytes(old)
     assert ops.restore(app, allow_live_install=True) == ops.digest(original)
     assert archive.read_bytes() == backup.read_bytes() == original
+    assert backup.stat().st_mtime_ns == original_backup_time
 
 
 def test_abandoned_empty_lock_does_not_block_apply_or_restore(sandbox):

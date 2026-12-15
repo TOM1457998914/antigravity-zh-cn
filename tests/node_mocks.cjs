@@ -12,7 +12,7 @@ function load(name, allowed = {}, privateNames = []) {
     const module = { exports: {} };
     const context = vm.createContext({ module, exports: module.exports, console: silent,
         process: Object.freeze({ platform: 'win32', arch: 'x64', env: Object.freeze({}), argv: [] }),
-        __dirname: '/fixture', URL, Buffer, setTimeout() {}, setInterval() {}, clearInterval() {},
+        __dirname: '/fixture', URL, Buffer, TextEncoder, setTimeout() {}, setInterval() {}, clearInterval() {},
         require(id) {
             if (!Object.hasOwn(allowed, id)) throw new Error(`Missing explicit mock for ${id} in ${name}`);
             return allowed[id];
@@ -468,6 +468,28 @@ function testTitle() {
     assert.match(result, /（SSH：devbox）$/);
 }
 
+function testPasskeys() {
+    let options;
+    class BrowserWindow extends EventEmitter {
+        webContents = new EventEmitter();
+        constructor(value) { super(); options = value; }
+        loadURL() {}
+    }
+    const { createDefaultModalWindow } = load('cablev2', {
+        electron: { BrowserWindow }, child_process: {}, crypto: {}, fs: {}, https: {},
+        path, './qrEncoder': {}, './utils': {},
+    }, ['createDefaultModalWindow']);
+    const { renderQrSvg } = load('qrEncoder');
+    const { renderQrSvg: factoryQr } = load('qrEncoderOriginal');
+    const payload = 'FIDO:/12345678901234567890';
+    const svg = renderQrSvg(payload);
+    assert.match(svg, /aria-label="通行密钥二维码"/);
+    assert.equal(svg.replace('aria-label="通行密钥二维码"', 'aria-label="Passkey QR code"'), factoryQr(payload));
+    createDefaultModalWindow('example.invalid', svg, undefined, () => {});
+    assert.equal(options.title, '通行密钥');
+    assert.equal(options.webPreferences.sandbox, true);
+}
+
 const checks = { menu: testMenu, tray: testTray, ssh: testSSH, sshErrors: testSSHErrors, sshUpgrade: testSSHUpgrade, contextMenu: testContextMenu,
-    preload: testPreload, html: testHTML, title: testTitle, sshFallbacks: testSSHFallbacks };
+    preload: testPreload, html: testHTML, title: testTitle, sshFallbacks: testSSHFallbacks, passkeys: testPasskeys };
 Promise.resolve(checks[input.scenario]()).catch(error => { console.error(error); process.exitCode = 1; });

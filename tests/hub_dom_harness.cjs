@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { performance } = require('node:perf_hooks');
-const { installZhCnPreload } = require(process.argv[2]);
+const { installZhCnPreload, localizeHubNotification } = require(process.argv[2]);
 
 // The harness models the DOM operations exercised by the preload and delivers
 // MutationObserver batches as microtasks. Time and RegExp are the real V8 APIs.
@@ -41,6 +41,13 @@ function fixture({ protocol = 'https:', hostname = '127.0.0.1', framed = false,
         constructor(type) { this.nodeType = type; }
         get ownerDocument() { return doc; }
         get parentElement() { return this.parentNode?.nodeType === 1 ? this.parentNode : null; }
+        get previousElementSibling() {
+            let previous = null;
+            for (let node = this.parentNode?.firstChild; node && node !== this; node = node.nextSibling) {
+                if (node.nodeType === 1) previous = node;
+            }
+            return previous;
+        }
         get isConnected() {
             let root = this;
             while (root.parentNode) root = root.parentNode;
@@ -99,6 +106,7 @@ function fixture({ protocol = 'https:', hostname = '127.0.0.1', framed = false,
             this.attrs.set(key, value);
             notify({ type: 'attributes', target: this, attributeName: key, oldValue });
         }
+        matches(selector) { return this.closest(selector) === this; }
         querySelectorAll(selector) {
             const result = [];
             function visit(parent) {
@@ -118,6 +126,8 @@ function fixture({ protocol = 'https:', hostname = '127.0.0.1', framed = false,
                         const required = part.slice(1).split('.');
                         return node => required.every(name => (node.getAttribute('class') ?? '').split(/\s+/).includes(name));
                     }
+                    const compound = part.match(/^([a-z]+)(\.[\w.-]+)$/);
+                    if (compound) return node => node.localName === compound[1] && node.matches(compound[2]);
                     const match = part.match(/^\[([\w-]+)(?:([*^]?=)"([^"]*)")?\]$/);
                     if (match) {
                         const [, key, operator, expected] = match;
@@ -172,10 +182,11 @@ function fixture({ protocol = 'https:', hostname = '127.0.0.1', framed = false,
             observe(target, options) {
                 assert.equal(target, doc);
                 assert.deepEqual(options, { childList: true, subtree: true, attributes: true,
-                    attributeFilter: ['placeholder', 'title', 'data-tooltip', 'aria-label', 'aria-controls', 'aria-expanded',
+                    attributeFilter: ['placeholder', 'title', 'data-tooltip', 'aria-label', 'alt', 'aria-controls', 'aria-expanded',
                         'data-testid', 'data-slot', 'class', 'role', 'id', 'data-model-label', 'data-model-name',
-                        'data-project-name', 'data-file-path', 'data-git-branch', 'data-quotable', 'data-line-number',
-                        'data-select-popup', 'data-base-ui-portal', 'data-find-ignore', 'contenteditable', 'data-tooltip-id', 'href', 'tabindex'], attributeOldValue: true, characterData: true });
+                        'data-project-name', 'data-file-path', 'data-uri', 'data-mention-menu', 'data-git-branch', 'data-quotable', 'data-line-number',
+                        'data-select-popup', 'data-base-ui-portal', 'data-find-ignore', 'contenteditable', 'data-tooltip-id', 'href', 'tabindex',
+                        'data-tab-id', 'data-value', 'type', 'data-page', 'viewBox'], attributeOldValue: true, characterData: true });
                 this.options = options;
                 observers.add(this);
             }
@@ -463,11 +474,338 @@ async function splitSlots() {
     dispose();
 }
 
-const cases = { controls, isolation, hydration, mixedSlots, nameSlots, splitSlots, phase5Settings, phase5QuotaAndDanger,
+const cases = { controls, isolation, hydration, slashCommands, mentionMenu, fileBreadcrumbs, marketplace, batchThreeTemplates,
+    factoryDataSlots, factoryControls, coreCopy, coreTemplates, notifications,
+    mixedSlots, nameSlots, splitSlots, phase5Settings, phase5QuotaAndDanger,
     phase5Catalog, phase6Replay, phase6Slots, v239Delta, v240Delta, permissionLabels, confirmationData, csvAndNames,
     approvalScope, budgetAndBilling, desktopCopy, automationAndBrowser, accessibleSlots, cacheResume,
-    indexOrder, performance: performanceTest, templates: templateSamples };
+    indexOrder, auditSplitNodes, auditAttributes, performance: performanceTest, templates: templateSamples };
 cases[process.argv[3]]().catch(error => { console.error(error); process.exitCode = 1; });
+
+async function auditSplitNodes() {
+    const { win, element: el, text, veiled } = fixture();
+    const id = value => ({ 'data-testid': value });
+    const specs = [];
+    const div = (classes, parent) => el('div', undefined, { class: classes }, parent);
+    const marker = (tag, value, attrs) => ({ tag, value, attrs });
+    function add(id, tag, src, expected, attrs = {}, parent) {
+        const target = el(tag, undefined, attrs, parent);
+        const nodes = src.map(part => typeof part === 'string' ? text(part, target) :
+            el(part.tag, part.value, part.attrs, target));
+        specs.push({ id, target, nodes, expected });
+        return { target, nodes };
+    }
+    for (const id of ['0043', '0044']) {
+        add(id, 'span', ['2', ' ', 'images'], '2 张图片', {}, div('flex items-center gap-2'));
+    }
+    for (const id of ['0046', '0047']) {
+        add(id, 'button', ['+', '2', ' more', ' ', 'lines'], '再显示 2 行',
+            { class: 'group relative border rounded-md bg-muted overflow-hidden' });
+    }
+    const voice = add('0075', 'span', ['Your sign-in needs an update. ',
+        marker('button', 'Sign in again', id('voice-open-settings')), ' to use Voice.'],
+        '登录状态需要更新。请重新登录以使用语音功能。', { class: 'min-w-0' });
+    let clicks = 0;
+    voice.nodes[1].onclick = () => clicks++;
+    add('0115', 'div', [marker('kbd', 'esc'), marker('span', 'to exit')], 'esc 退出', id('mention-menu-footer'));
+    add('0165', 'span', ['2', ' waiting'], '2 项等待中', { class: 'text-muted-foreground tabular-nums' },
+        el('div', undefined, id('sidebar-agent-hover-card-status')));
+    add('0166', 'span', [marker('span', 'Card ', { class: 'sr-only' }), '2', ' of ', '5'], '卡片 2 / 5', id('card-deck-counter'));
+    const log = el('pre', undefined, { class: 'relative max-h-[200px] break-all' });
+    const logBody = div('', log);
+    add('0232', 'div', ['3', ' ', 'lines', ' above hidden'], '3 行在上方已隐藏', { class: 'font-mono text-muted-foreground' }, logBody);
+    const rawLog = text('Settings', logBody);
+    add('0233', 'span', ['(', '3', ' tokens)'], '（3 个令牌）', { class: 'text-sm font-normal text-muted-foreground' }, el('h2'));
+    add('0234', 'span', ['2', ' on'], '2 个已开启', { class: 'tabular-nums text-sm text-muted-foreground' },
+        el('div', undefined, id('composer-connectors-submenu')));
+    add('0235', 'div', ['2', ' on for this conversation'], '2 个已为本次对话开启',
+        { class: 'text-sm text-muted-foreground' }, div('items-baseline justify-between px-2 pt-1 pb-2'));
+    add('0275', 'span', ['3', ' selected'], '3 项已选中', { class: 'text-foreground' },
+        el('div', undefined, id('running-selection-bar')));
+    add('0276', 'span', ['(', '3', ' tokens)', ' 40.0%'], '（3 个令牌） 40.0%', { class: 'tabular-nums text-muted-foreground' });
+    add('0277', 'span', ['2', ' / ', '5', ' tokens (', '40.0', '%)'], '2 / 5 个令牌（40.0%）',
+        { class: 'tabular-nums text-muted-foreground' });
+    add('0289', 'span', ['2K', ' of', ' ', '8K', ' tokens'], '2K / 8K 个令牌', { class: 'text-muted-foreground' },
+        el('div', undefined, id('context-usage-panel')));
+    add('0309', 'span', [marker('svg'), '3', ' tokens'], '3 个令牌', { class: 'ml-1 flex items-center text-sm text-gray-500' });
+    add('0310', 'span', ['2', ' ', 'results'], '2 条结果', { class: 'shrink-0 rounded-full bg-muted px-1.5 py-0.5 leading-none' });
+    const secondLog = el('pre', undefined, { class: 'max-h-[300px] break-words text-sm' });
+    add('0311', 'div', ['… (', '3', ' ', 'lines', ' above hidden)'], '…（3 行在上方已隐藏）',
+        { class: 'text-muted-foreground' }, div('', secondLog));
+    add('0312', 'div', ['2', ' result', 's'], '2 条结果', {}, div('ml-auto shrink-0'));
+    add('0313', 'span', ['2', ' result', 's', ' '], '2 条结果 ', {}, div('ml-auto shrink-0'));
+    add('0314', 'span', ['2', ' question', 's'], '2 个问题', {}, div('flex items-center border-b border-border py-1.5'));
+    const raw = el('div', undefined, { 'data-testid': 'user-message-content' });
+    const collision = el('span', undefined, { class: 'tabular-nums text-muted-foreground' }, raw);
+    for (const part of ['(', '3', ' tokens)']) text(part, collision);
+    installZhCnPreload(win);
+    while (veiled()) await delay(1);
+    for (const { id, target, nodes, expected } of specs) {
+        assert.equal(target.textContent, expected, id);
+        let current = target.firstChild;
+        for (const child of nodes) {
+            assert.equal(current, child, id);
+            current = current.nextSibling;
+        }
+        assert.equal(current, null, id);
+    }
+    voice.nodes[1].onclick();
+    assert.equal(clicks, 1);
+    for (const { id, nodes } of specs) {
+        const number = nodes.find(node => node.nodeType === 3 && /^\d+$/.test(node.data));
+        if (number) number.data = '1';
+        const plural = nodes.find(node => node.nodeType === 3 && ['张图片', '行', '条结果'].includes(node.data));
+        if (plural) plural.data = ({ '张图片': 'image', 行: 'line', '条结果': 'result' })[plural.data];
+        if (['0312', '0313', '0314'].includes(id)) nodes[2].data = '';
+    }
+    await delay(5);
+    for (const { id, target, expected } of specs) {
+        const update = ['0075', '0115', '0289'].includes(id) ? expected : expected.replace(/^[^\d]*\d+/, s => s.replace(/\d+/, '1'));
+        assert.equal(target.textContent, update, id);
+    }
+    const result = specs.find(spec => spec.id === '0312');
+    result.nodes[2].remove();
+    await delay(5);
+    assert.equal(result.target.textContent, '1 条结果');
+    assert.equal(rawLog.data, 'Settings');
+    assert.equal(collision.textContent, '(3 tokens)');
+}
+
+async function auditAttributes() {
+    const entries = JSON.parse(fs.readFileSync(0, 'utf8'));
+    const { win, doc, element: el, text, veiled } = fixture();
+    const id = value => ({ 'data-testid': value });
+    const attributeOwner = new WeakMap();
+    function render(scope, key, value, parent) {
+        if (scope.ancestorTag) parent = el(scope.ancestorTag, undefined, {}, parent);
+        if (scope.ancestorClass || scope.ancestorTestId) parent = el('div', undefined, {
+            ...(scope.ancestorClass ? { class: scope.ancestorClass } : {}),
+            ...(scope.ancestorTestId ? id(scope.ancestorTestId) : {}),
+        }, parent);
+        const node = el(scope.tag ?? 'button', undefined, {
+            [key]: value, ...(scope.testId ? id(scope.testId) : {}),
+            ...(scope.testIdPrefix ? id(scope.testIdPrefix + 'example') : {}),
+            ...(scope.idPrefix ? { id: scope.idPrefix + 'example' } : {}),
+            ...(scope.classes ? { class: scope.classes.join(' ') } : {}),
+            ...(scope.role ? { role: scope.role } : {}),
+            ...(scope.viewBox ? { viewBox: scope.viewBox } : {}),
+            ...(scope.dataPage ? { 'data-page': '2' } : {}),
+        }, parent);
+        if (scope.owner) attributeOwner.set(node, scope.owner);
+        return node;
+    }
+    const rows = entries.flatMap(entry => entry.scopes.map(scope => {
+        const value = entry.en ?? entry.sample;
+        const node = render(scope, entry.attr, value);
+        let expected = entry.zh;
+        if (entry.pattern && !entry.format) {
+            const groups = new RegExp(entry.pattern, 'u').exec(value);
+            assert.ok(groups, entry.id);
+            expected = expected.replace(/\$(\d+)/g, (_, idx) => groups[Number(idx)] ?? '');
+        }
+        if (entry.format === 'plan') expected = '计划共 5 步，已完成 2 步。' + expected;
+        if (entry.format === 'image') {
+            const more = entry.id !== 'TEM-0111';
+            if (more) {
+                const badge = el('span', undefined, {}, node);
+                text('+', badge);
+                text('2', badge);
+            }
+            expected = '打开第 2 张图片，共 5 张' + (entry.id === 'TEM-0112' ? '' : '，Example') + (more ? '，另有 2 张' : '');
+        }
+        return { entry, node, expected };
+    }));
+    const outside = el('button', undefined, { 'aria-label': 'More actions for Settings', title: 'Rename Settings' });
+    const fake = el('img', undefined, { alt: 'User uploaded image',
+        class: 'h-24 w-24 rounded-md border border-border object-cover transition-opacity hover:opacity-90' });
+    const path = el('nav', undefined, { 'aria-label': 'File path breadcrumbs' });
+    const segment = el('div', undefined, { 'data-uri': 'file:///plan' }, path);
+    const file = el('button', 'plan', { 'aria-label': 'More actions for Settings', title: 'rules' }, segment);
+    const plan = el('button', undefined, { ...id('step-plan-chip'), 'aria-label': '2/5 steps · 1 failed · 2 skipped. Hide plan' });
+    const model = el('button', undefined, { ...id('model-selector-mode-pill'), 'aria-label': 'Change Planner model, currently Settings. Special mode' });
+    const altTile = el('button', undefined, { ...id('image-strip-tile'), 'aria-label': 'Open image 1 of 3, Review, 2 more' });
+    const title = el('span', undefined, { title: 'Error' });
+    const user = el('div', undefined, id('file-title-name'));
+    const hidden = el('button', undefined, { ...id('subagent-permission-source'), 'aria-label': 'Open Subagent: Plan' }, user);
+    const announcement = el('div', 'Still thinking, 15 seconds', { id: 'a11y-live-announcer-polite' });
+    const queued = el('div', 'Message queued. 2 messages in queue. Sends after agent finishes working. Actions available: Send Now, Edit, Delete',
+        { id: 'a11y-live-announcer-assertive' });
+    const attrNode = rows.find(row => row.entry.id === 'TEM-0008').node;
+    const previousDocument = global.document;
+    global.document = doc;
+    installZhCnPreload(win, { executeInMainWorld: ({ func, args }) => {
+        if (func.name !== 'hasAuditAttributeOwner') return false;
+        const [key, index, anchor] = args;
+        const node = doc.querySelectorAll('[' + key + ']')[index];
+        const expectedOwner = attributeOwner.get(node);
+        if (expectedOwner && !node.__reactFiber$fixture) {
+            node.__reactFiber$fixture = { return: { type: new Function('/* ' + expectedOwner + ' */') } };
+            node.__reactProps$fixture = { [key]: node.getAttribute(key) };
+        }
+        return func(key, index, anchor);
+    } });
+    while (veiled()) await delay(1);
+    for (const { entry, node, expected } of rows) assert.equal(node.getAttribute(entry.attr), expected, entry.id);
+    assert.equal(path.getAttribute('aria-label'), '文件路径导航');
+    assert.equal(file.textContent, 'plan');
+    assert.equal(file.getAttribute('title'), 'rules');
+    assert.equal(file.getAttribute('aria-label'), 'More actions for Settings');
+    assert.equal(outside.getAttribute('aria-label'), 'More actions for Settings');
+    assert.equal(outside.getAttribute('title'), 'Rename Settings');
+    assert.equal(fake.getAttribute('alt'), 'User uploaded image');
+    assert.equal(title.getAttribute('title'), 'Error');
+    assert.equal(hidden.getAttribute('aria-label'), 'Open Subagent: Plan');
+    assert.equal(plan.getAttribute('aria-label'), '计划共 5 步，已完成 2 步，1 步失败，2 步已跳过。收起计划');
+    assert.equal(model.getAttribute('aria-label'), '更改 Planner 模型，当前为 Settings. Special mode');
+    assert.equal(altTile.getAttribute('aria-label'), '打开第 1 张图片，共 3 张，Review, 2 more');
+    assert.equal(announcement.textContent, '仍在思考，已用时 15 秒');
+    assert.equal(queued.textContent, '消息已排队。队列中有 2 条消息，将在智能体完成工作后发送。可立即发送、编辑或删除。');
+    attrNode.setAttribute('aria-label', 'Open Subagent: Open/$1');
+    path.setAttribute('aria-label', 'File path breadcrumbs');
+    file.firstChild.data = 'rules';
+    file.setAttribute('title', 'plan');
+    await delay(5);
+    assert.equal(attrNode.getAttribute('aria-label'), '打开子智能体 Open/$1');
+    assert.equal(path.getAttribute('aria-label'), '文件路径导航');
+    assert.equal(file.textContent, 'rules');
+    assert.equal(file.getAttribute('title'), 'plan');
+    attrNode.setAttribute('data-testid', 'user-defined-button');
+    user.appendChild(altTile);
+    await delay(5);
+    assert.equal(attrNode.getAttribute('aria-label'), 'Open Subagent: Open/$1');
+    assert.equal(altTile.getAttribute('aria-label'), 'Open image 1 of 3, Review, 2 more');
+    global.document = previousDocument;
+}
+
+async function marketplace() {
+    const f = fixture();
+    const { element } = f;
+    const address = 'demo+support' + '@' + 'example.invalid';
+    const rows = [
+        ['official', 'firebase', 'Set up Firebase in my app and connect it to a Firebase project', '在应用中设置 Firebase 并连接到 Firebase 项目'],
+        ['partners', 'clerk', 'Set up organizations for my B2B app', '为 B2B 应用设置组织'],
+        ['partners', 'intercom', `Summarize every Intercom conversation from ${address}`, `总结来自 ${address} 的所有 Intercom 对话`],
+        ['partners', 'ping-identity-pingone', `Investigate audit logs for suspicious activity, ${address} had trouble signing on this afternoon. What happened?`, `检查审计日志中的异常活动。${address} 今天下午登录遇到困难，发生了什么？`],
+        ['partners', 'vasara', 'Wyszukaj orzecznictwo, w którym sądy uznały zastrzeżoną w umowie karę umowną za rażąco wygórowaną i dokonały jej miarkowania.', '查找法院认定合同约定的违约金显著过高并予以调减的判例。'],
+        ['partners', 'vasara', 'Rask teismų sprendimus, kuriuose sutartyje numatytos netesybos pripažintos aiškiai per didelėmis ir sumažintos.', '查找法院认定合同约定的违约金明显过高并予以调减的裁决。'],
+    ];
+    const checks = [];
+    const submitted = [];
+    const dismissed = [];
+    const detailList = element('div', undefined, { 'data-testid': 'plugin-suggested-prompt-list' });
+    const home = element('div', undefined, { 'data-testid': 'suggested-actions-section' });
+    const add = (market, plugin, prompt, expected, details, published = true) => {
+        const dismissKey = (published ? `antigravity-plugins-${market}/${plugin}` : `local:${plugin}`) + ':' + prompt;
+        const parent = details ? detailList : element('div', undefined, {}, home);
+        const dataTestId = details ? 'plugin-suggested-prompt-row' : `suggested-action-row-${plugin}`;
+        const button = element('button', undefined, { 'data-testid': dataTestId }, parent);
+        const label = element('span', prompt, { class: details ? 'text-foreground min-w-0 flex-1'
+            : 'text-secondary-foreground truncate transition-colors' }, details ? element('div', undefined, {}, button) : button);
+        const submit = () => submitted.push(details ? '[skill](slashCommand;skill) ' + prompt : prompt);
+        button['__reactFiber$fixture'] = details ? {
+            memoizedProps: { onClick: submit }, key: prompt, return: {
+                memoizedProps: { prompts: [prompt], pluginName: plugin }, return: {
+                    memoizedProps: { catalogId: published ? plugin : undefined, installDir: undefined },
+                },
+            },
+        } : { memoizedProps: { onClick: submit }, return: { key: dismissKey } };
+        const dismiss = () => dismissed.push(dismissKey);
+        checks.push({ button, label, prompt, expected, dismissKey, details, dismiss });
+    };
+    for (const [market, plugin, prompt, expected] of rows) {
+        add(market, plugin, prompt, expected, true);
+        add(market, plugin, prompt, expected, false);
+    }
+    add('partners', rows[0][1], rows[0][2], rows[0][2], false);
+    add('official', rows[0][1], rows[0][2], rows[0][2], false, false);
+    add('official', rows[0][1], rows[0][2], rows[0][2], true, false);
+    const invalid = 'Summarize every Intercom conversation from a name';
+    add('partners', 'intercom', invalid, invalid, true);
+    const outsidePrompt = 'Summarize every Intercom conversation from ' + address;
+    const unrelated = element('span', outsidePrompt);
+    const dispose = installZhCnPreload(f.win, { executeInMainWorld: ({ func, args }) => {
+        const previous = globalThis.document;
+        globalThis.document = f.doc;
+        try { return func(...args); } finally { globalThis.document = previous; }
+    } });
+    while (f.veiled()) await delay(1);
+    for (const { button, label, expected, prompt, dismissKey, details, dismiss } of checks) {
+        assert.equal(label.textContent, expected);
+        const fiber = button['__reactFiber$fixture'];
+        fiber.memoizedProps.onClick();
+        assert.equal(submitted.at(-1), details ? '[skill](slashCommand;skill) ' + prompt : prompt);
+        if (!details) {
+            assert.equal(fiber.return.key, dismissKey);
+            dismiss();
+            assert.equal(dismissed.at(-1), dismissKey);
+        }
+    }
+    assert.equal(unrelated.textContent, outsidePrompt);
+    dispose();
+}
+
+async function batchThreeTemplates() {
+    const f = fixture();
+    const schedule = { 'data-testid': 'automation-schedule-value' };
+    const next = { 'data-testid': 'automation-next-run' };
+    const preview = { 'data-testid': 'new-sidecar-summary' };
+    const cron = [
+        ['Every hour at :00', '每小时第 00 分钟运行'],
+        ['every hour at :05 on Mondays', '每小时第 05 分钟运行（周一）'],
+        ['Every hour, 9 AM to 5 PM, on weekdays', '上午 9 点至下午 5 点每小时运行一次（工作日）'],
+        ['Every hour, 12 AM to 12 PM, on Mon, Wed and Fri UTC', '凌晨 0 点至中午 12 点每小时运行一次（周一、周三和周五） UTC'],
+        ['Monthly on the 1st at 9:00 AM', '每月 1 日 上午 9:00'],
+        ['Monthly on the 2nd at 12:00 PM', '每月 2 日 中午 12:00'],
+        ['Monthly on the 3rd at 12:05 AM', '每月 3 日 凌晨 0:05'],
+        ['Monthly on the 11th at 12:10 PM PDT', '每月 11 日 中午 12:10 PDT'],
+        ['Monthly on the 31st at 4:00 PM', '每月 31 日 下午 4:00'],
+        ['Daily at 9:00 AM and 5:00 PM', '每天上午 9:00、下午 5:00'],
+        ['Sundays at 9:00 AM', '每逢周日上午 9:00'],
+        ['Mon, Wed and Fri at 9:00 AM', '每逢周一、周三和周五上午 9:00'],
+        ['Every hour on weekends', '每小时运行一次（周末）'],
+        ['Next run tomorrow around 09:00', '下次预计于明天 09:00 运行', next],
+        ['Next run today around 9:15 PM GMT+5:30', '下次预计于今天 下午 9:15 运行 GMT+5:30', next],
+        ['Next run on Tuesday around 9:00 AM America/Los_Angeles', '下次预计于周二 上午 9:00 运行 America/Los_Angeles', next],
+        ['Next run on December 25 around 12:00 PM PST', '下次预计于12 月 25 日 中午 12:00 运行 PST', next],
+        ['Daily at 9:00 AM GMT+8 · This computer', '每天上午 9:00 GMT+8 · 此计算机', preview],
+    ];
+    for (const n of [0, 1, 2, 3]) {
+        cron.push([`Every ${n} minute${n === 1 ? '' : 's'}`, `每隔 ${n} 分钟运行一次`]);
+        cron.push([`Every ${n} hour${n === 1 ? '' : 's'} on Sundays`, `每隔 ${n} 小时运行一次（周日）`]);
+    }
+    const assertions = cron.map(([input, expected, attrs = schedule]) => [f.element('span', input, attrs), expected]);
+    for (const n of [1, 2]) {
+        const plural = n === 1 ? '' : 's';
+        const plugins = `${n} plugin${plural}`;
+        for (const [source, expected] of [
+            [`${plugins}, all already installed. Adding the bundle installs plugins it gains later.`, `共 ${n} 个插件，均已安装。添加此插件包后，今后新增的插件也会自动安装。`],
+            [`${plugins}. Adding the bundle installs plugins it gains later.`, `共 ${n} 个插件。添加此插件包后，今后新增的插件也会自动安装。`],
+            [`${plugins}. Add bundle installs ${n === 1 ? 'it' : 'all of them'}.`,
+                n === 1 ? '共 1 个插件。添加插件包即可安装。' : '共 2 个插件。添加插件包即可安装其中的插件。'],
+            [`${n} MCP server${plural} failed to start`, `${n} 个 MCP 服务器启动失败`],
+            [`${n} tool${plural} · sign in for more`, `${n} 个工具 · 登录以使用更多工具`],
+            [`Added Settings and installed ${plugins}.`, `已添加 Settings 并安装 ${n} 个插件。`],
+            [`${n} skill${plural} uploaded to Remote`, `已将 ${n} 个技能上传到远程环境`],
+            [`${plugins}. Add bundle installs 1; the ones you already have stay as they are.`, `共 ${n} 个插件。添加插件包将安装其中 1 个，已安装的插件保持不变。`],
+            [`${plugins}. Managed by your organization.`, `共 ${n} 个插件。由您的组织管理。`],
+            [`${plugins}. Managed by your organization. Disabling the bundle turns off its plugins.`, `共 ${n} 个插件。由您的组织管理。停用插件包也会停用其中的插件。`],
+            [`${plugins}. Disabling or removing the bundle applies only to the ones it installed.`, `共 ${n} 个插件。停用或移除插件包仅影响通过此包安装的插件。`],
+        ]) assertions.push([f.element('span', source), expected]);
+    }
+    for (const [source, expected] of [
+        ['my-skill uploaded to Remote', '已将技能 my-skill 上传到远程环境'],
+        ['Declined invite to Settings', '已拒绝加入 Settings 的邀请'],
+        ['1 project invitation', '1 份项目邀请'],
+        ['Branch feat/Open no longer exists', '分支 feat/Open 已不存在'],
+        ['If build-box is a Cloudtop, open it in', '如果 build-box 是 Cloudtop，请在以下位置打开'],
+    ]) assertions.push([f.element('span', source), expected]);
+    const protectedData = f.element('span', 'Daily at 9:00 AM', { 'data-testid': 'automation-name' });
+    const dispose = installZhCnPreload(f.win);
+    while (f.veiled()) await delay(1);
+    for (const [node, expected] of assertions) assert.equal(node.textContent, expected);
+    assert.equal(protectedData.textContent, 'Daily at 9:00 AM');
+    dispose();
+}
 async function mixedSlots() {
     const f = fixture();
     const { element } = f;
@@ -529,7 +867,7 @@ async function mixedSlots() {
     const previousDocument = global.document;
     global.document = f.doc;
     const dispose = installZhCnPreload(f.win, { executeInMainWorld: ({ func, args }) => func(...args) });
-    await delay(0);
+    while (f.veiled()) await delay(1);
     assert.equal(error.textContent, '出了点问题。');
     assert.equal(compacted.textContent, '生成此回复时，对话已被压缩。');
     assert.equal(footer.textContent, '重试');
@@ -1061,7 +1399,7 @@ async function phase6Slots() {
         finally { globalThis.document = oldDocument; }
     }
     const dispose = installZhCnPreload(f.win, { executeInMainWorld });
-    await delay(25);
+    while (f.veiled()) await delay(1);
     for (const [node, expected, key] of checks) assert.equal(key ? node.getAttribute(key) : node.textContent, expected);
     const updatedId = compactState.querySelectorAll('.font-mono')[0].firstChild;
     updatedId.data = 'No Model Selected';
@@ -1179,6 +1517,533 @@ function slotFixture() {
         return node;
     }
     return { ...f, add, data, id: name => ({ 'data-testid': name }), check: () => checks.forEach(test => test()) };
+}
+
+function schemaAttrs(id) {
+    return { id, class: 'w-full !px-2 !py-1 !rounded border !bg-background !ring-0 !border-border !placeholder:text-placeholder !text-foreground' };
+}
+
+async function factoryDataSlots() {
+    const f = slotFixture();
+    const { element: el, data, add, id, check } = f;
+    const row = name => el('div', undefined, id(name));
+    const action = root => add('button', 'Open', '打开', {}, root);
+    const tree = el('div', undefined, { role: 'treeitem' });
+    el('div', undefined, id('file-tree-node-icon'), tree);
+    const file = data('div', 'rules', { class: 'whitespace-nowrap truncate flex-grow min-w-0' }, tree); // TRA-0007
+    add('div', 'Expand', '展开', { class: 'truncate' }, tree);
+
+    // TRA-0008/0009. The button, inner title, and tooltip can change independently.
+    const tabs = [];
+    for (const key of ['file__uri', 'artifact__id', 'custom__pane', 'terminal__session']) {
+        const tab = el('button', undefined, { 'data-tab-id': key, title: 'plan' });
+        data('div', 'plan', { class: 'agy-aux-tab-title truncate' }, tab);
+        action(tab);
+        tabs.push(tab);
+    }
+    const review = el('button', undefined, { 'data-tab-id': 'review', title: 'Review' });
+    const hint = add('div', 'Review', '审查', { class: 'agy-aux-tab-title', title: 'help' }, review);
+    const files = el('button', undefined, { 'data-tab-id': 'fileExplorer' });
+    add('div', 'Files', '文件', { class: 'agy-aux-tab-title', title: 'Files' }, files);
+
+    // TRA-0010 through TRA-0022. Keep semantic neighbors in each container.
+    for (const [root, tag, classes, source] of [
+        ['artifact-editor-header', 'span', 'font-semibold shrink-1 truncate', 'review'],
+        ['chat-composer-attachments', 'span', 'truncate text-xs font-medium text-foreground', 'read'],
+        ['lsp-peek-references-panel', 'span', 'font-mono font-medium', 'open'],
+        ['conversation-row-42', 'span', 'truncate inline-block text-left', 'goal'],
+        ['new-tab-result-file__id', 'span', 'truncate', 'view'],
+        ['selected-agent-chip', 'span', 'text-sm truncate', 'agent'],
+        ['running-row', 'span', 'text-foreground truncate', 'run'],
+        ['branch-pill-trigger', 'span', 'select-none truncate min-w-0', 'review'],
+        ['project-selector-github-repo-item', 'span', 'truncate flex-1 min-w-0', 'rules'],
+        ['ssh-host-project-item', 'span', 'truncate flex-1 min-w-0', 'local'],
+    ]) {
+        const container = el(root.startsWith('new-tab') ? 'button' : 'div', undefined, id(root));
+        data(tag, source, { class: classes }, container);
+        action(container);
+    }
+    const card = row('sidebar-agent-hover-card');
+    data('div', 'agent', id('sidebar-agent-hover-card-title'), card);
+    action(card);
+    const group = row('running-group');
+    data('button', 'plan', id('running-group-title'), group);
+    data('span', 'settings', { class: 'truncate font-medium' }, group);
+    action(group);
+    add('span', 'No conversation', '无对话', { class: 'truncate font-medium' }, group);
+    add('button', 'Other conversation', '其他对话', id('running-group-title'), group);
+    add('span', 'Terminal', '终端', { class: 'text-foreground truncate' }, row('running-row'));
+    add('span', 'Untitled Conversation', '未命名对话', { class: 'inline-block text-left truncate' }, row('conversation-row-1'));
+    add('span', 'Open', '打开', { class: 'truncate' }, el('button', undefined, id('new-tab-result-action__open')));
+    add('span', 'Files', '文件', { class: 'truncate' }, el('button', undefined, id('new-tab-result-tab__fileExplorer')));
+    const branch = el('button', undefined, { ...id('branch-pill-trigger'), title: 'open · No commits yet' });
+    add('span', 'Repo default', '仓库默认分支', { class: 'select-none truncate' }, branch);
+
+    // TRA-0023 through TRA-0025. Tool names are also rendered as buttons.
+    const mcp = row('mcp-server-row');
+    data('span', 'browser', { class: 'font-medium text-foreground flex-shrink-0' }, mcp);
+    data('span', 'read', { class: 'font-medium shrink-0' }, mcp);
+    add('span', 'Unnamed MCP Server', '未命名的 MCP 服务器', { class: 'font-medium flex-shrink-0' }, mcp);
+    const tools = el('div', undefined, { class: 'flex flex-wrap gap-1.5 border-t' }, mcp);
+    data('span', 'search', { class: 'rounded-full border shrink-0' }, tools);
+    const hover = el('span', undefined, { 'data-tooltip-id': 'tool-1-read' }, tools);
+    data('button', 'read', { 'aria-label': 'Disable read tool for browser', 'aria-pressed': 'true', class: 'rounded-full' }, hover);
+    add('span', 'Click to disable tool', '点击以停用工具', {}, hover);
+    add('button', 'Disable', '禁用', { class: 'rounded-full' }, mcp);
+    add('button', 'Enable', '启用', {}, mcp);
+    add('span', 'Open', '打开', { class: 'rounded-full' }, mcp);
+
+    // TRA-0026 through TRA-0029.
+    const confirm = row('delete-skill-modal');
+    const prefix = f.text('Delete ', confirm);
+    data('strong', 'plugin', {}, confirm);
+    f.text('?', confirm);
+    add('button', 'Delete', '删除', {}, confirm);
+    const connector = row('composer-connector-row');
+    data('div', 'browser', { class: 'truncate text-foreground' }, connector);
+    add('div', 'Needs sign-in', '需要登录', { class: 'text-sm truncate font-normal' }, connector);
+    const policy = row('computer-app-policy');
+    data('span', 'settings', { class: 'truncate text-compact font-medium' }, policy);
+    action(policy);
+    const command = row('run-command-step');
+    const mono = { class: 'text-compact font-mono mr-px mt-px ml-px' };
+    data('span', 'help', mono, command);
+    data('span', 'delete', { class: 'truncate font-mono text-compact mt-px ml-px text-muted-foreground' }, command);
+    add('span', 'terminal', '终端', mono, command);
+    add('span', 'help', '帮助', mono);
+    action(command);
+
+    // TRA-0030 through TRA-0032. Password defaults and ordinary inputs still translate.
+    const form = el('form');
+    const placeholders = [
+        [id('mcp-config-variable-input'), 'model', 'model'],
+        [{ ...id('mcp-config-variable-input'), type: 'text' }, 'Enter value', 'Enter value'],
+        [{ ...id('mcp-config-variable-input'), type: 'password' }, 'Enter value', '输入值'],
+        [id('declared-permissions-arg-input'), 'open', 'open'],
+        [schemaAttrs('plan'), 'plan', 'plan'],
+        [{ ...schemaAttrs('test'), type: 'number' }, 'delete', 'delete'],
+        [{ id: 'ordinary' }, 'open', '打开'],
+    ].map(([props, placeholder, expected]) => [el('input', undefined, { ...props, placeholder }, form), expected]);
+    action(form);
+
+    // TRA-0033 through TRA-0035.
+    for (const name of ['new-sidecar-cloud-identity-option', 'cloud-trigger-editor-identity-option']) {
+        const option = el('div', undefined, { ...id(name), 'data-value': 'Admin' });
+        data('span', 'Admin', { class: 'font-mono' }, option);
+        action(option);
+    }
+    add('span', 'Admin', '管理员', { class: 'font-mono' });
+    const menu = row('title-menu-bar-option');
+    add('span', 'Delete', '删除', {}, menu);
+    data('span', 'delete', { class: 'ml-4 text-sm opacity-50 font-sans' }, menu);
+    const team = row('new-team-agents-list');
+    data('span', 'review', { class: 'truncate text-compact font-medium text-foreground' }, team);
+    action(team);
+    // The 14 previously protected probes include two title attributes,
+    // both trigger-label renderings and the locked-model option.
+    data('span', 'plan', { class: 'truncate' }, row('branch-option'));
+    data('span', 'open', id('branch-repo-label'));
+    data('kbd', 'delete', {}, row('sidebar-row-shortcut-badge'));
+    data('div', 'rules', id('file-title-name'));
+    data('span', 'help', id('automation-name'));
+    const trigger = row('model-selector-trigger');
+    const label = el('span', undefined, { ...id('model-selector-trigger-label'), class: 'text-ellipsis' }, trigger);
+    const model = f.text('Admin', label);
+    add('span', 'review', 'review', { class: 'opacity-70' }, label);
+    const locked = el('div', undefined, id('model-selector-plan-locked-item'), row('model-selector-plan-locked-group'));
+    data('span', 'browser', id('model-selector-row-label'), locked);
+    add('span', 'settings', 'settings', { class: 'truncate' }, el('button', undefined, id('mcp-server-account-select')));
+    data('code', 'search', {}, row('hook-row-modal'));
+    data('span', 'local', id('conversation-hover-card-machine-name'), row('conversation-hover-card-machine'));
+    data('span', 'model', { class: 'text-foreground truncate' }, row('cloud-trigger-row'));
+    for (const label of ['rules', 'plan', 'open', 'review', 'local', 'browser', 'search',
+        'read', 'settings', 'help', 'model', 'delete', 'Admin', 'Error while running command']) {
+        data('span', label, { class: 'truncate inline-block text-left' }, row('conversation-row-' + label));
+    }
+    const dispose = installZhCnPreload(f.win);
+    while (f.veiled()) await delay(1);
+    check();
+    assert.equal(prefix.data, '删除 ');
+    assert.equal(model.data, 'Admin');
+    for (const tab of tabs) assert.equal(tab.getAttribute('title'), 'plan');
+    assert.equal(branch.getAttribute('title'), 'open · 暂无提交');
+    assert.equal(review.getAttribute('title'), '审查');
+    assert.equal(hint.getAttribute('title'), 'help');
+    for (const [input, expected] of placeholders) assert.equal(input.getAttribute('placeholder'), expected);
+    file.firstChild.data = 'delete';
+    hint.setAttribute('title', 'settings');
+    placeholders[0][0].setAttribute('placeholder', 'browser');
+    review.setAttribute('data-tab-id', 'file__review');
+    await delay(8);
+    assert.equal(file.textContent, 'delete');
+    assert.equal(hint.getAttribute('title'), 'settings');
+    assert.equal(hint.textContent, 'Review');
+    assert.equal(review.getAttribute('title'), 'Review');
+    assert.equal(placeholders[0][0].getAttribute('placeholder'), 'browser');
+    dispose();
+}
+
+async function factoryControls() {
+    const f = slotFixture();
+    const { element: el, add, id } = f;
+    const row = name => el('div', undefined, id(name));
+    for (const name of ['coordinator-settings-name', 'coordinator-name-input', 'new-sidecar-name', 'user-mcp-server-name']) {
+        const root = el('div');
+        add('label', 'Name', '名称', {}, root);
+        el('input', undefined, id(name), root);
+    }
+    const modal = row('plugin-sidecar-modal');
+    add('span', 'Status', '状态', { class: 'text-muted-foreground' }, modal);
+    add('span', 'Type', '类型', { class: 'text-muted-foreground' }, modal);
+    add('span', 'Type', '类型', { id: 'cred-kind-label' });
+    add('span', 'builtin', '内置', { class: 'rounded font-medium select-none' }, row('sidecar-row'));
+    add('span', 'Error', '错误', { class: 'font-bold uppercase tracking-wider' }, row('sidecar-detail'));
+    add('span', 'Default', '默认', {}, row('permissions-selector-trigger'));
+    add('span', 'Default', '默认', { class: 'truncate' }, row('permissions-preset-option-default'));
+    const toolbar = row('media-viewport-toolbar');
+    for (const [mode, source, expected] of [
+        ['mode-annotate', 'Annotate', '标注'], ['mode-pan', 'Pan', '平移'],
+        ['toggle-checkerboard', 'Grid', '网格'], ['zoom-fit', 'Fit', '适应窗口'],
+    ]) add('button', source, expected, id('media-' + mode), toolbar);
+    for (const word of ['Name', 'Status', 'Type', 'Error', 'builtin', 'Default', 'Annotate', 'Pan', 'Grid', 'Fit']) {
+        add('span', word, word);
+    }
+    const schema = el('select', undefined, schemaAttrs('prop'), el('form'));
+    add('option', 'Select an option...', '选择选项…', { value: '', disabled: '' }, schema);
+    add('option', 'Open', 'Open', { value: 'open' }, schema);
+    const projects = el('select', undefined, id('project-customizations-workspace-filter'));
+    add('option', 'All Workspaces', '所有工作区', { value: 'all' }, projects);
+    add('option', 'All Workspaces', 'All Workspaces', { value: 'All Workspaces' }, projects);
+    add('option', 'Settings', 'Settings', { value: 'Settings' }, projects);
+    function logPanel(raw) {
+        const logs = row('sidecar-logs-content');
+        const memoizedProps = { sidecarId: 'demo', subscribeToLogs: () => {}, selectedLogFile: '' };
+        logs.__reactFiber$mock = { return: { memoizedProps, memoizedState: { memoizedState: raw } } };
+        return logs;
+    }
+    const logClass = { class: 'whitespace-pre-wrap select-text' };
+    const empty = add('pre', 'No logs available.', '暂无日志。', logClass, logPanel(''));
+    add('pre', 'No logs available.', 'No logs available.', logClass, logPanel('No logs available.'));
+    add('pre', 'No logs available.', 'No logs available.', logClass, row('sidecar-logs-content'));
+    add('pre', 'No logs available.', 'No logs available.', logClass);
+    add('pre', 'Error while running command', 'Error while running command', logClass, row('sidecar-logs-content'));
+    const dispose = installZhCnPreload(f.win, { executeInMainWorld({ func, args }) {
+        const saved = globalThis.document;
+        globalThis.document = f.doc;
+        try { return func(...args); }
+        finally { globalThis.document = saved; }
+    } });
+    while (f.veiled()) await delay(1);
+    f.check();
+    empty.firstChild.data = 'Open';
+    await delay(5);
+    assert.equal(empty.textContent, 'Open');
+    dispose();
+}
+
+async function coreCopy() {
+    const f = slotFixture();
+    for (const [source, expected] of [
+        ['Invalid tool call', '工具调用无效'],
+        ['Error editing file', '编辑文件时出错'],
+        ['Error viewing file', '查看文件时出错'],
+        ['Error editing notebook', '编辑笔记本时出错'],
+        ['Error reading notebook', '读取笔记本时出错'],
+        ['Error during tool execution', '执行工具时出错'],
+        ['Error while searching', '搜索时出错'],
+        ['Error while searching filesystem', '搜索文件系统时出错'],
+        ['Error while running command', '运行命令时出错'],
+        ['Error while semantic searching', '语义搜索时出错'],
+        ['Error while analyzing directory', '分析目录时出错'],
+        ['Error while searching the web', '搜索网页时出错'],
+        ['Error while running MCP tool', '运行 MCP 工具时出错'],
+        ['Error sending termination request to command', '向命令发送终止请求时出错'],
+        ['Error sending input to command', '向命令发送输入时出错'],
+        ['Failed to execute notebook', '执行笔记本失败'],
+        ['Failed to create new workspace', '创建工作区失败'],
+        ['Allowed in this conversation', '已在此对话中允许'],
+        ['Failed to mark as unread conversation', '未能将对话标记为未读'],
+        ['Failed to set permissions for conversation', '设置对话权限失败'],
+        ['Run commands in sandbox; ask before sensitive operations.', '在沙盒中运行命令，执行敏感操作前先征求确认。'],
+        ['Allow stays disabled until the host verifies this app. You can wait, retry, or deny.',
+            '主机验证此应用之前，无法点击“允许”。您可以等待、重试或拒绝。'],
+        ['Couldn’t verify this app with the host. Allow stays disabled — retry or deny.', '主机无法验证此应用。“允许”仍不可用，请重试或拒绝。'],
+        ['Couldn’t verify this app with the host. Allow stays disabled — deny this request.', '主机无法验证此应用。“允许”仍不可用，请拒绝此请求。'],
+        ['Enter your server hostname to continue to OAuth sign-in.', '请输入服务器主机名以继续 OAuth 登录。'],
+        ['Waiting to confirm a sensitive action', '正在等待确认敏感操作'],
+        ['Window title matches a privacy rule', '窗口标题匹配隐私规则'],
+        ['No matching hosts', '没有匹配的主机'], ['No matching projects', '没有匹配的项目'],
+        ['Base branch for new worktree', '新工作树的基准分支'],
+        ['This file type is not currently supported in remote mode', '远程模式暂不支持此文件类型'],
+        ['1 line above hidden', '上方已隐藏 1 行'], ['31 lines above hidden', '上方已隐藏 31 行'],
+        ['Message queued. Sends after background work finishes. Actions available: Send Now, Edit, Delete.',
+            '消息已排队，将在后台工作完成后发送。可立即发送、编辑或删除。'],
+        ['Message queued. Sends after agent finishes working. Actions available: Send Now, Edit, Delete.',
+            '消息已排队，将在智能体完成工作后发送。可立即发送、编辑或删除。'],
+        ['Agent finished. Queued messages send after background work finishes.', '智能体已完成任务。后台工作结束后将发送排队消息。'],
+        ['No mic audio detected. Switch microphone.', '未检测到麦克风音频，请切换麦克风。'],
+        ['Allow microphone access to start Voice', '请允许访问麦克风以启动语音模式'],
+        ['Your sign-in session expired. Sign in again to use voice dictation.', '登录会话已过期，请重新登录以使用语音听写。'],
+        ['Daily voice dictation limit reached. Try again later.', '已达到每日语音听写上限，请稍后重试。'],
+        ['Voice dictation is temporarily busy or another session is active. Close other dictation sessions or try again in a moment.',
+            '语音听写暂时繁忙或另有会话正在使用。请关闭其他听写会话或稍后重试。'],
+        ['Voice dictation is unavailable right now. Check your permissions or try again later.', '语音听写当前不可用，请检查权限或稍后重试。'],
+        ['Voice dictation timed out. Please try again.', '语音听写超时，请重试。'],
+        ['Voice dictation lost connection. Check your network and try again.', '语音听写连接中断，请检查网络后重试。'],
+        ['Mute mic', '将麦克风静音'], ['Unmute mic', '取消麦克风静音'],
+        ['The browser view is not available for this conversation', '此对话无法使用浏览器视图'],
+        ['The environment is not running', '环境未运行'],
+        ['The browser has not started yet', '浏览器尚未启动'],
+        ['Control went back to the agent: no input for two minutes.', '两分钟内没有输入，控制权已交还智能体。'],
+        ['Control went back to the agent: the time limit was reached.', '已达到时间上限，控制权已交还智能体。'],
+        ['Someone else is controlling this tab.', '其他人正在控制此标签页。'],
+        ['The tab was closed.', '标签页已关闭。'], ['Controlled elsewhere', '正在由其他人控制'],
+        ['Agent paused — interact directly with the browser tab, then click Resume when done.',
+            '智能体已暂停。请直接操作浏览器标签页，完成后点击“继续”。'],
+        ["We couldn't load your available plans. Please try again.", '无法加载可用套餐，请重试。'],
+        ['Continue with SSO', '通过单点登录继续'], ['Custom schedule', '自定义日程'],
+        ['Choose whether to be notified when the agent needs your attention or completes a task.',
+            '选择是否在智能体需要您处理或完成任务时收到通知。'],
+    ]) f.add('span', source, expected);
+    const dispose = installZhCnPreload(f.win);
+    while (f.veiled()) await delay(1);
+    f.check();
+    dispose();
+}
+
+async function coreTemplates() {
+    const f = slotFixture();
+    const queue = 'Waiting on 1 subagent and 3 background tasks: read, open, +1 more';
+    const translated = '正在等待 1 个子智能体和 3 个后台任务：read, open，另有 1 项';
+    const status = f.add('span', queue, translated, { ...f.id('queued-messages-status'), title: queue });
+    f.add('span', 'Waiting on 1 background task: Settings', '正在等待 1 个后台任务：Settings', f.id('queued-messages-status'));
+    f.add('span', 'Waiting on background work', '正在等待后台工作完成', f.id('queued-messages-status'));
+    f.add('span', 'Waiting for 30s timer, 12s left', '正在等待 30 秒计时器，还剩 12 秒', f.id('idle-status-text'));
+    f.add('span', 'Waiting for timer, 3m left', '正在等待计时器，还剩 3 分钟', f.id('idle-status-text'));
+    // Independent inputs include colliding user names and non-uniform counts.
+    for (const [source, expected] of [
+        ['Waiting for 17 timers', '正在等待 17 个计时器'],
+        ['Waiting on 5 subagents', '正在等待 5 个子智能体'],
+        ['Waiting for 2.5s', '正在等待 2.5 秒'], ['Waiting for timer', '正在等待计时器'],
+        ['No messages in last 50 steps, load older, showing 3 of 41', '最近 50 步中没有消息，加载更早的消息，当前显示 3/41'],
+        ['Error while running read', '运行 read 时出错'], ['Scroll to Bottom (7 unread)', '滚动到底部（7 条未读）'],
+        ['Proceed with implementation plan and 1 comment', '按照实施计划及 1 条评论继续执行'],
+        ['0s left', '还剩 0 秒'], ['3d 1h 7m left', '还剩 3 天 1 小时 7 分钟'],
+        ['4h 13m left', '还剩 4 小时 13 分钟'], ['11h left', '还剩 11 小时'], ['29m left', '还剩 29 分钟'],
+        ['Failed to send interaction: offline', '发送交互请求失败：offline'],
+        ['Unnamed skill 7', '未命名技能 7'], ['4 MCP servers failed to start', '4 个 MCP 服务器启动失败'],
+        ['1 tool · sign in for more', '1 个工具 · 登录以使用更多工具'],
+        ['5 skills uploaded to Remote', '已将 5 个技能上传到远程环境'],
+        ['Trust folders in review', '信任 review 中的文件夹'], ['Trust folders in rules?', '信任 rules 中的文件夹？'],
+        ['If local is a Cloudtop, open it in', '如果 local 是 Cloudtop，请在以下位置打开'],
+        ["Couldn't switch to feature/open: offline", '无法切换到 feature/open，原因是 offline'],
+        ['Branch review no longer exists', '分支 review 已不存在'],
+        ["Couldn't save base branch: offline", '无法保存基准分支，原因是 offline'],
+        ['Declined invite to Admin', '已拒绝加入 Admin 的邀请'], ['6 project invitations', '6 份项目邀请'],
+        ['Resolved "plan"', '已解决“plan”'], ['Snoozed "Open"', '已暂缓“Open”'],
+        ['Added settings to sidebar', '已将 settings 添加到侧边栏'],
+        ['Hidden model from sidebar', '已从侧边栏隐藏 model'],
+        ['Added 5 team agents to sidebar', '已将 5 个团队智能体添加到侧边栏'],
+        ['Hidden 4 team agents from sidebar', '已从侧边栏隐藏 4 个团队智能体'],
+        ['3 new agents available', '有 3 个新智能体可用'], ['9 new team agents available', '有 9 个新团队智能体可用'],
+        ['1 item could not be stopped: busy', '有 1 项无法停止：busy'],
+        ['Example could not be stopped: Example', '无法停止 Example，原因是 Example'],
+        ["Auto needs the terminal sandbox, which isn't available on this host.", '自动模式需要终端沙盒，此主机不支持该功能。'],
+        ["Default and Auto need the terminal sandbox, which isn't available on this host.", '默认和自动模式需要终端沙盒，此主机不支持该功能。'],
+        ["Open couldn't save this choice. Choose an option below instead.", 'Open 未能保存此次选择。请改选下方的选项。'],
+        ["Admin couldn't save this change. Try again.", 'Admin 未能保存此次更改。请重试。'],
+        ['Showing latest 30 computer steps', '正在显示最近 30 个计算机操作步骤'],
+        ['Enter credentials directly in browser, then reply in chat.', '请直接在 browser 中输入凭据，然后在聊天中回复。'],
+        ['1 computer step', '1 个计算机操作步骤'], ['5 browser steps', '5 个浏览器步骤'],
+        ['Select at least 3 items', '请至少选择 3 项'], ['Select at most 7 items', '请最多选择 7 项'],
+        ['9 background tasks', '9 个后台任务'], ['Agent finished: Read', '智能体已完成任务：Read'],
+        ['Message queued. 8 messages in queue. Sends after background work finishes. Actions available: Send Now, Edit, Delete.',
+            '消息已排队。队列中有 8 条消息，将在后台工作完成后发送。可立即发送、编辑或删除。'],
+        ['Message queued. 4 messages in queue. Sends after agent finishes working. Actions available: Send Now, Edit, Delete.',
+            '消息已排队。队列中有 4 条消息，将在智能体完成工作后发送。可立即发送、编辑或删除。'],
+    ]) f.add('span', source, expected);
+    const dispose = installZhCnPreload(f.win);
+    while (f.veiled()) await delay(1);
+    f.check();
+    assert.equal(status.getAttribute('title'), translated);
+    dispose();
+}
+
+async function notifications() {
+    const payload = Object.freeze({ type: 'request_action', cascadeId: 'plan', workspaceUri: 'local' });
+    for (const [title, translated, body, expected] of [
+        ['The agent has questions for you:', '智能体有几个问题想问您：', 'Click to respond to the questions.', '点击回答这些问题。'],
+        ['The agent has a question for you:', '智能体有个问题想问您：', 'Click to respond to the question.', '点击回答这个问题。'],
+        ['The agent has a question for you:', '智能体有个问题想问您：', 'Delete', 'Delete'],
+        ['Action requires your attention', '有操作需要您处理', 'The agent is waiting for your input.', '智能体正在等待您输入。'],
+        ['Requesting your permission:', '正在请求您的许可：', 'Settings', 'Settings'],
+        ['Requesting your permission to open site:', '正在请求您允许打开网站：', 'local', 'local'],
+        ['Requesting your permission to download from:', '正在请求您允许从以下位置下载：', 'open', 'open'],
+        ['Requesting your permission in Terminal:', '正在请求您授权在终端中执行操作：', 'Command: help', '命令：help'],
+        ['Requesting your permission to open URL:', '正在请求您允许打开 URL：', 'URL: https://example.org', 'URL: https://example.org'],
+        ['Antigravity', 'Antigravity', 'Agent finished: read', '智能体已完成任务：read'],
+        ['Antigravity', 'Antigravity', 'Agent finished', '智能体已完成任务'],
+    ]) {
+        const id = title === 'Antigravity' ? 'agent-finished-plan-3' : '2plan';
+        const options = Object.freeze({ id, title, body, payload, silent: true });
+        const result = localizeHubNotification(options);
+        assert.deepEqual(result, { ...options, title: translated, body: expected });
+        assert.equal(result.payload, payload);
+    }
+    const unrelated = { id: 'other', title: 'Open', body: 'Agent finished: plan', payload };
+    assert.equal(localizeHubNotification(unrelated), unrelated);
+}
+
+
+function mentionFixture() {
+    const f = slotFixture();
+    const { element: el, id } = f;
+    const menu = el('div', undefined, { 'data-mention-menu': '', role: 'listbox', 'aria-label': 'Mentions' });
+    const list = el('div', undefined, {}, menu);
+    function option(name, description, { category = false, dir = 'auto' } = {}) {
+        const item = el('div', undefined, { role: 'option' }, list);
+        const row = el('div', undefined, category ? id('menu-category-row') : {}, item);
+        const label = el('span', undefined, id('menu-option-label'), row);
+        const inner = el('span', name, {}, label);
+        const detail = el('span', undefined, { ...id('menu-option-description'), dir }, row);
+        const body = el('span', description, {}, detail);
+        return { row, label, inner, detail, body };
+    }
+    return { ...f, list, option };
+}
+
+async function slashCommands() {
+    const { win, option, element: el, id, veiled } = mentionFixture();
+    const commands = JSON.parse(fs.readFileSync(0, 'utf8'));
+    const rows = commands.map(([name, en, zh]) => ({ name, en, zh, ...option(name, en) }));
+    const help = option('help', '');
+    const plan = rows.find(row => row.name === 'plan');
+    const schedule = rows.find(row => row.name === 'schedule');
+    const dispose = installZhCnPreload(win);
+    while (veiled()) await delay(1);
+    for (const { name, zh, label, detail } of rows) {
+        assert.equal(label.textContent, name, name);
+        assert.equal(detail.textContent, zh, name);
+    }
+    assert.notEqual(schedule.label.textContent, plan.label.textContent);
+    assert.equal(help.label.textContent, 'help');
+    assert.equal(help.detail.textContent, '');
+
+    // React can reuse the same row for a workflow with a different name.
+    schedule.inner.firstChild.data = 'custom';
+    plan.inner.firstChild.remove();
+    const mark = el('span', 'plan', id('fuzzy-match-highlight'), plan.inner);
+    await delay(5);
+    assert.equal(schedule.detail.textContent, schedule.en);
+    assert.equal(mark.textContent, 'plan');
+    assert.equal(plan.detail.textContent, plan.zh);
+    schedule.inner.textContent = 'schedule';
+    await delay(5);
+    assert.equal(schedule.detail.textContent, schedule.zh);
+    dispose();
+}
+
+async function mentionMenu() {
+    const { win, option, list, element: el, text, id, add, data, check, veiled } = mentionFixture();
+    add('div', 'Recent Files', '最近文件', id('menu-section-header'), list);
+    const category = option('Conversations', 'Search conversations', { category: true });
+    const file = option('open', 'rules', { dir: 'rtl' });
+    const symbol = option('browser', undefined, { dir: 'rtl' });
+    symbol.body.setAttribute('dir', 'ltr');
+    data('span', 'plan', {}, symbol.body);
+    data('span', 'plugin', id('menu-option-trailing-label'), file.row);
+    file.label.setAttribute('title', 'open');
+    const matches = option(undefined, undefined);
+    data('span', 'goal', id('fuzzy-match-highlight'), matches.inner);
+    text('-', matches.inner);
+    data('span', 'plan', id('fuzzy-match-highlight'), matches.inner);
+    const source = 'Plan carefully before executing a task.';
+    const split = option('plan', undefined);
+    const highlight = el('span', 'Plan', id('fuzzy-match-highlight'), split.body);
+    text(source.slice(4), split.body);
+    const whole = option('plan', undefined);
+    data('span', source, id('fuzzy-match-highlight'), whole.body);
+    const custom = [['automation', 'New Conversation'], ['plugin', '5m ago'], ['swarm', 'Rules'],
+        ['goal', 'Settings'], ['plan', source.toLowerCase()], ['custom', source]];
+    const items = custom.map(([name, description]) => option(name, description));
+    const otherMenu = el('div', undefined, { role: 'listbox' });
+    const outside = add('span', 'Browser', '浏览器', id('menu-option-label'), otherMenu);
+    const dispose = installZhCnPreload(win);
+    while (veiled()) await delay(1);
+    check();
+    assert.equal(category.label.textContent, '对话');
+    assert.equal(category.detail.textContent, '搜索对话');
+    assert.equal(file.label.textContent, 'open');
+    assert.equal(file.label.getAttribute('title'), 'open');
+    assert.equal(file.detail.textContent, 'rules');
+    assert.equal(symbol.label.textContent, 'browser');
+    assert.equal(matches.label.textContent, 'goal-plan');
+    assert.equal(highlight.textContent, 'Plan');
+    assert.equal(split.detail.textContent, source);
+    assert.deepEqual(items.map(({ label, detail }) => [label.textContent, detail.textContent]), custom);
+    otherMenu.setAttribute('data-mention-menu', '');
+    category.row.setAttribute('data-testid', 'result');
+    file.inner.firstChild.data = 'schedule';
+    file.body.firstChild.data = 'plan';
+    await delay(5);
+    assert.equal(outside.textContent, 'Browser');
+    assert.equal(category.label.textContent, 'Conversations');
+    assert.equal(category.detail.textContent, 'Search conversations');
+    assert.equal(file.label.textContent, 'schedule');
+    assert.equal(file.detail.textContent, 'plan');
+    dispose();
+}
+
+async function fileBreadcrumbs() {
+    const { win, element: el, text, add, check, veiled } = slotFixture();
+    function header(label, names) {
+        const nav = el('nav', undefined, { 'aria-label': label });
+        const scroll = el('div', undefined, {}, nav);
+        const buttons = names.map((name, i) => {
+            if (i) el('span', '›', {}, scroll);
+            const segment = el('div', undefined, { 'data-uri': 'file:///' + names.slice(0, i + 1).join('/') }, scroll);
+            const button = el('button', undefined, { type: 'button', title: name }, segment);
+            if (i === names.length - 1) el('div', undefined, { class: 'shrink-0' }, button);
+            text(name, button);
+            return button;
+        });
+        add('button', 'Rules', '规则', {}, nav);
+        return { nav, names, buttons };
+    }
+    const file = header('File path breadcrumbs', ['<USER_HOME>', '.gemini', 'config', 'rules', 'codex-commander.md']);
+    const folder = header('文件路径导航', ['rules', 'plan', 'open']);
+    for (const [en, zh] of Object.entries({ Goal: '目标', Schedule: '计划', Plan: '计划', Browser: '浏览器', Rules: '规则' })) {
+        add('button', en, zh);
+    }
+    add('button', 'Plan', '计划', { type: 'button' }, el('div', undefined, { 'data-uri': 'file:///other' }));
+    const otherNav = el('nav', undefined, { 'aria-label': 'Projects' });
+    add('button', 'Rules', '规则', { type: 'button' }, el('div', undefined, { 'data-uri': 'file:///rules' }, otherNav));
+    const lateSegment = el('div', undefined, {}, file.nav);
+    const lateButton = add('button', 'open', '打开', { type: 'button', title: 'open' }, lateSegment);
+    const dispose = installZhCnPreload(win);
+    while (veiled()) await delay(1);
+    check();
+    assert.equal(file.nav.getAttribute('aria-label'), '文件路径导航');
+    for (const { names, buttons } of [file, folder]) {
+        assert.deepEqual(buttons.map(button => button.textContent), names);
+        assert.deepEqual(buttons.map(button => button.getAttribute('title')), names);
+    }
+    file.nav.setAttribute('aria-label', '文件路径面包屑');
+    lateSegment.setAttribute('data-uri', 'file:///open');
+    const active = file.buttons.at(-1);
+    active.lastChild.data = 'open';
+    active.setAttribute('title', 'plan');
+    await delay(5);
+    assert.equal(lateButton.textContent, 'open');
+    assert.equal(lateButton.getAttribute('title'), 'open');
+    assert.equal(active.textContent, 'open');
+    assert.equal(active.getAttribute('title'), 'plan');
+    active.lastChild.remove();
+    const nested = el('span', 'rules', { title: 'Rules' }, active);
+    await delay(5);
+    assert.equal(active.textContent, 'rules');
+    assert.equal(nested.getAttribute('title'), 'Rules');
+    dispose();
 }
 
 async function permissionLabels() {

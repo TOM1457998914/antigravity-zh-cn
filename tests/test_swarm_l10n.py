@@ -1,0 +1,51 @@
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from antigravity_zh_cn.hub_corpus import DICT_DIR
+from antigravity_zh_cn.js_check import find_runtime, parse, run_node
+from antigravity_zh_cn.main_patches import compile_swarm
+
+
+def test_swarm_manifest_and_factory_anchors():
+    manifest = json.loads((DICT_DIR / 'swarm_assets.json').read_bytes())
+    templates = json.loads((DICT_DIR / 'swarm_templates.json').read_bytes())
+    assert set(manifest) == {'index.html', 'hive.js', 'app.js', 'narrator_bootstrap.js'}
+    assert {edit[1] for asset in manifest.values() for edit in asset['edits']} == {
+        'html-lang', *(f'EXA-{n:04}' for n in range(593, 787)),
+    }
+    assert [entry['id'] for entry in templates] == [f'TEM-{n:04}' for n in range(95, 99)]
+    manifest['app.js']['edits'].extend(
+        [entry['offset'], entry['id'], entry['source'], entry['replacement']] for entry in templates
+    )
+    # When the checked-in factory fingerprints are available locally, verify
+    # every slot against the actual vendor asset without running the sidecar.
+    root = Path.home() / '.gemini/antigravity/builtin/plugins/swarm/sidecars/swarm_board'
+    for name, asset in manifest.items():
+        raw = (root / name).read_bytes() if (root / name).is_file() else None
+        if raw is not None:
+            assert hashlib.sha256(raw).hexdigest() == asset['sha256']
+            assert len(raw) == asset['size']
+        end = 0
+        patched = bytearray()
+        for offset, key, source, target in sorted(asset['edits']):
+            encoded = source.encode()
+            assert end <= offset and offset + len(encoded) <= asset['size'], key
+            if raw is not None:
+                assert raw[offset:offset + len(encoded)] == encoded, key
+                patched.extend(raw[end:offset])
+                patched.extend(target.encode())
+            end = offset + len(encoded)
+        if raw is not None and name.endswith('.js'):
+            parse(bytes(patched) + raw[end:], name)
+
+
+def test_swarm_proxy_and_export_v8():
+    runtime = find_runtime()
+    assert runtime is not None, 'Node is required for the offline Swarm replay'
+    payload = {'proxy': compile_swarm(), 'templates': json.loads((DICT_DIR / 'swarm_templates.json').read_bytes())}
+    result = run_node(runtime, [str(Path(__file__).with_name('swarm_proxy_harness.cjs'))],
+                      input=json.dumps(payload).encode(), timeout=10)
+    assert result.returncode == 0, result.stderr.decode(errors='replace')

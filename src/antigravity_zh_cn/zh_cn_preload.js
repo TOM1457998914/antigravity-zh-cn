@@ -3,15 +3,73 @@
 // Replaced at build time. The source module can also be used with a test dictionary.
 const bundled = /* HUB_DICTIONARY */ { exact: {}, templates: [] };
 const active = new WeakSet();
-const attributes = ['placeholder', 'title', 'data-tooltip', 'aria-label'];
+const attributes = ['placeholder', 'title', 'data-tooltip', 'aria-label', 'alt'];
+const breadcrumbLabels = new Set(['File path breadcrumbs', '文件路径面包屑', '文件路径导航']);
+const fixedAuditAttributes = new Map();
+const dynamicAuditAttributes = [];
+const auditScopeClasses = new Set();
+for (const { attr, en, zh, scopes, pattern, format } of bundled.attributes ?? []) {
+    for (const { classes, ancestorClass } of scopes) {
+        for (const name of classes ?? []) auditScopeClasses.add(name);
+        if (ancestorClass) auditScopeClasses.add(ancestorClass);
+    }
+    if (pattern) {
+        dynamicAuditAttributes.push({ match: new RegExp(pattern, 'u'), zh, scopes, format });
+    } else {
+        const key = attr + '\0' + en;
+        const rules = fixedAuditAttributes.get(key) ?? [];
+        rules.push({ zh, scopes });
+        fixedAuditAttributes.set(key, rules);
+    }
+}
+
+function matchesAuditScope(element, scope) {
+    const testId = element.getAttribute('data-testid') ?? '';
+    const classes = element.getAttribute('class')?.split(/\s+/) ?? [];
+    return (!scope.tag || element.localName === scope.tag) &&
+        (!scope.testId || testId === scope.testId) &&
+        (!scope.testIdPrefix || testId.startsWith(scope.testIdPrefix)) &&
+        (!scope.idPrefix || element.getAttribute('id')?.startsWith(scope.idPrefix)) &&
+        (!scope.role || element.getAttribute('role') === scope.role) &&
+        (!scope.viewBox || element.getAttribute('viewBox') === scope.viewBox) &&
+        (!scope.dataPage || element.hasAttribute('data-page')) &&
+        (!scope.classes || scope.classes.every(name => classes.includes(name))) &&
+        (!scope.ancestorTestId || element.parentElement?.closest('[data-testid="' + scope.ancestorTestId + '"]')) &&
+        (!scope.ancestorClass || element.parentElement?.closest('.' + scope.ancestorClass)) &&
+        (!scope.ancestorTag || element.parentElement?.closest(scope.ancestorTag));
+}
+
+// The bridge returns a boolean. The committed value and React component source
+// stay in the page, including when the label contains an account or path.
+function hasAuditAttributeOwner(attribute, index, anchor) {
+    const element = document.querySelectorAll('[' + attribute + ']')[index];
+    if (!element) return false;
+    const keys = Object.keys(element);
+    const props = keys.find(key => key.startsWith('__reactProps$'));
+    const host = keys.find(key => key.startsWith('__reactFiber$'));
+    if (!host || !props || element[props]?.[attribute] !== element.getAttribute(attribute)) return false;
+    for (let fiber = element[host]?.return; fiber; fiber = fiber.return) {
+        const type = fiber.type;
+        if (typeof type === 'function' && Function.prototype.toString.call(type).includes(anchor)) return true;
+    }
+    return false;
+}
+
+function auditPlanLabel(details, action) {
+    const parts = details.split(' · ').filter(Boolean).map(part =>
+        part.replace(/^(\d+)\/(\d+) steps$/, '计划共 $2 步，已完成 $1 步')
+            .replace(/^(\d+) failed$/, '$1 步失败').replace(/^(\d+) skipped$/, '$1 步已跳过'));
+    return parts.length ? parts.join('，') + '。' + action : action;
+}
 const slotAttributes = ['data-testid', 'data-slot', 'class', 'role', 'id', 'data-model-label', 'data-model-name',
-    'data-project-name', 'data-file-path', 'data-git-branch', 'data-quotable', 'data-line-number',
-    'data-select-popup', 'data-base-ui-portal', 'data-find-ignore', 'contenteditable', 'data-tooltip-id', 'href', 'tabindex'];
+    'data-project-name', 'data-file-path', 'data-uri', 'data-mention-menu', 'data-git-branch', 'data-quotable', 'data-line-number',
+    'data-select-popup', 'data-base-ui-portal', 'data-find-ignore', 'contenteditable', 'data-tooltip-id', 'href', 'tabindex',
+    'data-tab-id', 'data-value', 'type', 'data-page', 'viewBox'];
 const selectionAttributes = ['aria-controls', 'aria-expanded'];
 // Ignore unrelated animation and layout class changes.
-const slotClass = /^(?:agy-|settings-|monaco-editor|cm-editor|xterm|shiki|prism-code|language-|diff-|code-line|markdown-|pdf-toolbar|rounded|bg-muted|uppercase|tracking-wide|text-foreground|text-muted-foreground|truncate|opacity-70|text-ellipsis|font-medium|select-none)/;
+const slotClass = /^(?:agy-|settings-|monaco-editor|cm-editor|xterm|shiki|prism-code|language-|diff-|code-line|markdown-|pdf-toolbar|rounded|bg-muted|uppercase|tracking-wide|text-foreground|text-muted-foreground|truncate|opacity-70|text-ellipsis|font-medium|select-none|font-mono|font-semibold|inline-block|text-left|flex-shrink-0|shrink-0|text-compact|mr-px|mt-px|ml-px|ml-4|opacity-50|!ring-0|!rounded|!placeholder:)/;
 function slotClasses(value) {
-    return (value ?? '').split(/\s+/).filter(name => slotClass.test(name)).join(' ');
+    return (value ?? '').split(/\s+/).filter(name => slotClass.test(name) || auditScopeClasses.has(name)).join(' ');
 }
 const isolated = [
     'script', 'style', 'noscript', 'template', 'svg', '.monaco-editor', '.cm-editor',
@@ -32,12 +90,111 @@ const isolated = [
     '[data-testid="coordinator-card-title"]', '[data-testid="conversation-hover-card-machine-name"]',
     // These slots render names from files, automations, and the voice catalog.
     '[data-testid="file-title-name"]', '[data-testid="automation-name"]',
+    '[data-testid="sidebar-agent-hover-card-title"]',
     '[data-testid="voice-picker-name"]', '[data-testid="webview-download-filename"]',
     '[data-file-path]', '[data-git-branch]', '[data-model-name]',
 ].join(',');
+
+// The same title can appear on both the tab button and its inner div. Only
+// built-in tab IDs have fixed titles. Review tooltips can contain user input.
+const systemTabs = new Map([
+    ['overview', 'Overview'], ['fileExplorer', 'Files'], ['review', 'Review'],
+    ['terminal', 'Terminal'], ['file__empty', 'Open File'],
+]);
+
+function schemaField(element) {
+    // TId renders RId/SId inputs and PId selects from the same property schema.
+    const classes = (element.getAttribute('class') ?? '').split(/\s+/);
+    return element.hasAttribute('id') && classes.includes('!rounded') && classes.includes('!ring-0') &&
+        classes.includes('!placeholder:text-placeholder') && !!element.closest('form');
+}
+
+function dataPlaceholder(element, value) {
+    if (element.localName !== 'input') return false;
+    switch (element.getAttribute('data-testid')) {
+        case 'mcp-config-variable-input':
+            return !(value === 'Enter value' && element.getAttribute('type') === 'password');
+        case 'declared-permissions-arg-input': return true;
+        default: return schemaField(element);
+    }
+}
+
+// Match the leaf, never an entire row. Shared by text and title routing so a
+// re-render or an independent attribute mutation cannot expose a name.
+function dataLabel(element, value, title = false) {
+    const tag = element.localName;
+    const id = element.getAttribute('data-testid');
+    const parent = element.parentElement;
+    const parentId = parent?.getAttribute('data-testid');
+    const has = selector => element.closest(selector) === element;
+    if (tag === 'strong') return !!element.closest('[data-testid="delete-skill-modal"]');
+    if (tag === 'button') {
+        if (id === 'running-group-title') return value !== 'Other conversation';
+        if (title && element.hasAttribute('data-tab-id')) {
+            return systemTabs.get(element.getAttribute('data-tab-id')) !== value;
+        }
+        // The tool toggle is nested in its own tooltip trigger. Enable/Disable,
+        // configure and restart buttons alongside it are ordinary UI.
+        return parent?.getAttribute('data-tooltip-id')?.startsWith('tool-') &&
+            element.hasAttribute('aria-pressed') && !!element.closest('[data-testid="mcp-server-row"]');
+    }
+    if (tag !== 'span' && tag !== 'div') return false;
+    if (!element.getAttribute('class')) return false;
+    if (tag === 'div') {
+        if (parent?.localName === 'button' && has('.agy-aux-tab-title')) {
+            return systemTabs.get(parent.getAttribute('data-tab-id')) !== value;
+        }
+        if (!has('.truncate')) return false;
+        if (element.previousElementSibling?.getAttribute('data-testid') === 'file-tree-node-icon' &&
+            element.closest('[role="treeitem"]')) return true;
+        return has('.text-foreground') && !!element.closest('[data-testid="composer-connector-row"]');
+    }
+    if (has('.truncate')) {
+        if (parent?.localName === 'button' && parentId?.startsWith('new-tab-result-')) {
+            const key = parentId.slice('new-tab-result-'.length);
+            return !key.startsWith('action__') && !(key.startsWith('tab__') && systemTabs.get(key.slice(5)) === value);
+        }
+        if (has('.font-semibold') && element.closest('[data-testid="artifact-editor-header"]')) return true;
+        if (has('.font-medium') && element.closest('[data-testid="chat-composer-attachments"],[data-testid="computer-app-policy"]')) return true;
+        if (element.closest('[data-testid="new-team-agents-list"]') && !element.closest('button')) return true;
+        if (has('.inline-block.text-left') && element.closest('[data-testid^="conversation-row-"]')) {
+            return value !== 'Untitled Conversation';
+        }
+        if (has('.text-foreground') && element.closest('[data-testid="running-row"]')) return value !== 'Terminal';
+        if (has('.font-medium') && element.closest('[data-testid="running-group"]') &&
+            !element.closest('[data-testid="running-row"]')) return value !== 'No conversation';
+        if (!id && has('.select-none') && element.closest('[data-testid="branch-pill-trigger"]')) {
+            return value !== 'Repo default' && !/^Detached at [\da-f]{7}$/i.test(value);
+        }
+        if (element.closest('[data-testid="selected-agent-chip"],[data-testid="project-selector-github-repo-item"]')) return true;
+        if (element.hasAttribute('title') && element.closest('[data-testid="ssh-host-project-item"]')) return true;
+    }
+    if (has('.font-mono')) {
+        if (has('.font-medium') && element.closest('[data-testid="lsp-peek-references-panel"]')) return true;
+        if (has('.text-compact.mt-px.ml-px') && (has('.mr-px') || has('.truncate.text-muted-foreground')) &&
+            element.closest('[data-testid="run-command-step"]')) {
+            return value !== 'terminal';
+        }
+        const option = element.closest('[data-testid="cloud-trigger-editor-identity-option"],[data-testid="new-sidecar-cloud-identity-option"]');
+        if (option?.getAttribute('data-value') === value) return true;
+    }
+    if (has('.ml-4.opacity-50') && element.closest('[data-testid="title-menu-bar-option"]')) return true;
+    if (element.closest('[data-testid="mcp-server-row"]')) {
+        if (has('.font-medium.flex-shrink-0') || (has('.font-medium.shrink-0') && element.hasAttribute('title'))) {
+            return value !== 'Unnamed MCP Server';
+        }
+        if (has('.rounded-full') && parent?.closest('.flex.flex-wrap.border-t') === parent) return true;
+    }
+    return false;
+}
+
 const mixedSlots = [
     'permission-trigger-command', 'permission-download-details', 'computer-confirmation-card', 'cloud-trigger-row',
+    'menu-option-label', 'menu-option-description', 'menu-option-trailing-label',
 ].map(id => `[data-testid="${id}"]`).join(',');
+const menuLabel = '[data-testid="menu-option-label"]';
+const menuDescription = '[data-testid="menu-option-description"]';
+const registeredDescriptions = new Map(Object.entries(bundled.menuDescriptions ?? {}));
 const downloadLabels = new Map(Object.entries({
     File: '文件', From: '来源', 'Redirected from': '重定向来源', Type: '类型', 'Save to': '保存到',
 }));
@@ -55,10 +212,21 @@ const confirmationCopy = new Set([
 
 // In mixed UI/data containers, only a known label may enter translation.
 // Attribute updates have no text node and must respect the same boundary.
-function mixedSlotValue(element, value, node) {
+function mixedSlotValue(element, value, node, dictionary) {
     const root = element.closest(mixedSlots);
     if (!root) return;
     const id = root.getAttribute('data-testid');
+    if (id.startsWith('menu-option-')) {
+        if (!root.closest('[data-mention-menu]') ||
+            root.closest('[data-testid="menu-category-row"],[data-testid="menu-section-header"]')) return;
+        // TQb shares these slots with filenames, paths, plugin names and user workflows.
+        // TH's search ranges refer to the original text, even for a full-word highlight.
+        if (!node || id !== 'menu-option-description' || root.textContent !== value ||
+            root.querySelectorAll('[data-testid="fuzzy-match-highlight"]').length) return value;
+        const label = root.parentElement.querySelectorAll(menuLabel)[0];
+        if (!label || registeredDescriptions.get(label.textContent) !== value) return value;
+        return dictionary[value] ?? value;
+    }
     if (id === 'cloud-trigger-row') {
         // The compact row uses an unmarked name span. The table uses automation-name.
         if (element === root || element.closest('.text-foreground.truncate')) return value;
@@ -186,6 +354,124 @@ function splitRenderSlot(node) {
             !head.includes(first.data) || !tail.includes(last.data) || !container.closest(scope)) continue;
         // Translate only the static edges. The interpolated path or skill ID stays intact.
         return node === first ? head[1] : node === last ? tail[1] : node.data;
+    }
+}
+
+const auditCount = /^[\d][\d,.\u00a0\u202f]*$/u;
+const auditCompactCount = /^[\d][\d,.\u00a0\u202f]*[KMB]?$/iu;
+const auditPercentage = /^\d+(?:[.,]\d+)?$/u;
+const auditIcon = node => node.nodeType === 1 && ['span', 'svg'].includes(node.localName);
+const auditLines = ['line', '', 'lines', ''];
+const auditGap = [' ', ' '];
+const auditMoreLines = {
+    tag: 'button', classes: 'group relative border bg-muted overflow-hidden', // ATT-0046, ATT-0047
+    slots: [['+', '再显示 '], auditCount, [' more', ''], [' ', ' '], ['line', '行', 'lines', '行']],
+};
+const auditImageCount = {
+    tag: 'span', parentClasses: 'flex items-center gap-2',
+    slots: [auditCount, auditGap, ['image', '张图片', 'images', '张图片']],
+};
+const auditSplitRules = [
+    auditImageCount, // ATT-0043, ATT-0044 share the same markup.
+    auditMoreLines,
+    { tag: 'span', classes: 'min-w-0', slots: [ // ATT-0075
+        ['Your sign-in needs an update. ', '登录状态需要更新。请'],
+        node => node.localName === 'button' && node.getAttribute('data-testid') === 'voice-open-settings',
+        [' to use Voice.', '以使用语音功能。'],
+    ] },
+    { tag: 'div', testId: 'mention-menu-footer', slots: [ // ATT-0115
+        node => node.localName === 'kbd' && /^esc$/i.test(node.textContent),
+        { tag: 'span', text: ['to exit', ' 退出'] },
+    ] },
+    { tag: 'span', classes: 'tabular-nums text-muted-foreground', ancestor: 'sidebar-agent-hover-card-status',
+        slots: [auditCount, [' waiting', ' 项等待中']] }, // ATT-0165
+    { tag: 'span', testId: 'card-deck-counter', slots: [ // ATT-0166
+        { tag: 'span', text: ['Card ', '卡片 '] }, auditCount, [' of ', ' / '], auditCount,
+    ] },
+    { tag: 'div', classes: 'font-mono text-muted-foreground', log: 'relative max-h-[200px] break-all',
+        slots: [auditCount, auditGap, auditLines, [' above hidden', '行在上方已隐藏']] }, // ATT-0232
+    { tag: 'span', classes: 'text-sm font-normal text-muted-foreground', parentTag: 'h2',
+        slots: [['(', '（'], auditCount, [' tokens)', ' 个令牌）']] }, // ATT-0233
+    { tag: 'span', classes: 'tabular-nums text-sm text-muted-foreground', ancestor: 'composer-connectors-submenu',
+        slots: [auditCount, [' on', ' 个已开启']] }, // ATT-0234
+    { tag: 'div', classes: 'text-sm text-muted-foreground', parentClasses: 'items-baseline justify-between px-2 pt-1 pb-2',
+        slots: [auditCount, [' on for this conversation', ' 个已为本次对话开启']] }, // ATT-0235
+    { tag: 'span', classes: 'text-foreground', ancestor: 'running-selection-bar',
+        slots: [auditCount, [' selected', ' 项已选中']] }, // ATT-0275
+    { tag: 'span', classes: 'tabular-nums text-muted-foreground',
+        slots: [['(', '（'], auditCount, [' tokens)', ' 个令牌）']], optional: /^ \d+(?:\.\d+)?%$/ }, // ATT-0276
+    { tag: 'span', classes: 'tabular-nums text-muted-foreground', slots: [ // ATT-0277
+        auditCount, [' / ', ' / '], auditCount, [' tokens (', ' 个令牌（'], auditPercentage, ['%)', '%）'],
+    ] },
+    { tag: 'span', classes: 'text-muted-foreground', ancestor: 'context-usage-panel', slots: [ // ATT-0289
+        auditCompactCount, [' of', ' /'], auditGap, auditCompactCount, [' tokens', ' 个令牌'],
+    ] },
+    { tag: 'span', classes: 'ml-1 flex items-center text-sm text-gray-500',
+        slots: [auditIcon, auditCount, [' tokens', ' 个令牌']] }, // ATT-0309
+    { tag: 'span', classes: 'shrink-0 rounded-full bg-muted px-1.5 py-0.5 leading-none',
+        slots: [auditCount, auditGap, ['result', '条结果', 'results', '条结果']] }, // ATT-0310
+    { tag: 'div', classes: 'text-muted-foreground', log: 'max-h-[300px] break-words text-sm', slots: [ // ATT-0311
+        ['… (', '…（'], auditCount, auditGap, auditLines, [' above hidden)', '行在上方已隐藏）'],
+    ] },
+    { tag: 'div', parentClasses: 'ml-auto shrink-0', slots: [auditCount, [' result', ' 条结果']], plural: true }, // ATT-0312
+    { tag: 'span', parentClasses: 'ml-auto shrink-0', slots: [auditCount, [' result', ' 条结果']], plural: true, trailing: true }, // ATT-0313
+    { tag: 'span', parentClasses: 'flex items-center border-b border-border py-1.5',
+        slots: [auditCount, [' question', ' 个问题']], plural: true }, // ATT-0314
+];
+
+function hasClasses(element, classes) {
+    if (!element) return false;
+    const names = (element.getAttribute('class') ?? '').split(/\s+/);
+    return classes.split(' ').every(name => names.includes(name));
+}
+
+function auditSplitEdits(element, read, inLog) {
+    for (const rule of auditSplitRules) {
+        if (Boolean(rule.log) !== inLog || element.localName !== rule.tag ||
+            rule.testId && element.getAttribute('data-testid') !== rule.testId ||
+            rule.ancestor && !element.closest('[data-testid="' + rule.ancestor + '"]') ||
+            rule.classes && !hasClasses(element, rule.classes) ||
+            rule.parentClasses && !hasClasses(element.parentElement, rule.parentClasses) ||
+            rule.parentTag && element.parentElement?.localName !== rule.parentTag) continue;
+        if (rule.log) {
+            const pre = element.parentElement?.parentElement;
+            if (pre?.localName !== 'pre' || !hasClasses(pre, rule.log) || pre.firstChild !== element.parentElement ||
+                element.parentElement.firstChild !== element) continue;
+        }
+        const edits = new Map();
+        let node = element.firstChild;
+        let matched = true;
+        for (const slot of rule.slots) {
+            if (!node) { matched = false; break; }
+            if (slot instanceof RegExp) {
+                if (node.nodeType !== 3 || !slot.test(read(node))) { matched = false; break; }
+            } else if (typeof slot === 'function') {
+                if (!slot(node)) { matched = false; break; }
+                // Keep the keycap, control and any of their event handlers.
+            } else {
+                const text = Array.isArray(slot) ? node : node.firstChild;
+                const labels = Array.isArray(slot) ? slot : slot.text;
+                const index = labels.indexOf(read(text));
+                if (index < 0 || index % 2 || text?.nodeType !== 3 ||
+                    (!Array.isArray(slot) && (node.localName !== slot.tag || text !== node.lastChild))) {
+                    matched = false;
+                    break;
+                }
+                edits.set(text, labels[index + 1]);
+            }
+            node = node.nextSibling;
+        }
+        if (!matched) continue;
+        if (rule.plural && node?.nodeType === 3 && ['', 's'].includes(read(node))) {
+            edits.set(node, '');
+            node = node.nextSibling;
+        }
+        if (rule.trailing) {
+            if (node?.nodeType !== 3 || read(node) !== ' ') continue;
+            node = node.nextSibling;
+        }
+        if (rule.optional && node?.nodeType === 3 && (read(node) === '' || rule.optional.test(read(node)))) node = node.nextSibling;
+        if (!node) return edits;
     }
 }
 
@@ -363,8 +649,26 @@ function phase6SplitText(node) {
     }
 }
 
+const mediaLabels = new Map([
+    ['Annotate', '标注'], ['Pan', '平移'], ['Grid', '网格'], ['Fit', '适应窗口'],
+]);
 function shortProductText(element, value) {
     const id = element.getAttribute('data-testid') ?? '';
+    if (value === 'Repo default' && element.closest('[data-testid="branch-pill-trigger"]')) return '仓库默认分支';
+    if (mediaLabels.has(value) && element.localName === 'button' &&
+        element.closest('[data-testid="media-viewport-toolbar"]')) return mediaLabels.get(value);
+    if (value === 'Name' && element.localName === 'label' &&
+        element.parentElement?.querySelectorAll('[data-testid="coordinator-settings-name"],[data-testid="coordinator-name-input"],[data-testid="user-mcp-server-name"],[data-testid="new-sidecar-name"]').length) return '名称';
+    if (value === 'Type' && element.getAttribute('id') === 'cred-kind-label') return '类型';
+    if ((value === 'Status' || value === 'Type') && element.localName === 'span' &&
+        element.closest('.text-muted-foreground') === element && element.closest('[data-testid="plugin-sidecar-modal"]')) {
+        return value === 'Status' ? '状态' : '类型';
+    }
+    if (value === 'builtin' && element.closest('.rounded.font-medium.select-none') === element &&
+        element.closest('[data-testid="sidecar-row"]')) return '内置';
+    if (value === 'Error' && element.closest('.font-bold.uppercase.tracking-wider') === element &&
+        element.closest('[data-testid="sidecar-detail"]')) return '错误';
+    if (value === 'Default' && element.closest('[data-testid="permissions-selector-trigger"],[data-testid="permissions-preset-option-default"]')) return '默认';
     if (value === 'Default' && (id === 'link-context-menu-default-hint' ||
         element.closest('.uppercase.tracking-wide.rounded.bg-muted') === element ||
         (element.closest('.inline-flex.rounded-full') === element &&
@@ -486,6 +790,20 @@ function settingsNativeOption(element) {
             'p-1.5 border rounded-md text-foreground bg-muted'].includes(classes);
 }
 
+// Allow traversal to the two fixed options without opening adjacent workspace
+// names or enum values (including a value with the same display label).
+function fixedSelectSlot(element) {
+    const select = element.closest('select');
+    if (!select) return false;
+    const workspaces = select.getAttribute('data-testid') === 'project-customizations-workspace-filter';
+    if (!workspaces && !schemaField(select)) return false;
+    if (element === select) return true;
+    if (element.localName !== 'option') return false;
+    return workspaces
+        ? element.getAttribute('value') === 'all' && element.textContent === 'All Workspaces'
+        : element.getAttribute('value') === '' && element.hasAttribute('disabled') && element.textContent === 'Select an option...';
+}
+
 function settingsText(element, value) {
     const label = value.trim();
     const suffix = ' (disabled by admin)';
@@ -510,7 +828,46 @@ const durationUnits = new Map(Object.entries({
     m: '分钟', minute: '分钟', minutes: '分钟', s: '秒', second: '秒', seconds: '秒',
 }));
 
+const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const cronWeekdays = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+const cronMonths = 'january february march april may june july august september october november december'.split(' ');
+
+function cronDate(value) {
+    const text = value.toLowerCase().replace(/^on /, '');
+    if (text === 'today') return '今天';
+    if (text === 'tomorrow') return '明天';
+    if (text === 'weekdays') return '工作日';
+    if (text === 'weekends') return '周末';
+    const date = /^([a-z]+) (\d+)$/.exec(text);
+    if (date) {
+        const month = cronMonths.indexOf(date[1]) + 1;
+        return month ? `${month} 月 ${date[2]} 日` : undefined;
+    }
+    const days = text.split(/, and | and |, /).map(day => weekdays[cronWeekdays.indexOf(day.slice(0, 3))]);
+    if (days.some(day => day === undefined)) return;
+    return days.length > 1 ? days.slice(0, -1).join('、') + '和' + days.at(-1) : days[0];
+}
+
+function cronTime(value) {
+    return value.split(/, and | and |, /).map(time => {
+        const match = /^(\d{1,2})(:[0-5]\d)? (AM|PM)$/i.exec(time);
+        if (!match) return time;
+        const [, hour, minutes, period] = match;
+        const label = period.toUpperCase() === 'AM'
+            ? (hour === '12' ? '凌晨' : '上午') : (hour === '12' ? '中午' : '下午');
+        return `${label} ${hour === '12' && label === '凌晨' ? '0' : hour}${minutes ?? ' 点'}`;
+    }).join('、');
+}
+
 function translatedCapture(format, value, subject = false) {
+    if (format === 'cron-date') return cronDate(value);
+    if (format === 'cron-days') {
+        if (!value) return '';
+        const days = cronDate(value.replace(/^,? on /, ''));
+        return days ? `（${days}）` : undefined;
+    }
+    if (format === 'cron-time') return cronTime(value);
+    if (format === 'cron-suffix') return value.replace(/ · This computer$/, ' · 此计算机');
     if (format === 'model') {
         if (value === 'this model') return '此模型';
         return subject ? value + ' ' : ' ' + value;
@@ -518,7 +875,7 @@ function translatedCapture(format, value, subject = false) {
     if (format === 'detail') return value ? `：${value.slice(2)}` : '';
     if (format === 'duration') {
         if (value === '<1m') return '不到 1 分钟';
-        return Array.from(value.matchAll(/(\d+) ?([a-z]+)/g),
+        return Array.from(value.matchAll(/(\d+(?:\.\d+)?) ?([a-z]+)/g),
             ([, count, unit]) => `${count} ${durationUnits.get(unit)}`).join(' ');
     }
     if (format === 'quota-windows') {
@@ -560,6 +917,109 @@ function hasEmptyOrchestratorPicker(id) {
     for (let owner = key && slot[key]; owner; owner = owner.return) {
         if (!isPicker(owner.memoizedProps)) continue;
         return empty(owner.memoizedProps) && (!owner.alternate || empty(owner.alternate.memoizedProps));
+    }
+    return false;
+}
+
+const promptRows = '[data-testid="plugin-suggested-prompt-row"],[data-testid^="suggested-action-row-"]';
+const marketPrompts = new Map();
+const marketEmail = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/u;
+for (const entry of bundled.marketplace ?? []) {
+    const key = entry.marketplace + '/' + entry.plugin;
+    if (!marketPrompts.has(key)) marketPrompts.set(key, []);
+    marketPrompts.get(key).push(entry);
+}
+
+function marketPromptLabel(entries, value) {
+    const text = value.trim();
+    for (const { en, zh } of entries ?? []) {
+        if (en === text) return value.replace(text, () => zh);
+        if (!en.includes('<EMAIL>')) continue;
+        const [head, tail] = en.split('<EMAIL>');
+        if (!text.startsWith(head) || !text.endsWith(tail)) continue;
+        const address = text.slice(head.length, text.length - tail.length);
+        if (marketEmail.test(address)) return value.replace(text, () => zh.replace('<EMAIL>', () => address));
+    }
+    return value;
+}
+
+// Read only the committed React identity for the known prompt slots. The host
+// callbacks close over the original prompt and never read the DOM label.
+function marketPromptIdentity(testId, index, text) {
+    const rows = document.querySelectorAll(testId === 'plugin-suggested-prompt-row'
+        ? '[data-testid="plugin-suggested-prompt-row"]' : '[data-testid^="suggested-action-row-"]');
+    const row = rows[index];
+    if (!row || row.getAttribute('data-testid') !== testId) return;
+    const key = Object.keys(row).find(name => name.startsWith('__reactFiber$'));
+    if (!key) return;
+    let fiber = row[key];
+    if (testId !== 'plugin-suggested-prompt-row') {
+        const prefix = testId.slice('suggested-action-row-'.length);
+        const dismissKey = fiber.return?.key;
+        if (typeof dismissKey !== 'string' || !dismissKey.endsWith(':' + text)) return;
+        const group = dismissKey.slice(0, -text.length - 1);
+        const parts = group.split('/');
+        try {
+            if (parts.length === 2 && decodeURIComponent(parts[1]) === prefix) {
+                return { marketplace: decodeURIComponent(parts[0]), plugin: prefix };
+            }
+            if (group.startsWith('catalog:') && decodeURIComponent(group.slice(8)) === prefix) return { plugin: prefix };
+        } catch { return; }
+        return;
+    }
+    let promptProps;
+    for (; fiber; fiber = fiber.return) {
+        const props = fiber.memoizedProps;
+        if (!promptProps && Array.isArray(props?.prompts) && typeof props.pluginName === 'string' &&
+            props.prompts.some(prompt => typeof prompt === 'string' && prompt.trim() === text)) promptProps = props;
+        if (promptProps && props && Object.hasOwn(props, 'catalogId') && Object.hasOwn(props, 'installDir')) {
+            if (props.catalogId) return { plugin: props.catalogId };
+            return { name: promptProps.pluginName, prompts: promptProps.prompts };
+        }
+    }
+}
+
+function marketplaceText(doc, element, value, executeInMainWorld) {
+    const row = element.closest(promptRows);
+    if (!row) return;
+    const testId = row.getAttribute('data-testid');
+    const details = testId === 'plugin-suggested-prompt-row';
+    if (element.localName !== 'span' || (details
+        ? element.parentElement?.parentElement !== row || !element.matches('.text-foreground.min-w-0.flex-1')
+        : element.parentElement !== row || !element.matches('.text-secondary-foreground.truncate'))) return value;
+    const rows = doc.querySelectorAll(details ? '[data-testid="plugin-suggested-prompt-row"]' : '[data-testid^="suggested-action-row-"]');
+    try {
+        const identity = executeInMainWorld?.({
+            func: marketPromptIdentity, args: [testId, Array.prototype.indexOf.call(rows, row), value.trim()],
+        });
+        if (!identity) return value;
+        if (identity.marketplace) return marketPromptLabel(marketPrompts.get(identity.marketplace + '/' + identity.plugin), value);
+        for (const entries of marketPrompts.values()) {
+            if (identity.plugin === entries[0].plugin ||
+                (identity.name === entries[0].name && identity.prompts?.length === entries.length &&
+                    identity.prompts.every(prompt => typeof prompt === 'string' && marketPromptLabel(entries, prompt) !== prompt))) {
+                const result = marketPromptLabel(entries, value);
+                if (result !== value) return result;
+            }
+        }
+    } catch { /* The original display is safe on unknown Hub builds. */ }
+    return value;
+}
+
+// SBd's first state hook is the raw log. A real log containing only the
+// fallback sentence is indistinguishable from the empty state in the DOM.
+// Return only a boolean across the context bridge.
+function hasEmptySidecarLog(index) {
+    const panel = document.querySelectorAll('[data-testid="sidecar-logs-content"]')[index];
+    if (!panel) return false;
+    const key = Object.keys(panel).find(name => name.startsWith('__reactFiber$'));
+    for (let fiber = key && panel[key]; fiber; fiber = fiber.return) {
+        const props = fiber.memoizedProps;
+        if (props && Object.hasOwn(props, 'sidecarId') && Object.hasOwn(props, 'subscribeToLogs') &&
+            Object.hasOwn(props, 'selectedLogFile')) {
+            return fiber.memoizedState?.memoizedState === '' &&
+                (!fiber.alternate || fiber.alternate.memoizedState?.memoizedState === '');
+        }
     }
     return false;
 }
@@ -726,6 +1186,7 @@ function translator(dictionary, templates, translateConversationCount) {
 function createDomEngine(win, dictionary, templates, executeInMainWorld) {
     const doc = win.document;
     const translate = translator(dictionary, templates.filter(rule => !rule.scope));
+    const translateFixed = translator(dictionary, []);
     const translateDanger = translator({}, templates.filter(rule => rule.scope === 'project-danger'), translate);
     const templateScopes = {
         experimental: element => element.closest(settingsRoot),
@@ -735,6 +1196,10 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
         'mcp-app-pane': element => element.closest('[data-testid="mcp-app-view-error"],[data-testid="mcp-app-pane-error"],[data-testid="mcp-app-pane-loading"]'),
         'running-row': element => element.closest('[data-testid="running-row-select"]'),
         'automation-model': element => element.closest('[data-testid="automation-model-unavailable"]'),
+        'live-announcer': element => ['a11y-live-announcer-polite', 'a11y-live-announcer-assertive'].includes(element.getAttribute('id')),
+        cron: (element, node) => element.closest('[data-testid="automation-next-run"],[data-testid="automation-schedule-value"],[data-testid="automation-schedule-editor"],[data-testid="new-sidecar-summary"]') ||
+            (element.firstChild === node && element.matches('div.truncate.text-sm.text-muted-foreground') &&
+                element.closest('[data-testid="sidecar-row"],[data-testid="cloud-trigger-row"]')),
     };
     const scopedTemplates = Object.entries(templateScopes).map(([scope, matches]) =>
         [matches, translator({}, templates.filter(rule => rule.scope === scope))]);
@@ -742,7 +1207,10 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
     const thirdPartyNotice = Object.keys(dictionary).find(key => key.endsWith(privacySlot));
     const refreshRoots = new WeakSet();
     const settledText = new WeakMap();
+    const splitTextWrites = new WeakMap();
+    const splitContainers = new WeakMap();
     const pending = [];
+    const detached = new WeakSet();
     let queued = new WeakSet();
     const pendingAttrs = new Map();
     const translatedAttrs = new WeakMap();
@@ -771,9 +1239,17 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
         veil = style;
     }
 
+    function inFileBreadcrumb(element) {
+        // Both file and folder headers mark each segment with data-uri.
+        // The nav itself can be localized before its children are visited.
+        const nav = element.closest('[data-uri]')?.closest('nav');
+        if (!nav) return false;
+        return breadcrumbLabels.has(nav.getAttribute('aria-label'));
+    }
+
     function canTraverse(element) {
-        return element?.isConnected && element.ownerDocument === doc && !element.closest(isolated) &&
-            (!element.closest('select,option') || settingsNativeOption(element));
+        return element?.isConnected && element.ownerDocument === doc && !element.closest(isolated) && !inFileBreadcrumb(element) &&
+            (!element.closest('select,option') || settingsNativeOption(element) || fixedSelectSlot(element));
     }
 
     function inProductSlot(element) {
@@ -868,17 +1344,58 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
         }
     }
 
-    function scopedTemplateText(element, value) {
+    function scopedTemplateText(element, value, node) {
+        if (['a11y-live-announcer-polite', 'a11y-live-announcer-assertive'].includes(element.getAttribute('id'))) {
+            // The announcer joins queued messages after stripping their final punctuation.
+            const queued = /(?:Message queued\. (?:\d+ messages in queue\. )?Sends after (?:background work finishes|agent finishes working)\. Actions available: Send Now, Edit, Delete|Agent finished\. Queued messages send after background work finishes)\.?/g;
+            const localized = value.replace(queued, message => translate(message.endsWith('.') ? message : message + '.'));
+            if (localized !== value) return localized;
+        }
+        // Xwd joins the timer label and countdown. Translate only complete
+        // matches; a tool summary or task name must not be translated as UI.
+        if (value.startsWith('Waiting for ') && element.closest('[data-testid="idle-status-text"]')) {
+            const parts = value.split(', ');
+            if (parts.length === 2 && parts[1].endsWith(' left')) {
+                const [label, remaining] = parts.map(translate);
+                if (label !== parts[0] && remaining !== parts[1]) return label + '，' + remaining;
+            }
+        }
+        if (element.getAttribute('data-testid') === 'queued-messages-status') return queuedStatus(value);
         for (const [matches, translateScoped] of scopedTemplates) {
-            if (!matches(element)) continue;
+            if (!matches(element, node)) continue;
+            if (value.startsWith('Keep: ') && element.closest('[data-testid="automation-schedule-editor"]')) {
+                const summary = value.slice(6);
+                const translated = translateScoped(summary);
+                const label = translated === summary ? translate(summary) : translated;
+                if (label !== summary) return '保留：' + label;
+            }
             const result = translateScoped(value);
             if (result !== value) return result;
         }
     }
 
+    function queuedStatus(value) {
+        // JUd appends up to two opaque task titles. Only the count and the
+        // suffix for tasks beyond those two belong to the application.
+        const separator = value.indexOf(': ');
+        if (separator < 0) return translate(value);
+        const header = value.slice(0, separator);
+        const match = / (\d+) background tasks?$/.exec(header);
+        if (!match || !header.startsWith('Waiting on ')) return value;
+        let names = value.slice(separator + 2);
+        const more = Number(match[1]) - 2;
+        const tail = ', +' + more + ' more';
+        if (more > 0 && names.endsWith(tail)) names = names.slice(0, -tail.length) + '，另有 ' + more + ' 项';
+        return translate(header) + '：' + names;
+    }
+
     function scopedAttribute(element, key, value) {
         if (value === null) return;
         const testId = element.getAttribute('data-testid') ?? '';
+        if (key === 'title' && testId === 'queued-messages-status') return queuedStatus(value);
+        if (key === 'title' && testId === 'branch-pill-trigger') {
+            return value.replace(/ · No commits yet$/, ' · 暂无提交');
+        }
         if (key === 'aria-label' && value === 'Mode' && element.getAttribute('role') === 'radiogroup') return '模式';
         if (key === 'aria-label' && testId === 'side-panel-tab-audio-toggle' && element.localName === 'button') {
             const action = /^(Mute|Unmute) ([^\r\n]{1,160})$/.exec(value);
@@ -930,13 +1447,60 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
             /^trigger-remove-filter-/.test(testId) && value.startsWith('Remove ')) return `移除 ${value.slice(7)}`;
         if (key === 'aria-label' && element.localName === 'button' && /^schedule-/.test(testId) &&
             ['How often', 'Time', 'Day of the week', 'Day of the month', 'Number of hours', 'Repeat unit'].includes(value)) return translate(value);
-        if (key === 'aria-label' && ['button', 'a', 'img'].includes(element.localName) && /^Open image \d+ of \d+$/.test(value)) {
+        if (key === 'aria-label' && testId === 'image-strip-tile' && element.localName === 'button' &&
+            /^Open image \d+ of \d+$/.test(value)) {
             return translate(value);
         }
-        if (key === 'aria-label' && element.localName === 'button' && element.closest(settingsRoot) &&
-            /^(?:Add label for|Rename) .+/.test(value)) return translate(value);
         if (key === 'aria-label' && element.localName === 'button' && testId === 'mcp-server-account-select' &&
             value.startsWith('Account this MCP server uses: ')) return `此 MCP 服务器使用的账号：${value.slice('Account this MCP server uses: '.length)}`;
+    }
+
+    function registeredAttribute(element, key, value, restricted) {
+        if (!['aria-label', 'alt', 'title'].includes(key)) return;
+        if (restricted && key !== 'alt') {
+            const previewControl = element.closest('.mermaid-wrapper') === element ||
+                (element.getAttribute('data-testid') === 'user-message-document-chip' &&
+                    element.closest('[data-testid="user-message-content"]'));
+            const productIcon = element.localName === 'svg' && canTraverse(element.parentElement) &&
+                inProductSlot(element.parentElement);
+            if (!previewControl && !productIcon) return;
+        }
+        let index;
+        function accepts(scope) {
+            if (!matchesAuditScope(element, scope)) return false;
+            if (!scope.owner) return true;
+            if (!executeInMainWorld) return false;
+            index ??= Array.prototype.indexOf.call(doc.querySelectorAll('[' + key + ']'), element);
+            if (index < 0) return false;
+            try {
+                return executeInMainWorld({ func: hasAuditAttributeOwner, args: [key, index, scope.owner] }) === true;
+            } catch {
+                return false;
+            }
+        }
+        const fixed = fixedAuditAttributes.get(key + '\0' + value)?.find(rule => rule.scopes.some(accepts));
+        if (fixed) return fixed.zh;
+        if (key !== 'aria-label') return;
+        for (const { match, zh, scopes, format } of dynamicAuditAttributes) {
+            const groups = match.exec(value);
+            if (!groups || !scopes.some(accepts)) continue;
+            if (format === 'plan') return auditPlanLabel(groups[1], zh);
+            if (format === 'image') {
+                // The last child is a separate overflow badge. An alt string
+                // ending in ", 2 more" can be user data.
+                const badge = element.lastChild;
+                const more = badge?.localName === 'span' && badge.firstChild?.data === '+' &&
+                    /^\d+$/.test(badge.lastChild?.data ?? '') ? badge.lastChild.data : '';
+                const prefix = 'Open image ' + groups[1] + ' of ' + groups[2] + ', ';
+                const tail = value.slice(prefix.length);
+                const suffix = more && more + ' more';
+                const description = tail === suffix ? '' :
+                    suffix && tail.endsWith(', ' + suffix) ? tail.slice(0, -suffix.length - 2) : tail;
+                return '打开第 ' + groups[1] + ' 张图片，共 ' + groups[2] + ' 张' +
+                    (description ? '，' + description : '') + (suffix && tail !== description ? '，另有 ' + more + ' 张' : '');
+            }
+            return zh.replace(/\$(\d+)/g, (_, group) => groups[Number(group)] ?? '');
+        }
     }
 
     function isPermissionTarget(element) {
@@ -948,6 +1512,7 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
     function canTranslateText(node) {
         const element = node.parentElement;
         if (!canTraverse(element) || element.closest(`input,textarea,${nameInput}`) || !inProductSlot(element)) return false;
+        if (dataLabel(element, node.data)) return false;
         if (isPermissionTarget(element) || isProjectName(element, node.data)) return false;
         // The monospace slot contains an opaque ID, even if it matches a UI label.
         if (notFoundId(element) && sequenceText(node, element) !== undefined) return false;
@@ -959,6 +1524,8 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
 
     function canTranslateAttribute(element, key, value) {
         if (!canTraverse(element)) return false;
+        if (key === 'placeholder' && dataPlaceholder(element, value)) return false;
+        if (key === 'title' && dataLabel(element, value, true)) return false;
         if (isPermissionTarget(element) || mixedSlotValue(element, value) !== undefined) return false;
         if (!inProductSlot(element) && !(element.closest(gutterControls) === element && element.closest(codeRow))) return false;
         if (element.closest(voiceSettingsName)) return false;
@@ -1000,9 +1567,61 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
         if (slot) return value.replace(value.trim(), target);
     }
 
+    function isLogFallback(node) {
+        const pre = node.parentElement;
+        const panel = pre?.parentElement;
+        if (node.data !== 'No logs available.' || pre?.localName !== 'pre' ||
+            panel?.getAttribute('data-testid') !== 'sidecar-logs-content' ||
+            pre.closest('.whitespace-pre-wrap.select-text') !== pre || panel.firstChild !== pre || panel.lastChild !== pre ||
+            pre.firstChild !== node || pre.lastChild !== node || !canTraverse(panel) || !inProductSlot(pre)) return false;
+        if (!executeInMainWorld) return false;
+        const index = Array.prototype.indexOf.call(doc.querySelectorAll('[data-testid="sidecar-logs-content"]'), panel);
+        try {
+            return executeInMainWorld({ func: hasEmptySidecarLog, args: [index] }) === true;
+        } catch {
+            return false;
+        }
+    }
+
+    function renderAuditSplit(element) {
+        if (!['span', 'div', 'button'].includes(element?.localName)) return;
+        const old = splitContainers.get(element);
+        if (!old && (!element.firstChild || element.firstChild === element.lastChild)) return;
+        if (!element.isConnected || element.ownerDocument !== doc) return;
+        const pre = element.closest('pre');
+        const allowed = (canTraverse(element) || (pre && canTraverse(pre.parentElement) &&
+            element.parentElement?.parentElement === pre)) && inProductSlot(element) &&
+            !dataLabel(element, element.textContent) && mixedSlotValue(element, ' ') === undefined;
+        const read = node => {
+            const translated = splitTextWrites.get(node);
+            return translated?.result === node?.data ? translated?.source : node?.data;
+        };
+        const edits = allowed ? auditSplitEdits(element, read, Boolean(pre)) : undefined;
+        for (const node of old ?? []) {
+            if (!edits?.has(node)) {
+                const source = read(node);
+                splitTextWrites.delete(node);
+                if (node.data !== source) node.data = source;
+            }
+        }
+        if (!edits) {
+            if (old) splitContainers.delete(element);
+            return;
+        }
+        splitContainers.set(element, [...edits.keys()]);
+        for (const [node, result] of edits) {
+            const source = read(node);
+            splitTextWrites.set(node, { source, result, element });
+            if (node.data !== result) node.data = result;
+        }
+    }
+
     function visit(node, refresh = false) {
         if (refreshRoots.delete(node)) refresh = true;
         if (node.nodeType === 3) {
+            renderAuditSplit(splitTextWrites.get(node)?.element ?? node.parentElement);
+            if (splitContainers.has(node.parentElement?.parentElement)) renderAuditSplit(node.parentElement.parentElement);
+            if (splitTextWrites.has(node)) return;
             const previous = settledText.get(node);
             if (previous && previous.result === node.data) {
                 if (!refresh) return;
@@ -1012,26 +1631,43 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
             }
             if (previous) settledText.delete(node);
             const value = node.data;
-            if (!canTranslateText(node)) return;
+            if (!canTranslateText(node) && !isLogFallback(node)) return;
             // The default page title is the only fixed document title.
             const element = node.parentElement;
             const result = element.localName === 'title'
                 ? (value.trim() === 'Jetski Web' ? 'Antigravity' : value)
-                : mixedSlotValue(element, value, node) ??
+                : marketplaceText(doc, element, value, executeInMainWorld) ??
+                    mixedSlotValue(element, value, node, dictionary) ??
                     (hasPhase6Boundary(element) ? protectedSlotText(element, value) ?? modelText(element, value) : undefined) ?? effortText(element, value) ??
                     phase6SplitText(node) ?? splitRenderSlot(node) ?? dangerText(node, translate, translateDanger) ??
                         shortProductText(element, value) ?? settingsText(element, value) ?? linkText(element, value) ??
-                            scopedTemplateText(element, value) ?? translate(value);
+                            scopedTemplateText(element, value, node) ?? translate(value);
             if (result !== value) {
                 settledText.set(node, { source: value, result });
                 node.data = result;
             }
+        } else if (node.nodeType === 1 && node.localName === 'pre' &&
+            node.parentElement?.getAttribute('data-testid') === 'sidecar-logs-content' &&
+            node.firstChild?.nodeType === 3 && node.firstChild === node.lastChild) {
+            visit(node.firstChild, refresh);
         } else if (node.nodeType === 1 && (refresh || canTraverse(node))) {
+            renderAuditSplit(node);
             for (const key of attributes) {
                 if (node.hasAttribute(key)) translateAttribute(node, key, refresh);
             }
             if (node.firstChild && !['input', 'textarea'].includes(node.localName)) {
                 traversal.push({ parent: node, next: node.firstChild, refresh });
+            }
+        } else if (node.nodeType === 1 && node.isConnected && !inFileBreadcrumb(node)) {
+            if (node.localName === 'pre') renderAuditSplit(node.firstChild?.firstChild);
+            for (const key of ['aria-label', 'alt']) {
+                if (node.hasAttribute(key)) translateAttribute(node, key, refresh);
+            }
+            // A few product controls and fixed captions are rendered inside
+            // otherwise opaque message and preview containers.
+            for (const candidate of node.querySelectorAll('img,[data-testid="user-message-document-chip"],.mermaid-wrapper')) {
+                if (candidate.hasAttribute('alt')) translateAttribute(candidate, 'alt', refresh);
+                if (candidate.hasAttribute('aria-label')) translateAttribute(candidate, 'aria-label', refresh);
             }
         }
     }
@@ -1046,8 +1682,18 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
             element.setAttribute(key, value);
         }
         if (previous) delete last[key];
-        if (value === null || !canTranslateAttribute(element, key, value)) return;
-        const result = scopedAttribute(element, key, value) ?? settingsText(element, value) ?? translate(value);
+        if (value === null || !element.isConnected || element.ownerDocument !== doc || inFileBreadcrumb(element)) return;
+        const product = inProductSlot(element);
+        const traversable = canTraverse(element);
+        const blocked = isPermissionTarget(element) || isProjectName(element, value) ||
+            dataLabel(element, value, key === 'title') || mixedSlotValue(element, value) !== undefined;
+        const safeAttribute = !blocked || (key === 'alt' && element.localName === 'img' &&
+            element.closest('[data-testid="computer-confirmation-crop"]'));
+        const registered = safeAttribute ? registeredAttribute(element, key, value, !product || !traversable || blocked) : undefined;
+        // A registered title may also occur in a user-defined component.
+        const result = registered ?? ((key !== 'alt' && !fixedAuditAttributes.has(key + '\0' + value) &&
+            canTranslateAttribute(element, key, value)) ? scopedAttribute(element, key, value) ??
+            settingsText(element, value) ?? (key === 'title' ? translateFixed(value) : translate(value)) : value);
         if (result !== value) {
             if (!last) translatedAttrs.set(element, last = Object.create(null));
             last[key] = { source: value, result };
@@ -1123,6 +1769,17 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
         win.queueMicrotask(flush);
     }
 
+    // A reused option may change just its label or acquire highlight children.
+    // Re-evaluate the sibling description, including any previous translation.
+    function refreshMenuDescription(element) {
+        const item = element?.closest?.('[role="option"]');
+        if (!item?.closest('[data-mention-menu]')) return;
+        for (const description of item.querySelectorAll(menuDescription)) {
+            refreshRoots.add(description);
+            enqueue(description);
+        }
+    }
+
     const observer = new win.MutationObserver(records => {
         if (stopped) return;
         if (initial) hideFirstPaint();
@@ -1132,6 +1789,11 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
                 if (attributes.includes(attributeName)) {
                     if (!pendingAttrs.has(target)) pendingAttrs.set(target, new Set());
                     pendingAttrs.get(target).add(attributeName);
+                    if (attributeName === 'aria-label' && target.localName === 'nav' &&
+                        breadcrumbLabels.has(record.oldValue) !== breadcrumbLabels.has(target.getAttribute('aria-label'))) {
+                        refreshRoots.add(target);
+                        enqueue(target);
+                    }
                 } else if (slotAttributes.includes(attributeName)) {
                     if (attributeName === 'class' && slotClasses(record.oldValue) === slotClasses(target.getAttribute('class'))) continue;
                     refreshRoots.add(target);
@@ -1144,8 +1806,15 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
                 }
             } else if (record.type === 'characterData') {
                 enqueue(record.target);
+                refreshMenuDescription(record.target.parentElement?.closest(menuLabel));
             } else if (record.type === 'childList') {
-                for (const node of record.addedNodes) enqueue(node);
+                for (const node of record.removedNodes) detached.add(node);
+                for (const node of record.addedNodes) {
+                    if (detached.delete(node)) refreshRoots.add(node);
+                    enqueue(node);
+                }
+                refreshMenuDescription(record.target);
+                if (splitContainers.has(record.target)) renderAuditSplit(record.target);
                 // A paused traversal's next sibling may have been removed.
                 // Resume at the mutation boundary if that cursor is detached.
                 if (record.removedNodes.length) {
@@ -1236,4 +1905,37 @@ function installZhCnPreload(win, { dictionary = bundled.exact, templates = bundl
     return dispose;
 }
 
-module.exports = { isEligibleWindow, installZhCnPreload };
+// rjb/wjb send notifications directly through the preload, bypassing the DOM.
+// Match the fixed title and its own fallback only. Never pass a question,
+// target, command or conversation summary through the general dictionary.
+const notificationFallbacks = new Map([
+    ['The agent has questions for you:', 'Click to respond to the questions.'],
+    ['The agent has a question for you:', 'Click to respond to the question.'],
+    ['Action requires your attention', 'The agent is waiting for your input.'],
+    ['Requesting your permission:', 'The agent is waiting for your input.'],
+    ['Requesting your permission to open site:', null],
+    ['Requesting your permission to download from:', null],
+    ['Requesting your permission in Terminal:', null],
+    ['Requesting your permission to open URL:', null],
+]);
+function localizeHubNotification(options) {
+    if (options?.payload?.type !== 'request_action') return options;
+    const { id, title, body } = options;
+    if (typeof body !== 'string') return options;
+    if (typeof id === 'string' && id.startsWith('agent-finished-')) {
+        const done = bundled.exact['Agent finished'];
+        if (!done) return options;
+        if (body === 'Agent finished') return { ...options, body: done };
+        if (body.startsWith('Agent finished: ')) return { ...options, body: done + '：' + body.slice('Agent finished: '.length) };
+        return options;
+    }
+    if (!notificationFallbacks.has(title)) return options;
+    const result = { ...options, title: bundled.exact[title] ?? title };
+    if (body === notificationFallbacks.get(title)) result.body = bundled.exact[body] ?? body;
+    if (title === 'Requesting your permission in Terminal:' && body.startsWith('Command: ')) {
+        result.body = '命令：' + body.slice('Command: '.length);
+    }
+    return result;
+}
+
+module.exports = { isEligibleWindow, installZhCnPreload, localizeHubNotification };

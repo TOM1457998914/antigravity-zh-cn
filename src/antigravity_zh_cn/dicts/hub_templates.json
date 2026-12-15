@@ -839,6 +839,27 @@
     "sample": "The Example MCP server requires configuration parameters before it can be started."
   },
   {
+    "source": "{0} plugins. Managed by your organization.",
+    "pattern": "^(\\d+) plugins?\\. Managed by your organization\\.$",
+    "replacement": "共 $1 个插件。由您的组织管理。",
+    "sample": "2 plugins. Managed by your organization.",
+    "expected": "共 2 个插件。由您的组织管理。"
+  },
+  {
+    "source": "{0} plugins. Managed by your organization. Disabling the bundle turns off its plugins.",
+    "pattern": "^(\\d+) plugins?\\. Managed by your organization\\. Disabling the bundle turns off its plugins\\.$",
+    "replacement": "共 $1 个插件。由您的组织管理。停用插件包也会停用其中的插件。",
+    "sample": "2 plugins. Managed by your organization. Disabling the bundle turns off its plugins.",
+    "expected": "共 2 个插件。由您的组织管理。停用插件包也会停用其中的插件。"
+  },
+  {
+    "source": "{0} plugins. Disabling or removing the bundle applies only to the ones it installed.",
+    "pattern": "^(\\d+) plugins?\\. Disabling or removing the bundle applies only to the ones it installed\\.$",
+    "replacement": "共 $1 个插件。停用或移除插件包仅影响通过此包安装的插件。",
+    "sample": "2 plugins. Disabling or removing the bundle applies only to the ones it installed.",
+    "expected": "共 2 个插件。停用或移除插件包仅影响通过此包安装的插件。"
+  },
+  {
     "source": "{0}. Managed by your organization. Disabling the bundle turns off its plugins.",
     "pattern": "^([^\\r\\n<>{}]{1,160})\\. Managed by your organization\\. Disabling the bundle turns off its plugins\\.$",
     "replacement": "$1。由您的组织管理。停用配置包也会停用其中的插件。",
@@ -1815,9 +1836,10 @@
   },
   {
     "source": "Trust folders in {0}?",
-    "pattern": "^Trust folders in ([^\\s<>{}][^\\r\\n<>{}]{0,59})\\?$",
+    "pattern": "^Trust folders in ([^\\r\\n]{1,240})\\?$",
     "replacement": "信任 $1 中的文件夹？",
-    "sample": "Trust folders in Example?"
+    "sample": "Trust folders in Example?",
+    "expected": "信任 Example 中的文件夹？"
   },
   {
     "source": "Using browser ({0}s)",
@@ -2149,6 +2171,13 @@
     "sample": "Revoke all: Example"
   },
   {
+    "source": "Error while running {0}",
+    "pattern": "^Error while running ([^\\r\\n]{1,160})$",
+    "replacement": "运行 $1 时出错",
+    "sample": "Error while running demo",
+    "expected": "运行 demo 时出错"
+  },
+  {
     "source": "Error while {0}",
     "pattern": "^Error while ([^\\r\\n<>{}]{1,100})$",
     "replacement": "$1时出错",
@@ -2250,6 +2279,27 @@
     "pattern": "^Open ([^\\s<>{}][^\\r\\n<>{}]{0,59}) skill$",
     "replacement": "打开 $1 技能",
     "sample": "Open Example skill"
+  },
+  {
+    "source": "Waiting on {0} subagents and {1} background tasks",
+    "pattern": "^Waiting on (\\d+) subagents? and (\\d+) background tasks?$",
+    "replacement": "正在等待 $1 个子智能体和 $2 个后台任务",
+    "sample": "Waiting on 1 subagent and 3 background tasks",
+    "expected": "正在等待 1 个子智能体和 3 个后台任务"
+  },
+  {
+    "source": "Waiting on {0} background tasks",
+    "pattern": "^Waiting on (\\d+) background tasks?$",
+    "replacement": "正在等待 $1 个后台任务",
+    "sample": "Waiting on 2 background tasks",
+    "expected": "正在等待 2 个后台任务"
+  },
+  {
+    "source": "Waiting on {0} subagents",
+    "pattern": "^Waiting on (\\d+) subagents?$",
+    "replacement": "正在等待 $1 个子智能体",
+    "sample": "Waiting on 2 subagents",
+    "expected": "正在等待 2 个子智能体"
   },
   {
     "source": "Waiting on {0}",
@@ -3068,7 +3118,8 @@
     "source": "Allowed in {0}",
     "pattern": "^Allowed in (.{1,160})$",
     "replacement": "允许用于 $1",
-    "sample": "Allowed in this conversation"
+    "sample": "Allowed in Demo",
+    "expected": "允许用于 Demo"
   },
   {
     "source": "UI Plugin {0}",
@@ -3134,7 +3185,8 @@
     "source": "{0} lines above hidden",
     "pattern": "^(\\d{1,6}) lines? above hidden$",
     "replacement": "上方已隐藏 $1 行",
-    "sample": "19 lines above hidden"
+    "sample": "19 lines above hidden",
+    "expected": "上方已隐藏 19 行"
   },
   {
     "source": "New {0}...",
@@ -3563,5 +3615,543 @@
     "replacement": "评论（$1）",
     "sample": "Comments (3)",
     "expected": "评论（3）"
+  },
+  {
+    "source": "Hidden {0} team agents from sidebar",
+    "pattern": "^Hidden (\\d+) team agents from sidebar$",
+    "replacement": "已从侧边栏隐藏 $1 个团队智能体",
+    "sample": "Hidden 2 team agents from sidebar",
+    "expected": "已从侧边栏隐藏 2 个团队智能体"
+  },
+  {
+    "source": "Added {0} team agents to sidebar",
+    "pattern": "^Added (\\d+) team agents to sidebar$",
+    "replacement": "已将 $1 个团队智能体添加到侧边栏",
+    "sample": "Added 2 team agents to sidebar",
+    "expected": "已将 2 个团队智能体添加到侧边栏"
+  },
+  {
+    "source": "Waiting for {0} timer",
+    "pattern": "^Waiting for (\\d+(?:\\.\\d+)?[smh]) timer$",
+    "replacement": "正在等待 $1计时器",
+    "sample": "Waiting for 30s timer",
+    "captures": {
+      "1": "duration"
+    },
+    "expected": "正在等待 30 秒计时器"
+  },
+  {
+    "source": "Waiting for {0} timers",
+    "pattern": "^Waiting for (\\d+) timers$",
+    "replacement": "正在等待 $1 个计时器",
+    "sample": "Waiting for 2 timers",
+    "expected": "正在等待 2 个计时器"
+  },
+  {
+    "source": "Waiting for {0}",
+    "pattern": "^Waiting for (\\d+(?:\\.\\d+)?(?:s|m|h))$",
+    "replacement": "正在等待 $1",
+    "sample": "Waiting for 3s",
+    "captures": {
+      "1": "duration"
+    },
+    "expected": "正在等待 3 秒"
+  },
+  {
+    "source": "No messages in last {0} steps, load older, showing {1} of {2}",
+    "pattern": "^No messages in last (\\d+) steps, load older, showing (\\d+) of (\\d+)$",
+    "replacement": "最近 $1 步中没有消息，加载更早的消息，当前显示 $2/$3",
+    "sample": "No messages in last 5 steps, load older, showing 2 of 10",
+    "expected": "最近 5 步中没有消息，加载更早的消息，当前显示 2/10"
+  },
+  {
+    "source": "Scroll to Bottom ({0} unread)",
+    "pattern": "^Scroll to Bottom \\((\\d+) unread\\)$",
+    "replacement": "滚动到底部（$1 条未读）",
+    "sample": "Scroll to Bottom (2 unread)",
+    "expected": "滚动到底部（2 条未读）"
+  },
+  {
+    "source": "Proceed with implementation plan and {0} comments",
+    "pattern": "^Proceed with implementation plan and (\\d+) comments?$",
+    "replacement": "按照实施计划及 $1 条评论继续执行",
+    "sample": "Proceed with implementation plan and 2 comments",
+    "expected": "按照实施计划及 2 条评论继续执行"
+  },
+  {
+    "source": "{0}s left",
+    "pattern": "^(\\d+)s left$",
+    "replacement": "还剩 $1 秒",
+    "sample": "2s left",
+    "expected": "还剩 2 秒"
+  },
+  {
+    "source": "{0}d {1}h {2}m left",
+    "pattern": "^(\\d+)d (\\d+)h (\\d+)m left$",
+    "replacement": "还剩 $1 天 $2 小时 $3 分钟",
+    "sample": "2d 2h 2m left",
+    "expected": "还剩 2 天 2 小时 2 分钟"
+  },
+  {
+    "source": "{0}h {1}m left",
+    "pattern": "^(\\d+)h (\\d+)m left$",
+    "replacement": "还剩 $1 小时 $2 分钟",
+    "sample": "2h 2m left",
+    "expected": "还剩 2 小时 2 分钟"
+  },
+  {
+    "source": "{0}h left",
+    "pattern": "^(\\d+)h left$",
+    "replacement": "还剩 $1 小时",
+    "sample": "2h left",
+    "expected": "还剩 2 小时"
+  },
+  {
+    "source": "{0}m left",
+    "pattern": "^(\\d+)m left$",
+    "replacement": "还剩 $1 分钟",
+    "sample": "2m left",
+    "expected": "还剩 2 分钟"
+  },
+  {
+    "source": "Failed to send interaction: {0}",
+    "pattern": "^Failed to send interaction: ([^\\r\\n]{1,240}?)$",
+    "replacement": "发送交互请求失败：$1",
+    "sample": "Failed to send interaction: Example",
+    "expected": "发送交互请求失败：Example"
+  },
+  {
+    "source": "Unnamed skill {0}",
+    "pattern": "^Unnamed skill (\\d+)$",
+    "replacement": "未命名技能 $1",
+    "sample": "Unnamed skill 2",
+    "expected": "未命名技能 2"
+  },
+  {
+    "source": "{0} MCP servers failed to start",
+    "pattern": "^(\\d+) MCP servers? failed to start$",
+    "replacement": "$1 个 MCP 服务器启动失败",
+    "sample": "2 MCP servers failed to start",
+    "expected": "2 个 MCP 服务器启动失败"
+  },
+  {
+    "source": "{0} MCP servers failed to start.",
+    "pattern": "^(\\d+) MCP servers? failed to start\\.$",
+    "replacement": "$1 个 MCP 服务器启动失败。",
+    "sample": "2 MCP servers failed to start.",
+    "expected": "2 个 MCP 服务器启动失败。"
+  },
+  {
+    "source": "{0} tools · sign in for more",
+    "pattern": "^(\\d+) tools? · sign in for more$",
+    "replacement": "$1 个工具 · 登录以使用更多工具",
+    "sample": "2 tools · sign in for more",
+    "expected": "2 个工具 · 登录以使用更多工具"
+  },
+  {
+    "source": "{0} skills uploaded to Remote",
+    "pattern": "^(\\d+) skills? uploaded to Remote$",
+    "replacement": "已将 $1 个技能上传到远程环境",
+    "sample": "2 skills uploaded to Remote",
+    "expected": "已将 2 个技能上传到远程环境"
+  },
+  {
+    "source": "Trust folders in {0}",
+    "pattern": "^Trust folders in ([^?\\r\\n]{1,240})$",
+    "replacement": "信任 $1 中的文件夹",
+    "sample": "Trust folders in Example",
+    "expected": "信任 Example 中的文件夹"
+  },
+  {
+    "source": "If {0} is a Cloudtop, open it in",
+    "pattern": "^If ([^\\r\\n]{1,240}?) is a Cloudtop, open it in$",
+    "replacement": "如果 $1 是 Cloudtop，请在以下位置打开",
+    "sample": "If Example is a Cloudtop, open it in",
+    "captures": {
+      "1": {
+        "the SSH host": "该 SSH 主机",
+        "*": "preserve"
+      }
+    },
+    "expected": "如果 Example 是 Cloudtop，请在以下位置打开"
+  },
+  {
+    "source": "Couldn't switch to {0}: {1}",
+    "pattern": "^Couldn't switch to ([^\\r\\n]{1,240}?): ([^\\r\\n]{1,240}?)$",
+    "replacement": "无法切换到 $1，原因是 $2",
+    "sample": "Couldn't switch to Example: Example",
+    "expected": "无法切换到 Example，原因是 Example"
+  },
+  {
+    "source": "Branch {0} no longer exists",
+    "pattern": "^Branch ([^\\r\\n]{1,240}?) no longer exists$",
+    "replacement": "分支 $1 已不存在",
+    "sample": "Branch Example no longer exists",
+    "expected": "分支 Example 已不存在"
+  },
+  {
+    "source": "Couldn't save base branch: {0}",
+    "pattern": "^Couldn't save base branch: ([^\\r\\n]{1,240}?)$",
+    "replacement": "无法保存基准分支，原因是 $1",
+    "sample": "Couldn't save base branch: Example",
+    "expected": "无法保存基准分支，原因是 Example"
+  },
+  {
+    "source": "Declined invite to {0}",
+    "pattern": "^Declined invite to ([^\\r\\n]{1,240}?)$",
+    "replacement": "已拒绝加入 $1 的邀请",
+    "sample": "Declined invite to Example",
+    "expected": "已拒绝加入 Example 的邀请"
+  },
+  {
+    "source": "{0} project invitations",
+    "pattern": "^(\\d+) project invitations?$",
+    "replacement": "$1 份项目邀请",
+    "sample": "2 project invitations",
+    "expected": "2 份项目邀请"
+  },
+  {
+    "source": "Resolved \"{0}\"",
+    "pattern": "^Resolved \"([^\\r\\n]{1,240}?)\"$",
+    "replacement": "已解决“$1”",
+    "sample": "Resolved \"Example\"",
+    "expected": "已解决“Example”"
+  },
+  {
+    "source": "Snoozed \"{0}\"",
+    "pattern": "^Snoozed \"([^\\r\\n]{1,240}?)\"$",
+    "replacement": "已暂缓“$1”",
+    "sample": "Snoozed \"Example\"",
+    "expected": "已暂缓“Example”"
+  },
+  {
+    "source": "Added {0} to sidebar",
+    "pattern": "^Added ([^\\r\\n]{1,240}?) to sidebar$",
+    "replacement": "已将 $1 添加到侧边栏",
+    "sample": "Added Example to sidebar",
+    "expected": "已将 Example 添加到侧边栏"
+  },
+  {
+    "source": "Hidden {0} from sidebar",
+    "pattern": "^Hidden ([^\\r\\n]{1,240}?) from sidebar$",
+    "replacement": "已从侧边栏隐藏 $1",
+    "sample": "Hidden Example from sidebar",
+    "expected": "已从侧边栏隐藏 Example"
+  },
+  {
+    "source": "{0} new agents available",
+    "pattern": "^(\\d+) new agents? available$",
+    "replacement": "有 $1 个新智能体可用",
+    "sample": "2 new agents available",
+    "expected": "有 2 个新智能体可用"
+  },
+  {
+    "source": "{0} new team agents available",
+    "pattern": "^(\\d+) new team agents? available$",
+    "replacement": "有 $1 个新团队智能体可用",
+    "sample": "2 new team agents available",
+    "expected": "有 2 个新团队智能体可用"
+  },
+  {
+    "source": "{0} items could not be stopped: {1}",
+    "pattern": "^(\\d+) items? could not be stopped: ([^\\r\\n]{1,240})$",
+    "replacement": "有 $1 项无法停止：$2",
+    "sample": "2 items could not be stopped: Access denied",
+    "expected": "有 2 项无法停止：Access denied"
+  },
+  {
+    "source": "{0} could not be stopped: {1}",
+    "pattern": "^([^\\r\\n]{1,240}?) could not be stopped: ([^\\r\\n]{1,240})$",
+    "replacement": "无法停止 $1，原因是 $2",
+    "sample": "Example could not be stopped: Example",
+    "expected": "无法停止 Example，原因是 Example"
+  },
+  {
+    "source": "{0} needs the terminal sandbox, which isn't available on this host.",
+    "pattern": "^([^\\r\\n]{1,240}?) needs the terminal sandbox, which isn't available on this host\\.$",
+    "replacement": "$1模式需要终端沙盒，此主机不支持该功能。",
+    "sample": "Default needs the terminal sandbox, which isn't available on this host.",
+    "captures": {
+      "1": {
+        "Request Review": "请求审批",
+        "Default": "默认",
+        "Auto": "自动",
+        "Turbo": "极速",
+        "*": "preserve"
+      }
+    },
+    "expected": "默认模式需要终端沙盒，此主机不支持该功能。"
+  },
+  {
+    "source": "{0} need the terminal sandbox, which isn't available on this host.",
+    "pattern": "^([^\\r\\n]{1,240}?) need the terminal sandbox, which isn't available on this host\\.$",
+    "replacement": "$1模式需要终端沙盒，此主机不支持该功能。",
+    "sample": "Default and Auto need the terminal sandbox, which isn't available on this host.",
+    "captures": {
+      "1": {
+        "Default and Auto": "默认和自动"
+      }
+    },
+    "expected": "默认和自动模式需要终端沙盒，此主机不支持该功能。"
+  },
+  {
+    "source": "{0} couldn't save this choice. Choose an option below instead.",
+    "pattern": "^([^\\r\\n]{1,240}?) couldn't save this choice\\. Choose an option below instead\\.$",
+    "replacement": "$1 未能保存此次选择。请改选下方的选项。",
+    "sample": "Example couldn't save this choice. Choose an option below instead.",
+    "expected": "Example 未能保存此次选择。请改选下方的选项。"
+  },
+  {
+    "source": "{0} couldn't save this change. Try again.",
+    "pattern": "^([^\\r\\n]{1,240}?) couldn't save this change\\. Try again\\.$",
+    "replacement": "$1 未能保存此次更改。请重试。",
+    "sample": "Example couldn't save this change. Try again.",
+    "expected": "Example 未能保存此次更改。请重试。"
+  },
+  {
+    "source": "Showing latest {0} computer steps",
+    "pattern": "^Showing latest (\\d+) computer steps$",
+    "replacement": "正在显示最近 $1 个计算机操作步骤",
+    "sample": "Showing latest 2 computer steps",
+    "expected": "正在显示最近 2 个计算机操作步骤"
+  },
+  {
+    "source": "Enter credentials directly in {0}, then reply in chat.",
+    "pattern": "^Enter credentials directly in ([^\\r\\n]{1,240}?), then reply in chat\\.$",
+    "replacement": "请直接在 $1 中输入凭据，然后在聊天中回复。",
+    "sample": "Enter credentials directly in Example, then reply in chat.",
+    "captures": {
+      "1": {
+        "the app": "应用",
+        "*": "preserve"
+      }
+    },
+    "expected": "请直接在 Example 中输入凭据，然后在聊天中回复。"
+  },
+  {
+    "source": "{0} computer steps",
+    "pattern": "^(\\d+) computer steps?$",
+    "replacement": "$1 个计算机操作步骤",
+    "sample": "2 computer steps",
+    "expected": "2 个计算机操作步骤"
+  },
+  {
+    "source": "Select at least {0} items",
+    "pattern": "^Select at least (\\d+) items$",
+    "replacement": "请至少选择 $1 项",
+    "sample": "Select at least 2 items",
+    "expected": "请至少选择 2 项"
+  },
+  {
+    "source": "Select at most {0} items",
+    "pattern": "^Select at most (\\d+) items$",
+    "replacement": "请最多选择 $1 项",
+    "sample": "Select at most 2 items",
+    "expected": "请最多选择 2 项"
+  },
+  {
+    "source": "{0} background tasks",
+    "pattern": "^(\\d+) background tasks?$",
+    "replacement": "$1 个后台任务",
+    "sample": "2 background tasks",
+    "expected": "2 个后台任务"
+  },
+  {
+    "source": "Agent finished: {0}",
+    "pattern": "^Agent finished: ([^\\r\\n]{1,240}?)$",
+    "replacement": "智能体已完成任务：$1",
+    "sample": "Agent finished: Example",
+    "expected": "智能体已完成任务：Example"
+  },
+  {
+    "source": "{0} browser steps",
+    "pattern": "^(\\d+) browser steps?$",
+    "replacement": "$1 个浏览器步骤",
+    "sample": "2 browser steps",
+    "expected": "2 个浏览器步骤"
+  },
+  {
+    "source": "Message queued. {0} messages in queue. Sends after background work finishes. Actions available: Send Now, Edit, Delete.",
+    "pattern": "^Message queued\\. (\\d+) messages in queue\\. Sends after background work finishes\\. Actions available: Send Now, Edit, Delete\\.$",
+    "replacement": "消息已排队。队列中有 $1 条消息，将在后台工作完成后发送。可立即发送、编辑或删除。",
+    "sample": "Message queued. 2 messages in queue. Sends after background work finishes. Actions available: Send Now, Edit, Delete.",
+    "expected": "消息已排队。队列中有 2 条消息，将在后台工作完成后发送。可立即发送、编辑或删除。"
+  },
+  {
+    "source": "Message queued. {0} messages in queue. Sends after agent finishes working. Actions available: Send Now, Edit, Delete.",
+    "pattern": "^Message queued\\. (\\d+) messages in queue\\. Sends after agent finishes working\\. Actions available: Send Now, Edit, Delete\\.$",
+    "replacement": "消息已排队。队列中有 $1 条消息，将在智能体完成工作后发送。可立即发送、编辑或删除。",
+    "sample": "Message queued. 2 messages in queue. Sends after agent finishes working. Actions available: Send Now, Edit, Delete.",
+    "expected": "消息已排队。队列中有 2 条消息，将在智能体完成工作后发送。可立即发送、编辑或删除。"
+  },
+  {
+    "source": "{0} plugins, all already installed. Adding the bundle installs plugins it gains later.",
+    "pattern": "^(\\d+) plugins?, all already installed\\. Adding the bundle installs plugins it gains later\\.$",
+    "replacement": "共 $1 个插件，均已安装。添加此插件包后，今后新增的插件也会自动安装。",
+    "sample": "2 plugins, all already installed. Adding the bundle installs plugins it gains later.",
+    "expected": "共 2 个插件，均已安装。添加此插件包后，今后新增的插件也会自动安装。"
+  },
+  {
+    "source": "{0} plugins. Adding the bundle installs plugins it gains later.",
+    "pattern": "^(\\d+) plugins?\\. Adding the bundle installs plugins it gains later\\.$",
+    "replacement": "共 $1 个插件。添加此插件包后，今后新增的插件也会自动安装。",
+    "sample": "2 plugins. Adding the bundle installs plugins it gains later.",
+    "expected": "共 2 个插件。添加此插件包后，今后新增的插件也会自动安装。"
+  },
+  {
+    "source": "{0} plugins. Add bundle installs all of them.",
+    "pattern": "^(\\d+) plugins?\\. Add bundle installs (?:all of them|it)\\.$",
+    "replacement": "共 $1 个插件。添加插件包即可安装其中的插件。",
+    "sample": "2 plugins. Add bundle installs all of them.",
+    "expected": "共 2 个插件。添加插件包即可安装其中的插件。"
+  },
+  {
+    "source": "Added {0} and installed {1} plugins.",
+    "pattern": "^Added ([^\\r\\n]+?) and installed (\\d+) plugins?\\.$",
+    "replacement": "已添加 $1 并安装 $2 个插件。",
+    "sample": "Added Example and installed 2 plugins.",
+    "expected": "已添加 Example 并安装 2 个插件。"
+  },
+  {
+    "source": "{0} plugins. Add bundle installs {1}; the ones you already have stay as they are.",
+    "pattern": "^(\\d+) plugins?\\. Add bundle installs (\\d+); the ones you already have stay as they are\\.$",
+    "replacement": "共 $1 个插件。添加插件包将安装其中 $2 个，已安装的插件保持不变。",
+    "sample": "2 plugins. Add bundle installs 1; the ones you already have stay as they are.",
+    "expected": "共 2 个插件。添加插件包将安装其中 1 个，已安装的插件保持不变。"
+  },
+  {
+    "source": "{0} uploaded to Remote",
+    "pattern": "^([A-Za-z0-9_.-]+) uploaded to Remote$",
+    "replacement": "已将技能 $1 上传到远程环境",
+    "sample": "my-skill uploaded to Remote",
+    "expected": "已将技能 my-skill 上传到远程环境"
+  },
+  {
+    "source": "Every hour at :{0}{1}{2}",
+    "pattern": "^[Ee]very hour at :([0-5]\\d)((?: on (?:(?:Sun(?:day)?|Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?)s?(?:(?:, |, and | and )(?:Sun(?:day)?|Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?)s?){0,6}|weekdays|weekends))?)((?: [^\\s·,]{1,64})?(?: · (?:This computer|[^\\r\\n]{1,100}))?)$",
+    "replacement": "每小时第 $1 分钟运行$2$3",
+    "sample": "Every hour at :05",
+    "scope": "cron",
+    "captures": {
+      "2": "cron-days",
+      "3": "cron-suffix"
+    },
+    "expected": "每小时第 05 分钟运行"
+  },
+  {
+    "source": "Every hour, {0} to {1}{2}{3}",
+    "pattern": "^[Ee]very hour, ((?:(?:1[0-2]|[1-9])(?::[0-5]\\d)? [AaPp][Mm]|(?:[01]?\\d|2[0-3]):[0-5]\\d)) to ((?:(?:1[0-2]|[1-9])(?::[0-5]\\d)? [AaPp][Mm]|(?:[01]?\\d|2[0-3]):[0-5]\\d))((?:, on (?:(?:Sun(?:day)?|Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?)s?(?:(?:, |, and | and )(?:Sun(?:day)?|Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?)s?){0,6}|weekdays|weekends))?)((?: [^\\s·,]{1,64})?(?: · (?:This computer|[^\\r\\n]{1,100}))?)$",
+    "replacement": "$1至$2每小时运行一次$3$4",
+    "sample": "Every hour, 9 AM to 5 PM",
+    "scope": "cron",
+    "captures": {
+      "1": "cron-time",
+      "2": "cron-time",
+      "3": "cron-days",
+      "4": "cron-suffix"
+    },
+    "expected": "上午 9 点至下午 5 点每小时运行一次"
+  },
+  {
+    "source": "Monthly on the {0} at {1}{2}",
+    "pattern": "^[Mm]onthly on the ([1-9]|[12]\\d|3[01])(?:st|nd|rd|th) at ((?:(?:1[0-2]|[1-9])(?::[0-5]\\d)? [AaPp][Mm]|(?:[01]?\\d|2[0-3]):[0-5]\\d)(?:(?:, |, and | and )(?:(?:1[0-2]|[1-9])(?::[0-5]\\d)? [AaPp][Mm]|(?:[01]?\\d|2[0-3]):[0-5]\\d)){0,23})((?: [^\\s·,]{1,64})?(?: · (?:This computer|[^\\r\\n]{1,100}))?)$",
+    "replacement": "每月 $1 日 $2$3",
+    "sample": "Monthly on the 1st at 9:00 AM",
+    "scope": "cron",
+    "captures": {
+      "2": "cron-time",
+      "3": "cron-suffix"
+    },
+    "expected": "每月 1 日 上午 9:00"
+  },
+  {
+    "source": "Daily at {0}{1}",
+    "pattern": "^[Dd]aily at ((?:(?:1[0-2]|[1-9])(?::[0-5]\\d)? [AaPp][Mm]|(?:[01]?\\d|2[0-3]):[0-5]\\d)(?:(?:, |, and | and )(?:(?:1[0-2]|[1-9])(?::[0-5]\\d)? [AaPp][Mm]|(?:[01]?\\d|2[0-3]):[0-5]\\d)){0,23})((?: [^\\s·,]{1,64})?(?: · (?:This computer|[^\\r\\n]{1,100}))?)$",
+    "replacement": "每天$1$2",
+    "sample": "Daily at 9:00 AM",
+    "scope": "cron",
+    "captures": {
+      "1": "cron-time",
+      "2": "cron-suffix"
+    },
+    "expected": "每天上午 9:00"
+  },
+  {
+    "source": "Next run {0} around {1}{2}",
+    "pattern": "^Next run ((?:today|tomorrow|on (?:(?:Sun(?:day)?|Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?)s?|(?:January|February|March|April|May|June|July|August|September|October|November|December) (?:[1-9]|[12]\\d|3[01])))) around ((?:(?:1[0-2]|[1-9])(?::[0-5]\\d)? [AaPp][Mm]|(?:[01]?\\d|2[0-3]):[0-5]\\d))((?: [^\\s·,]{1,64})?(?: · (?:This computer|[^\\r\\n]{1,100}))?)$",
+    "replacement": "下次预计于$1 $2 运行$3",
+    "sample": "Next run tomorrow around 09:00",
+    "scope": "cron",
+    "captures": {
+      "1": "cron-date",
+      "2": "cron-time",
+      "3": "cron-suffix"
+    },
+    "expected": "下次预计于明天 09:00 运行"
+  },
+  {
+    "source": "Every {0} minutes{1}{2}",
+    "pattern": "^[Ee]very (\\d+) minutes?((?: on (?:(?:Sun(?:day)?|Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?)s?(?:(?:, |, and | and )(?:Sun(?:day)?|Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?)s?){0,6}|weekdays|weekends))?)((?: [^\\s·,]{1,64})?(?: · (?:This computer|[^\\r\\n]{1,100}))?)$",
+    "replacement": "每隔 $1 分钟运行一次$2$3",
+    "sample": "Every 3 minutes",
+    "scope": "cron",
+    "captures": {
+      "2": "cron-days",
+      "3": "cron-suffix"
+    },
+    "expected": "每隔 3 分钟运行一次"
+  },
+  {
+    "source": "Every {0} hours{1}{2}",
+    "pattern": "^[Ee]very (\\d+) hours?((?: on (?:(?:Sun(?:day)?|Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?)s?(?:(?:, |, and | and )(?:Sun(?:day)?|Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?)s?){0,6}|weekdays|weekends))?)((?: [^\\s·,]{1,64})?(?: · (?:This computer|[^\\r\\n]{1,100}))?)$",
+    "replacement": "每隔 $1 小时运行一次$2$3",
+    "sample": "Every 3 hours",
+    "scope": "cron",
+    "captures": {
+      "2": "cron-days",
+      "3": "cron-suffix"
+    },
+    "expected": "每隔 3 小时运行一次"
+  },
+  {
+    "source": "Every hour{0}{1}",
+    "pattern": "^[Ee]very hour((?: on (?:(?:Sun(?:day)?|Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?)s?(?:(?:, |, and | and )(?:Sun(?:day)?|Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?)s?){0,6}|weekdays|weekends))?)((?: [^\\s·,]{1,64})?(?: · (?:This computer|[^\\r\\n]{1,100}))?)$",
+    "replacement": "每小时运行一次$1$2",
+    "sample": "Every hour on weekends",
+    "scope": "cron",
+    "captures": {
+      "1": "cron-days",
+      "2": "cron-suffix"
+    },
+    "expected": "每小时运行一次（周末）"
+  },
+  {
+    "source": "{0} at {1}{2}",
+    "pattern": "^((?:(?:[Ss]un(?:day)?|[Mm]on(?:day)?|[Tt]ue(?:sday)?|[Ww]ed(?:nesday)?|[Tt]hu(?:rsday)?|[Ff]ri(?:day)?|[Ss]at(?:urday)?)s?(?:(?:, |, and | and )(?:[Ss]un(?:day)?|[Mm]on(?:day)?|[Tt]ue(?:sday)?|[Ww]ed(?:nesday)?|[Tt]hu(?:rsday)?|[Ff]ri(?:day)?|[Ss]at(?:urday)?)s?){0,6}|[Ww]eekdays|[Ww]eekends)) at ((?:(?:1[0-2]|[1-9])(?::[0-5]\\d)? [AaPp][Mm]|(?:[01]?\\d|2[0-3]):[0-5]\\d)(?:(?:, |, and | and )(?:(?:1[0-2]|[1-9])(?::[0-5]\\d)? [AaPp][Mm]|(?:[01]?\\d|2[0-3]):[0-5]\\d)){0,23})((?: [^\\s·,]{1,64})?(?: · (?:This computer|[^\\r\\n]{1,100}))?)$",
+    "replacement": "每逢$1$2$3",
+    "sample": "Mon, Wed and Fri at 9:00 AM",
+    "scope": "cron",
+    "captures": {
+      "1": "cron-date",
+      "2": "cron-time",
+      "3": "cron-suffix"
+    },
+    "expected": "每逢周一、周三和周五上午 9:00"
+  },
+  {
+    "source": "Still thinking, {0} seconds",
+    "pattern": "^Still thinking, (\\d+) seconds$",
+    "replacement": "仍在思考，已用时 $1 秒",
+    "sample": "Still thinking, 15 seconds",
+    "scope": "live-announcer",
+    "expected": "仍在思考，已用时 15 秒"
+  },
+  {
+    "source": "No visible messages in last {0} steps. Activate Load older messages to continue.",
+    "pattern": "^No visible messages in last (\\d+) steps\\. Activate Load older messages to continue\\.?$",
+    "replacement": "最近 $1 步没有可显示的消息。请激活“加载更早的消息”以继续。",
+    "sample": "No visible messages in last 50 steps. Activate Load older messages to continue.",
+    "scope": "live-announcer",
+    "expected": "最近 50 步没有可显示的消息。请激活“加载更早的消息”以继续。"
   }
 ]

@@ -5,12 +5,51 @@ import json
 from pathlib import Path
 
 from .asar import AsarError, extract_file_bytes, read_asar_index
-from .hub_corpus import load_dictionaries
+from .hub_corpus import DICT_DIR, load_dictionaries
 from .patch_rules import TRANSLATIONS, STRUCTURAL
 
 VERSION = '2.40.1'
 FACTORY_SHA256 = '83737eca125ff38853069fff098713b1079af46e6163fe8a8892bd3b6065bbbf'
 PRELOAD_PATH = 'dist/zh_cn_preload.js'
+SWARM_PATH = 'dist/zh_cn_swarm.js'
+
+# Match each 2.40.1 command or built-in skill to its full hub_exact key by
+# SHA-256 prefix. The renderer gets the original strings, never fuzzy matches.
+MENU_DESCRIPTION_HASHES = {
+    'goal': '4e085da311a956b7',
+    'compact': '9630f07abda5e620',
+    'schedule': '025b6acf09ee6f3d',
+    'browser': 'f165ef1a65fc28f0',
+    'computer': 'da8cb52ee88cbdf8',
+    'browser-vision': '007f0497e5db9f57',
+    'plan': 'e7111e68a4dce510',
+    'grill-me': 'b04159935b30b5f4',
+    'teamwork': '89398b6df2395b40',
+    'learn': '169f344ca6f6e9c7',
+    'boost': '8b4ba878ef9659f9',
+    'deepagent': '6ab671bb2a438bf7',
+    'review-agent': '81a6690ccc94982d',
+    'feedback': 'cc07ecb84bcb34e3',
+    'btw': '61474d805c05271a',
+    # Built-in skills. The three swarm variants share one description.
+    'document_deliverables': '1968aeffacefe80f',
+    'agy-customizations': 'c1c85815f88478c7',
+    'antigravity-guide': '059e0219def94016',
+    'automation': '8f0462bde163b1b7',
+    'conversations': '51179dbc032da5b3',
+    'generative_ui': 'd66124534dc4a5b0',
+    'mcp-app-development': '40f41cb9d68e6fbc',
+    'migrate-agent-settings': '0877115eb7b5bd07',
+    'migrate-workflows': 'd83388eceeafd5ba',
+    'swarm': 'a7ec533960ed925e',
+    'permissioned-github': 'f7ca95a868431b32',
+    'plugin': '73ba24f3bc9c83ff',
+    'run-workflow': '70bc2c17023f8cbb',
+    'swarm_monitor': 'fb6a7212b979bcd9',
+    'swarm_narrator': '2f950562f65dff6f',
+    'swarm_pane': '381d4be6c6bca9bb',
+    'ui-plugin-navigation': '020c03c9772173e0',
+}
 
 
 class PatchMismatchError(ValueError):
@@ -62,13 +101,34 @@ def make_replacements(data: bytes) -> tuple[dict[str, bytes], dict[str, bytes]]:
     module = compile_preload()
     # Electron sandboxed preloads have a limited require() and cannot import local
     # modules. Bundle this same module in-place and keep the separate ASAR entry.
-    changes['dist/preload.js'] += '\n;(() => {\n    const module = { exports: {} };\n' + module + r'''
+    changes['dist/preload.js'] += '\nconst localizeHubNotification = (() => {\n    const module = { exports: {} };\n' + module + r'''
     module.exports.installZhCnPreload(window, {
         executeInMainWorld: request => require('electron').contextBridge.executeInMainWorld(request),
     });
+    return module.exports.localizeHubNotification;
 })();
 '''
-    return {k: v.encode('utf-8') for k, v in changes.items()}, {PRELOAD_PATH: module.encode('utf-8')}
+    return {k: v.encode('utf-8') for k, v in changes.items()}, {
+        PRELOAD_PATH: module.encode('utf-8'), SWARM_PATH: compile_swarm().encode('utf-8'),
+    }
+
+
+def compile_swarm() -> str:
+    source = Path(__file__).with_name('swarm_proxy.js').read_text(encoding='utf-8')
+    assets = json.loads((DICT_DIR / 'swarm_assets.json').read_bytes())
+    templates = json.loads((DICT_DIR / 'swarm_templates.json').read_bytes())
+    for rule in templates:
+        assets['app.js']['edits'].append([rule['offset'], rule['id'], rule['source'], rule['replacement']])
+    runtime_assets = {}
+    for file, mime in {'index.html': 'text/html', 'app.js': 'application/javascript',
+                       'hive.js': 'application/javascript', 'narrator_bootstrap.js': 'text/plain'}.items():
+        asset = assets[file]
+        route = '/' if file == 'index.html' else '/' + file
+        runtime_assets[route] = {
+            'sha256': asset['sha256'], 'size': asset['size'], 'mime': mime,
+            'edits': [[offset, before, after] for offset, _, before, after in sorted(asset['edits'])],
+        }
+    return source.replace('/* SWARM_ASSETS */ {}', json.dumps(runtime_assets, ensure_ascii=True))
 
 
 def compile_preload() -> str:
@@ -78,5 +138,11 @@ def compile_preload() -> str:
     if module.count(marker) != 1:
         raise PatchMismatchError('Expected exactly one Hub dictionary injection point')
     runtime_templates = [{key: rule[key] for key in ('pattern', 'replacement', 'captures', 'scope') if key in rule} for rule in templates]
-    compiled = json.dumps({'exact': exact, 'templates': runtime_templates}, ensure_ascii=True, separators=(',', ':'))
+    sources = {hashlib.sha256(text.encode()).hexdigest()[:16]: text for text in exact}
+    descriptions = {name: sources[key] for name, key in MENU_DESCRIPTION_HASHES.items() if key in sources}
+    marketplace = json.loads((DICT_DIR / 'marketplace_suggestions.json').read_bytes())
+    hub_attributes = json.loads((DICT_DIR / 'hub_attributes.json').read_bytes())
+    compiled = json.dumps({'exact': exact, 'templates': runtime_templates, 'menuDescriptions': descriptions,
+                           'marketplace': marketplace, 'attributes': hub_attributes},
+                          ensure_ascii=True, separators=(',', ':'))
     return module.replace(marker, compiled)
