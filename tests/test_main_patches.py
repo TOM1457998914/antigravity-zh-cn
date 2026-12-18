@@ -5,7 +5,7 @@ import re
 
 import pytest
 
-from antigravity_zh_cn import patch_rules
+from antigravity_zh_cn import main_patches, patch_rules
 from antigravity_zh_cn.asar import extract_file_bytes, rebuild_asar, verify_asar_bytes
 from antigravity_zh_cn.js_check import JavaScriptError, check_javascript, find_runtime, run_node
 from antigravity_zh_cn.main_patches import (
@@ -157,3 +157,55 @@ def test_invalid_inline_script_rejected(native):
 def test_tree_sitter_cannot_silently_pass_bad_js():
     with pytest.raises(JavaScriptError, match='JS syntax error'):
         check_javascript({'broken.js': b'function ({ something;'}, native_check=False)
+
+
+@pytest.mark.parametrize('first', [b'<script>let a=;</script>', b'<script type>let a=;</script>'])
+def test_same_line_html_templates_check_first_script(first):
+    source = b'const a = `' + first + b'`, b = `<script>1</script>`;'
+    with pytest.raises(JavaScriptError, match='#html'):
+        check_javascript({'dist/cablev2.js': source})
+    check_javascript({'dist/cablev2.js': b'const a = `<script type>1</script>`;'})
+
+
+@pytest.mark.parametrize('collision', [False, True])
+def test_menu_hash_must_resolve_once(monkeypatch, collision):
+    key = main_patches.hashlib.sha256(b'first').hexdigest()[:16]
+    monkeypatch.setattr(main_patches, 'MENU_DESCRIPTION_HASHES', {'command': key})
+    if collision:
+        digest = main_patches.hashlib.sha256(b'first')
+        monkeypatch.setattr(main_patches.hashlib, 'sha256', lambda data: digest)
+    monkeypatch.setattr(main_patches, 'load_dictionaries', lambda: ({'other': '甲', 'second': '乙'}, []))
+    with pytest.raises(PatchMismatchError, match='menu description'):
+        compile_preload()
+
+
+@pytest.mark.parametrize('count', [0, 2])
+def test_swarm_marker_count(monkeypatch, count):
+    monkeypatch.setattr(Path, 'read_text', lambda *args, **kwargs: '/* SWARM_ASSETS */ {}' * count)
+    with pytest.raises(PatchMismatchError, match='injection point'):
+        main_patches.compile_swarm()
+
+
+@pytest.mark.parametrize('bad', ['missing', 'negative', 'overlap', 'reversed', 'outside', 'template_overlap'])
+def test_invalid_swarm_manifest(tmp_path, monkeypatch, bad):
+    path = main_patches.DICT_DIR
+    assets = json.loads((path / 'swarm_assets.json').read_bytes())
+    templates = json.loads((path / 'swarm_templates.json').read_bytes())
+    edits = assets['app.js']['edits']
+    if bad == 'missing':
+        del assets['hive.js']
+    elif bad == 'negative':
+        edits[0][0] = -1
+    elif bad == 'overlap':
+        edits[1][0] = edits[0][0] + 1
+    elif bad == 'reversed':
+        edits.reverse()
+    elif bad == 'outside':
+        edits[-1][0] = assets['app.js']['size']
+    else:
+        templates[0]['offset'] = edits[0][0]
+    for name, data in [('swarm_assets', assets), ('swarm_templates', templates)]:
+        (tmp_path / (name + '.json')).write_bytes(json.dumps(data).encode())
+    monkeypatch.setattr(main_patches, 'DICT_DIR', tmp_path)
+    with pytest.raises(PatchMismatchError):
+        main_patches.compile_swarm()

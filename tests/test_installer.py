@@ -451,8 +451,10 @@ def test_recovery_does_not_overwrite_new_arrival_or_changed_archive(sandbox, mon
     assert archive.read_bytes() == new
 
 
-def test_new_release_has_no_prior_localization_builds():
-    assert ops.PRIOR_BUILD_SHA256S == frozenset()
+def test_041_recognizes_040_release():
+    assert ops.PRIOR_BUILD_SHA256S == frozenset({
+        '01c91ebc37b4a7758cea9747f181fb1fcf0811fa2811603179586517382d97b8',
+    })
 
 
 def test_upgrade_and_direct_restore_from_prior_build_reuse_factory_backup(sandbox, monkeypatch):
@@ -475,6 +477,8 @@ def test_upgrade_and_direct_restore_from_prior_build_reuse_factory_backup(sandbo
     assert archive.read_bytes() != old
     assert ops.status(app).localization == 'localized'
     assert backup.stat().st_mtime_ns == original_backup_time
+    assert ops.restore(app, allow_live_install=True) == ops.digest(original)
+    assert archive.read_bytes() == backup.read_bytes() == original
     archive.write_bytes(old)
     assert ops.restore(app, allow_live_install=True) == ops.digest(original)
     assert archive.read_bytes() == backup.read_bytes() == original

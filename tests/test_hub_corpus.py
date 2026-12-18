@@ -8,7 +8,8 @@ import pytest
 
 from antigravity_zh_cn.cli import main
 from antigravity_zh_cn.hub_corpus import (
-    DEFAULT_LS_EXE, DANGEROUS, MODELS, _unique_json, audit, extract_corpus, is_css_text, is_ui_text, load_dictionaries,
+    DEFAULT_LS_EXE, DANGEROUS, MODELS, _message_probes, _official_stats, _replay, _unique_json, audit,
+    extract_corpus, is_css_text, is_ui_text, load_dictionaries,
 )
 
 
@@ -177,6 +178,8 @@ def test_factory_corpus_coverage(capsys):
     assert added_templates <= {rule['source'] for rule in templates}
     assert added_templates.isdisjoint(result['top_unmatched_display'])
     official = result['official_i18n']
+    assert official['unsupported_plural_ids'] == []
+    assert official['plural_branches'] == 239
     assert official['total_messages'] == 6957
     assert official['official_translated'] >= 6000
     assert official['official_translated'] + official['official_same_as_en'] == official['total_messages']
@@ -411,3 +414,60 @@ def test_audit_distinguishes_literals_samples_and_unknown_slots(monkeypatch):
         assert not replay['failures']
     monkeypatch.setattr(hub_corpus, 'find_runtime', lambda: None)
     assert audit()['matcher_replay']['status'] == 'unavailable'
+
+
+_FLAT = '{COUNT, plural, =0 {# empty} =1 {# file} other {# files}}'
+
+
+@pytest.mark.parametrize('text', [
+    'Total ' + _FLAT, _FLAT + ' today', _FLAT + ' and ' + _FLAT,
+    '{COUNT, plural, =1 {one} other {' + _FLAT + '}}',
+    '{COUNT, plural, one {# file} other {# files}}',
+    '{COUNT, plural, =1 {one}}',
+])
+def test_unsupported_icu_is_not_partial_coverage(text):
+    assert list(_message_probes(text)) == []
+    stats = _official_stats({'bad': text}, {'bad': text}, [], {'bad': 'exact'})
+    assert stats['unsupported_plural_ids'] == ['bad']
+    assert stats['english_fallback']['matched'] == stats['plural_branches'] == 0
+
+
+def test_official_coverage_by_id_and_branch():
+    assert [parts for parts, _ in _message_probes(_FLAT)] == [['0 empty'], ['1 file'], ['2 files']]
+    rich = '{COUNT, plural, =1 {See $START_LINK$one$END_LINK$} other {See {formattedCount}}}'
+    assert [parts for parts, _ in _message_probes(rich)] == [['See ', 'one'], ['See 2']]
+    en = {'a': 'Cancel', 'b': _FLAT, 'c': rich, 'd': 'Open $NAME$', 'e': 'Settings'}
+    stats = _official_stats(en, dict(en, e='设置'), [{'source': 'Open {0}'}],
+                            {'a': 'exact', 'b': 'matcher', 'e': 'exact'})
+    assert stats['total_messages'] == 5
+    assert stats['official_translated'] == 1
+    assert stats['official_same_as_en'] == 4
+    assert stats['plural_branches'] == 5
+    assert stats['english_fallback'] == {
+        'total': 5, 'matched': 4, 'percent': 80, 'by_rule': {'exact': 2, 'matcher': 1, 'template_source': 1},
+    }
+    assert stats['priority_fallback']['percent'] == 75
+    assert stats['priority_groups']['dynamic']['total'] == 3
+    assert stats['priority_unmatched'] == [rich]
+
+
+def test_scoped_chinese_goldens_and_all_branch_replay():
+    samples = [
+        {'source': '{0}, always on.', 'scope': 'automation-description',
+         'sample': 'Archive nightly, always on.', 'expected': 'Archive nightly，始终运行。'},
+        {'source': 'Message {0}', 'scope': 'subagent-placeholder',
+         'sample': 'Message Settings', 'expected': '给 Settings 发消息'},
+        {'source': 'Available AI credits: {0}', 'sample': 'Available AI credits: 73', 'expected': '可用 AI 点数：73'},
+    ]
+    messages = {'both': '{COUNT, plural, =1 {Cancel} other {Settings}}',
+                'partial': '{COUNT, plural, =1 {Cancel} other {Unknown fixture phrase}}'}
+    routes = {}
+    # Replay uses the compiled template order to select the scope at each index.
+    goldens = {rule['source']: rule for rule in samples}
+    _, templates = load_dictionaries()
+    assert goldens.keys() <= {rule['source'] for rule in templates}
+    cases = [goldens.get(rule['source'], rule) for rule in templates]
+    replay = _replay(cases, {}, messages, routes)
+    assert replay['failures'] == []
+    assert set(routes) == {'both'}
+    assert _official_stats(messages, messages, samples, routes)['english_fallback']['percent'] == 50

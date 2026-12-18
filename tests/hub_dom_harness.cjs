@@ -101,6 +101,10 @@ function fixture({ protocol = 'https:', hostname = '127.0.0.1', framed = false,
         }
         hasAttribute(key) { return this.attrs.has(key); }
         getAttribute(key) { return this.attrs.get(key) ?? null; }
+        removeAttribute(key) {
+            const oldValue = this.getAttribute(key);
+            if (this.attrs.delete(key)) notify({ type: 'attributes', target: this, attributeName: key, oldValue });
+        }
         setAttribute(key, value) {
             const oldValue = this.getAttribute(key);
             this.attrs.set(key, value);
@@ -186,7 +190,8 @@ function fixture({ protocol = 'https:', hostname = '127.0.0.1', framed = false,
                         'data-testid', 'data-slot', 'class', 'role', 'id', 'data-model-label', 'data-model-name',
                         'data-project-name', 'data-file-path', 'data-uri', 'data-mention-menu', 'data-git-branch', 'data-quotable', 'data-line-number',
                         'data-select-popup', 'data-base-ui-portal', 'data-find-ignore', 'contenteditable', 'data-tooltip-id', 'href', 'tabindex',
-                        'data-tab-id', 'data-value', 'type', 'data-page', 'viewBox'], attributeOldValue: true, characterData: true });
+                        'data-tab-id', 'data-value', 'type', 'data-page', 'viewBox', 'data-markdown-root', 'data-markdown-body',
+                        'data-lexical-editor', 'data-queued-msg-id', 'aria-pressed'], attributeOldValue: true, characterData: true });
                 this.options = options;
                 observers.add(this);
             }
@@ -243,7 +248,68 @@ async function controls() {
     assert.equal(title.textContent, 'Settings');
     dispose();
 }
+async function dynamicSlots() {
+    const { win, element: el } = fixture();
+    const groups = ['data-markdown-root', 'data-markdown-body', 'data-lexical-editor'].map(key => {
+        const parent = el('div');
+        return { key, parent, child: el('span', 'Settings', {}, parent),
+            initial: el('span', 'Cancel', { [key]: '' }),
+            direct: el('span', 'Cancel', { title: 'Settings' }),
+            changed: el('span', 'Cancel', { title: 'Settings' }) };
+    });
+    const buttons = ['Reorder', 'Reorder: Plan'].map(label => el('button', undefined, { 'aria-label': label }));
+    const labels = () => buttons.map(button => button.getAttribute('aria-label'));
+    const row = el('div', undefined, { 'data-testid': 'mcp-server-row' });
+    const tool = el('button', 'Settings', {}, el('span', undefined, { 'data-tooltip-id': 'tool-demo' }, row));
+    const dispose = installZhCnPreload(win);
+    await delay(25);
+    assert.deepEqual(labels(), ['Reorder', 'Reorder: Plan']);
+    assert.equal(tool.textContent, '设置');
+    buttons.forEach(button => button.setAttribute('data-queued-msg-id', '7'));
+    tool.setAttribute('aria-pressed', 'false');
+    for (const { key, initial, direct, changed, child, parent } of groups) {
+        assert.equal(initial.textContent, 'Cancel');
+        assert.equal(child.textContent, '设置');
+        for (const node of [direct, changed]) {
+            assert.equal(node.textContent, '取消');
+            assert.equal(node.getAttribute('title'), '设置');
+            node.setAttribute(key, '');
+        }
+        parent.setAttribute(key, '');
+        initial.removeAttribute(key);
+        changed.firstChild.data = 'New body';
+        changed.setAttribute('title', 'New title');
+    }
+    await delay(25);
+    assert.deepEqual(labels(), ['重新排序', '重新排序：Plan']);
+    assert.equal(tool.textContent, 'Settings');
+    buttons.forEach(button => button.removeAttribute('data-queued-msg-id'));
+    tool.setAttribute('aria-pressed', 'true');
+    for (const { key, initial, direct, changed, child, parent } of groups) {
+        assert.equal(initial.textContent, '取消');
+        assert.equal(child.textContent, 'Settings');
+        assert.equal(direct.textContent, 'Cancel');
+        assert.equal(direct.getAttribute('title'), 'Settings');
+        assert.equal(changed.textContent, 'New body');
+        assert.equal(changed.getAttribute('title'), 'New title');
+        direct.removeAttribute(key);
+        parent.removeAttribute(key);
+    }
+    await delay(25);
+    assert.deepEqual(labels(), ['Reorder', 'Reorder: Plan']);
+    assert.equal(tool.textContent, 'Settings');
+    tool.removeAttribute('aria-pressed');
+    await delay(25);
+    assert.equal(tool.textContent, '设置');
+    for (const { direct, child } of groups) {
+        assert.equal(direct.textContent, '取消');
+        assert.equal(direct.getAttribute('title'), '设置');
+        assert.equal(child.textContent, '设置');
+    }
+    dispose();
+}
 async function isolation() {
+    await dynamicSlots();
     const { win, element } = fixture();
     const wrappers = [['div', { class: 'overlay monaco-editor' }], ['div', { class: 'cm-editor' }],
         ['pre', {}], ['kbd', {}], ['div', { class: 'xterm' }], ['input', {}], ['textarea', {}], ['select', {}],
@@ -371,6 +437,14 @@ async function templateSamples() {
         return [f.element('span', rule.sample), result];
     });
     for (const [source, expected] of [
+        ['Direct upload limits: up to 7 files and 32 MB per message, or 9 files per folder.',
+            '直接上传限制：每条消息最多 7 个文件，总大小不超过 32 MB，每个文件夹最多 9 个文件。'],
+        ['37 / 100 tokens (37%)', '37 / 100 个令牌（37%）'],
+        ['Are you sure you want to delete Atlas? This action cannot be undone.', '确定要删除“Atlas”吗？此操作无法撤销。'],
+        ['Always allow Atlas (still asks before deleting or sending)', '始终允许 Atlas（删除或发送前仍会询问）'],
+        ['You need at least 2.75 AI Credits to send messages. To continue using Orion now, purchase more AI Credits.',
+            '发送消息至少需要 2.75 个 AI 点数。如需立即继续使用 Orion，请购买更多 AI 点数。'],
+        ['Your quota for Orion resets at 15:40.', 'Orion 的配额将于 15:40 重置。'],
         ['0 tools enabled', '已启用 0 个工具'],
         ['1 tool disabled', '已停用 1 个工具'],
         ['Built-in Browser (Default)', '内置浏览器（默认）'],
@@ -623,6 +697,24 @@ async function auditAttributes() {
     const file = el('button', 'plan', { 'aria-label': 'More actions for Settings', title: 'rules' }, segment);
     const plan = el('button', undefined, { ...id('step-plan-chip'), 'aria-label': '2/5 steps · 1 failed · 2 skipped. Hide plan' });
     const model = el('button', undefined, { ...id('model-selector-mode-pill'), 'aria-label': 'Change Planner model, currently Settings. Special mode' });
+    const history = el('button', undefined, { ...id('browser-history-delete-item'), 'aria-label': 'Remove from history' });
+    const tiles = [
+        ['2 more', false, 'TEM-0112', '打开第 2 张图片，共 5 张，2 more'],
+        ['2 more', true, 'TEM-0112', '打开第 2 张图片，共 5 张，另有 2 张'],
+        ['Plan', false, 'TEM-0111', '打开第 2 张图片，共 5 张，Plan'],
+        ['Plan, 2 more', true, 'TEM-0110', '打开第 2 张图片，共 5 张，Plan，另有 2 张'],
+    ].map(([tail, more, rule, expected]) => {
+        const label = 'Open image 2 of 5, ' + tail;
+        const hit = entries.find(entry => entry.format === 'image' && new RegExp(entry.pattern, 'u').test(label));
+        assert.equal(hit.id, rule);
+        const tile = el('button', undefined, { ...id('image-strip-tile'), 'aria-label': label });
+        if (more) {
+            const badge = el('span', undefined, {}, tile);
+            text('+', badge);
+            text('2', badge);
+        }
+        return [tile, expected];
+    });
     const altTile = el('button', undefined, { ...id('image-strip-tile'), 'aria-label': 'Open image 1 of 3, Review, 2 more' });
     const title = el('span', undefined, { title: 'Error' });
     const user = el('div', undefined, id('file-title-name'));
@@ -645,6 +737,8 @@ async function auditAttributes() {
         return func(key, index, anchor);
     } });
     while (veiled()) await delay(1);
+    assert.equal(history.getAttribute('aria-label'), '从历史记录中移除');
+    for (const [tile, expected] of tiles) assert.equal(tile.getAttribute('aria-label'), expected);
     for (const { entry, node, expected } of rows) assert.equal(node.getAttribute(entry.attr), expected, entry.id);
     assert.equal(path.getAttribute('aria-label'), '文件路径导航');
     assert.equal(file.textContent, 'plan');

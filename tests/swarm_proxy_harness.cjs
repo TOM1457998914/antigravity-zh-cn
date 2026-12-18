@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { proxy, templates } = JSON.parse(fs.readFileSync(0, 'utf8'));
 const mod = { exports: {} };
-const context = { module: mod, require, Buffer, Response, Headers, Request };
+const context = { module: mod, require, Buffer, Response, Headers, Request, setTimeout, clearTimeout };
 vm.runInNewContext(proxy + '\nmodule.exports.manifest = assets;', context);
 const { localizeSwarmResponse, manifest } = mod.exports;
 
@@ -54,6 +54,33 @@ async function run() {
         assert.equal(await localizeSwarmResponse(new Request(address, { method }), new URL(address), new URL(upstream), input), input);
         await input.body?.cancel();
     }
+
+    for (const abort of [false, true]) {
+        let stream;
+        const controller = new AbortController();
+        const req = new Request(frame, { signal: controller.signal });
+        const input = response(new ReadableStream({ start(c) { stream = c; c.enqueue(encoded); } }));
+        const pending = localizeSwarmResponse(req, frame, loopback, input, abort ? 5000 : 25);
+        if (abort) setTimeout(() => controller.abort(), 5);
+        const watchdog = setTimeout(() => assert.fail('clone read stalled'), 1000);
+        assert.equal(await pending, input);
+        clearTimeout(watchdog);
+        stream.enqueue(Buffer.from('tail'));
+        stream.close();
+        assert.equal(await input.text(), payload + 'tail');
+    }
+    const consumed = response();
+    await consumed.text();
+    const locked = response();
+    const lock = locked.body.getReader();
+    const failed = response(new ReadableStream({ pull(c) { c.error(new Error('read failed')); } }));
+    const large = response(payload.repeat(20));
+    for (const input of [consumed, locked, failed, large]) {
+        assert.equal(await localizeSwarmResponse(request, frame, loopback, input), input);
+    }
+    lock.releaseLock();
+    assert.equal(await locked.text(), payload);
+    assert.equal(await large.text(), payload.repeat(20));
 
     // Evaluate only audited template expressions from the manifest in V8.
     const filename = 'Export GIF & $1.gif';

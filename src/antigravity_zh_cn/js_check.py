@@ -101,11 +101,12 @@ class _Scripts(HTMLParser):
         props = dict(attrs)
         if tag == 'script':
             self.script_open = True
-            if not props.get('src') and props.get('type', '').lower() in {
+            script_type = (props.get('type') or '').strip().lower()
+            if not props.get('src') and script_type in {
                 '', 'text/javascript', 'application/javascript', 'module',
             }:
                 self.current = []
-                self.module = props.get('type', '').lower() == 'module'
+                self.module = script_type == 'module'
         for key, value in attrs:
             if key.startswith('on') and value:
                 self.scripts.append((f'function handler(event) {{\n{value}\n}}', False))
@@ -167,11 +168,11 @@ def embedded_scripts(source, name, root):
                     raise JavaScriptError(f'{name}: unclosed HTML script')
                 for i, (script, module) in enumerate(parser.scripts):
                     mode = 'module' if module else 'script'
-                    found[f'{name}#html:{node.start_point.row + 1}:{i + 1}:{mode}'] = script.encode()
+                    found[f'{name}#html:{node.start_byte}:{i + 1}:{mode}'] = script.encode()
             if parent is not None and parent.type == 'arguments' and parent.parent.type == 'call_expression':
                 callee = parent.parent.child_by_field_name('function')
                 if callee and source[callee.start_byte:callee.end_byte].endswith(b'.executeJavaScript'):
-                    found[f'{name}#execute:{node.start_point.row + 1}'] = _template(node, source).encode()
+                    found[f'{name}#execute:{node.start_byte}'] = _template(node, source).encode()
         pending.extend(reversed(node.named_children))
     return found
 

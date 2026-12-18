@@ -42,7 +42,9 @@ def test_swarm_manifest_and_factory_anchors():
             localized = bytes(patched) + raw[end:]
             parse(localized, name)
             if name == 'hive.js':
+                check_hive_behavior(raw.decode(), localized.decode())
                 assert b'class="o2-ti queued"' in localized
+                check_hive_behavior(raw.decode(), localized.decode())
                 assert b'class="o2-ti ${w.state}"' in localized
                 assert raw.count(b'activity') == localized.count(b'activity')
                 assert '打开 @${esc(n)}'.encode() in localized
@@ -57,3 +59,36 @@ def test_swarm_proxy_and_export_v8():
     result = run_node(runtime, [str(Path(__file__).with_name('swarm_proxy_harness.cjs'))],
                       input=json.dumps(payload).encode(), timeout=10)
     assert result.returncode == 0, result.stderr.decode(errors='replace')
+
+
+def check_hive_behavior(factory, localized):
+    # Replay just the pinned pure grouping, selection and default-copy snippets.
+    def probe(source):
+        cells = source[source.index('function hiveCells('):source.index('// Ring-by-ring')]
+        selection = source[source.index('const selC = cells.find'):source.index('// Size the flat-top')]
+        copy = source[source.index('const COPY_UI ='):source.index('function clipWords')]
+        phase = next(line.strip() for line in source.splitlines() if line.strip().startswith('phase: vj.phase'))
+        script = cells + copy + '''
+const window = {}, HV = {sel: '_Resting'};
+const st = {a:{st:'idle'}, b:{st:'idle'}, c:{st:'done'}, d:{st:'wait'}, e:{st:'working'}};
+const cells = hiveCells({members:st, threads:[], workstreams:[]}, {st});
+''' + selection + '''
+const phase = (vj, finished) => ({''' + phase + '''}).phase.label;
+const defaults = [ui('lead'), ui('done'), phase({}, true), phase({}, false)];
+window.SwarmHive = {viewCopy:{ui:{lead:'Custom', done:'Done'}}};
+console.log(JSON.stringify({
+    state:[HV.cellIds, HV.sel, selC.bees, cells.map(c => [c.id,c.bees,c.total,c.done,c.count])],
+    titles:cells.map(c => c.title), defaults,
+    custom:[ui('lead'),ui('done'),phase({phase:{label:'Resting'}},true)]
+}));
+'''
+        result = run_node(find_runtime(), ['-'], input=script.encode())
+        assert result.returncode == 0, result.stderr.decode(errors='replace')
+        return json.loads(result.stdout)
+
+    before, after = probe(factory), probe(localized)
+    assert after['state'] == before['state']
+    assert after['state'][1:3] == ['_Resting', ['a', 'b']]
+    assert after['titles'] == ['工作中', '等待中', '休息中', '已完成']
+    assert after['defaults'] == ['协调智能体', '已完成', '已完成', '进行中']
+    assert after['custom'] == before['custom'] == ['Custom', 'Done', 'Resting']

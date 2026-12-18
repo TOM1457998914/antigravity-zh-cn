@@ -357,6 +357,21 @@ _REVIEW_ATTRIBUTES = frozenset('''
 _SLOT = re.compile(r'\$([A-Z_0-9]+)\$|\{(\w+)\}')
 _PLURAL = re.compile(r'(=\d+|other) \{((?:[^{}]|\{\w+\})*)\}')
 
+_PLURAL_MARKER = re.compile(r',\s*plural\s*,')
+_FLAT_PLURAL = re.compile(r'\{\w+, plural, (?:' + _PLURAL.pattern + r' )*' + _PLURAL.pattern + r'\}')
+
+
+def _branches(text):
+    if not _PLURAL_MARKER.search(text):
+        return [('', text)]
+    if not _FLAT_PLURAL.fullmatch(text):
+        return []
+    branches = _PLURAL.findall(text)
+    selectors = [key for key, _ in branches]
+    if 'other' not in selectors or len(set(selectors)) != len(selectors):
+        return []
+    return branches
+
 
 def _read_messages(archive):
     def read(locale):
@@ -390,13 +405,10 @@ def _message_probes(text):
             return '2'
         return 'Orion'
 
-    branches = _PLURAL.findall(text) if ', plural,' in text else [('', text)]
-    for selector, branch in branches:
-        if selector == '=1':
-            values['formattedcount'] = '1'
-        else:
-            values['formattedcount'] = '2'
-        expanded = branch.replace('#', '2' if selector == 'other' else selector[1:]) if selector else branch
+    for selector, branch in _branches(text):
+        count = selector[1:] if selector.startswith('=') else '2'
+        values['formattedcount'] = count
+        expanded = branch.replace('#', count) if selector else branch
         parts = [part for part in _SLOT.sub(slot, expanded).split('\0') if part]
         # Slot components may be siblings even without START/END markers.
         siblings = [part for part in _SLOT.sub(lambda m: '\0' + slot(m) + '\0', expanded).split('\0') if part]
@@ -408,7 +420,15 @@ def _official_stats(en, zh, templates, routes):
     priority = same - _OUTSIDE_PRIORITY_BASELINE
     sources = {rule['source'] for rule in templates}
     matched = {}
+    unsupported = []
+    branch_count = 0
     for key, text in en.items():
+        if _PLURAL_MARKER.search(text):
+            branches = _branches(text)
+            if not branches:
+                unsupported.append(key)
+                continue
+            branch_count += len(branches)
         if key in routes:
             matched[key] = routes[key]
         elif '$' in text and ', plural,' not in text:
@@ -421,8 +441,9 @@ def _official_stats(en, zh, templates, routes):
         return {'total': len(keys), 'matched': hits.total(), 'percent': round(100 * hits.total() / max(len(keys), 1), 2),
                 'by_rule': dict(hits)}
 
-    dynamic = {key for key in priority if _SLOT.search(en[key]) or ', plural,' in en[key]}
-    return {'total_messages': len(en), 'official_translated': len(en) - len(same),
+    dynamic = {key for key in priority if _SLOT.search(en[key]) or _PLURAL_MARKER.search(en[key])}
+    return {'unsupported_plural_ids': sorted(unsupported), 'plural_branches': branch_count,
+            'total_messages': len(en), 'official_translated': len(en) - len(same),
             'official_same_as_en': len(same), 'same_as_en_priority_review': len(priority),
             'basis': 'Message IDs, all ICU branches, representative slots or template sources. DOM scopes not verified.',
             'same_as_en_fallback': coverage(same), 'english_fallback': coverage(en),

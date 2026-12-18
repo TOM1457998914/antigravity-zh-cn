@@ -114,22 +114,48 @@ def make_replacements(data: bytes) -> tuple[dict[str, bytes], dict[str, bytes]]:
     }
 
 
+def validate_edits(file, size, edits):
+    end = 0
+    for offset, key, before, _ in edits:
+        if type(offset) is not int or offset < end or not before:
+            raise PatchMismatchError(f'Invalid Swarm offset for {file}: {key}')
+        end = offset + len(before.encode())
+        if end > size:
+            raise PatchMismatchError(f'Swarm edit outside {file}: {key}')
+
+
 def compile_swarm() -> str:
     source = Path(__file__).with_name('swarm_proxy.js').read_text(encoding='utf-8')
     assets = json.loads((DICT_DIR / 'swarm_assets.json').read_bytes())
     templates = json.loads((DICT_DIR / 'swarm_templates.json').read_bytes())
+    marker = '/* SWARM_ASSETS */ {}'
+    if source.count(marker) != 1:
+        raise PatchMismatchError('Expected exactly one Swarm injection point')
+    types = {'index.html': 'text/html', 'app.js': 'application/javascript',
+             'hive.js': 'application/javascript', 'narrator_bootstrap.js': 'text/plain'}
+    if assets.keys() != types.keys():
+        raise PatchMismatchError('Unexpected Swarm asset set')
+    for file, asset in assets.items():
+        if not asset['edits']:
+            raise PatchMismatchError(f'No edits for {file}')
+        validate_edits(file, asset['size'], asset['edits'])
+    extra = []
     for rule in templates:
-        assets['app.js']['edits'].append([rule['offset'], rule['id'], rule['source'], rule['replacement']])
+        extra.append([rule['offset'], rule['id'], rule['source'], rule['replacement']])
     runtime_assets = {}
-    for file, mime in {'index.html': 'text/html', 'app.js': 'application/javascript',
-                       'hive.js': 'application/javascript', 'narrator_bootstrap.js': 'text/plain'}.items():
+    validate_edits('app.js', assets['app.js']['size'], extra)
+    edits = assets['app.js']['edits']
+    edits.extend(extra)
+    edits.sort()
+    validate_edits('app.js', assets['app.js']['size'], edits)
+    for file, mime in types.items():
         asset = assets[file]
         route = '/' if file == 'index.html' else '/' + file
         runtime_assets[route] = {
             'sha256': asset['sha256'], 'size': asset['size'], 'mime': mime,
-            'edits': [[offset, before, after] for offset, _, before, after in sorted(asset['edits'])],
+            'edits': [[offset, before, after] for offset, _, before, after in asset['edits']],
         }
-    return source.replace('/* SWARM_ASSETS */ {}', json.dumps(runtime_assets, ensure_ascii=True))
+    return source.replace(marker, json.dumps(runtime_assets, ensure_ascii=True))
 
 
 def compile_preload() -> str:
@@ -139,8 +165,15 @@ def compile_preload() -> str:
     if module.count(marker) != 1:
         raise PatchMismatchError('Expected exactly one Hub dictionary injection point')
     runtime_templates = [{key: rule[key] for key in ('pattern', 'replacement', 'captures', 'scope') if key in rule} for rule in templates]
-    sources = {hashlib.sha256(text.encode()).hexdigest()[:16]: text for text in exact}
-    descriptions = {name: sources[key] for name, key in MENU_DESCRIPTION_HASHES.items() if key in sources}
+    sources = {}
+    for text in exact:
+        key = hashlib.sha256(text.encode()).hexdigest()[:16]
+        sources.setdefault(key, []).append(text)
+    descriptions = {}
+    for name, key in MENU_DESCRIPTION_HASHES.items():
+        if len(sources.get(key, ())) != 1:
+            raise PatchMismatchError(f'Expected one menu description for {name}: {key}')
+        descriptions[name] = sources[key][0]
     marketplace = json.loads((DICT_DIR / 'marketplace_suggestions.json').read_bytes())
     hub_attributes = json.loads((DICT_DIR / 'hub_attributes.json').read_bytes())
     compiled = json.dumps({'exact': exact, 'templates': runtime_templates, 'menuDescriptions': descriptions,

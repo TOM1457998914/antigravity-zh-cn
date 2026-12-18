@@ -28,23 +28,38 @@ function localizeAsset(asset, bytes) {
 
 // Only the four factory assets are inspected. API data, redirects, narrator
 // documents, cookies, and the iframe's origin and sandbox stay on their factory paths.
-async function localizeSwarmResponse(request, frame, target, response) {
+async function localizeSwarmResponse(request, frame, target, response, timeoutMs = 5000) {
     const asset = swarmAsset(request, frame, target);
-    if (!asset || response.status !== 200 || !response.body ||
+    if (response.bodyUsed || request.signal?.aborted || !asset || response.status !== 200 || !response.body ||
         response.headers.get('content-type')?.split(';')[0].trim() !== asset.mime ||
         response.headers.has('content-encoding') || response.headers.has('content-range')) return response;
     const length = response.headers.get('content-length');
     if (length !== null && Number(length) !== asset.size) return response;
-    const reader = response.clone().body.getReader();
+    const deadline = Date.now() + timeoutMs;
+    let reader, timer;
+    let stopped = false;
+    function stop() {
+        if (stopped) return;
+        stopped = true;
+        // Cancel settles pending reads, but its promise can wait for the original branch.
+        void reader.cancel().catch(() => {});
+    }
     const chunks = [];
     let size = 0;
     try {
+        reader = response.clone().body.getReader();
+        timer = setTimeout(stop, timeoutMs);
+        request.signal?.addEventListener('abort', stop, { once: true });
         for (;;) {
             const { done, value } = await reader.read();
+            if (stopped || Date.now() >= deadline) {
+                stop();
+                return response;
+            }
             if (done) break;
             size += value.byteLength;
             if (size > asset.size) {
-                void reader.cancel().catch(() => {});
+                stop();
                 return response;
             }
             chunks.push(Buffer.from(value));
@@ -52,7 +67,9 @@ async function localizeSwarmResponse(request, frame, target, response) {
     } catch {
         return response;
     } finally {
-        reader.releaseLock();
+        clearTimeout(timer);
+        request.signal?.removeEventListener('abort', stop);
+        reader?.releaseLock();
     }
     const localized = localizeAsset(asset, Buffer.concat(chunks, size));
     if (!localized) return response;

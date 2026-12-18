@@ -64,7 +64,8 @@ function auditPlanLabel(details, action) {
 const slotAttributes = ['data-testid', 'data-slot', 'class', 'role', 'id', 'data-model-label', 'data-model-name',
     'data-project-name', 'data-file-path', 'data-uri', 'data-mention-menu', 'data-git-branch', 'data-quotable', 'data-line-number',
     'data-select-popup', 'data-base-ui-portal', 'data-find-ignore', 'contenteditable', 'data-tooltip-id', 'href', 'tabindex',
-    'data-tab-id', 'data-value', 'type', 'data-page', 'viewBox'];
+    'data-tab-id', 'data-value', 'type', 'data-page', 'viewBox', 'data-markdown-root', 'data-markdown-body',
+    'data-lexical-editor', 'data-queued-msg-id', 'aria-pressed'];
 const selectionAttributes = ['aria-controls', 'aria-expanded'];
 // Ignore unrelated animation and layout class changes.
 const slotClass = /^(?:agy-|settings-|monaco-editor|cm-editor|xterm|shiki|prism-code|language-|diff-|code-line|markdown-|md-bubble-trim|pdf-toolbar|rounded|bg-muted|uppercase|tracking-wide|text-foreground|text-muted-foreground|truncate|opacity-70|text-ellipsis|font-medium|select-none|font-mono|font-semibold|inline-block|text-left|flex-shrink-0|shrink-0|text-compact|mr-px|mt-px|ml-px|ml-4|opacity-50|!ring-0|!rounded|!placeholder:)/;
