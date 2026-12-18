@@ -1,4 +1,4 @@
-"""Read and audit the pinned 2.40.1 Hub corpus without executing or exporting JS."""
+"""Read and audit the pinned 2.41.3 Hub corpus without executing or exporting JS."""
 from collections import Counter, defaultdict
 from functools import lru_cache
 import hashlib
@@ -13,18 +13,18 @@ from tree_sitter import Parser, Query, QueryCursor
 
 from .js_check import DEFAULT_APP_DIR, _JS, find_runtime, run_node
 
-HUB_START, HUB_END = 201846000, 208505204
-LS_CONFIG_RANGE = (194962706, 195059267)
-LS_CONFIG_SHA256 = '0830a975fb1befe0cfcee2dfdbc415ea0042dfccc6a80eb2d37ce5ff1d40cef3'
+HUB_START, HUB_END = 207072609, 217198623
+LS_CONFIG_RANGE = (200189266, 200285876)
+LS_CONFIG_SHA256 = 'fe31595eaf668147b12ea38609c1641c52960e26213ad485b55eb402fa116a6e'
 # Version-pinned read-only locations for the Phase 4A Go string/length pairs.
 LS_ERROR_STRINGS = {
-    75612663: 'You have exhausted your quota on this model.',
-    75685891: 'Your AI credits balance is too low to continue.',
-    76195871: 'Our servers are experiencing high traffic right now, please try again in a minute.',
-    76070927: 'There was a network issue connecting to the server, please try again.',
-    76254487: "Your organization's prepaid balance is insufficient. Contact your administrator to add funds.",
+    78056137: 'You have exhausted your quota on this model.',
+    78131453: 'Your AI credits balance is too low to continue.',
+    78662508: 'Our servers are experiencing high traffic right now, please try again in a minute.',
+    78531207: 'There was a network issue connecting to the server, please try again.',
+    78734183: "Your organization is out of prepaid AI credits. Contact your administrator to add more credits.",
 }
-HUB_SHA256 = 'd3338a334de42a7d9890885547fb3bcac702a906a55489ac40c95162d2e903a5'
+HUB_SHA256 = 'baa80e961154b489960ea28cfab1e57aad3eb6f3da2a7714efa12936e7854cd6'
 DEFAULT_LS_EXE = DEFAULT_APP_DIR / 'resources/bin/language_server.exe'
 DICT_DIR = Path(__file__).with_name('dicts')
 UI_FIELDS = frozenset('aria-label children title label description placeholder tooltip subtitle message heading text unnamed buttonText emptyMessage emptyText alt hint data-tooltip'.split())
@@ -191,8 +191,9 @@ def _extract(path: Path, size: int, mtime_ns: int):
         handle.seek(HUB_START)
         blob = handle.read(HUB_END - HUB_START)
     if hashlib.sha256(blob).hexdigest() != HUB_SHA256:
-        raise ValueError('Hub ZIP does not match the pinned Antigravity 2.40.1 payload')
+        raise ValueError('Hub ZIP does not match the pinned Antigravity 2.41.3 payload')
     with ZipFile(BytesIO(blob)) as archive:
+        messages = _read_messages(archive)
         html = _HtmlUI()
         html.feed(archive.read('index.html').decode('utf-8'))
         root = Parser(_JS).parse(archive.read('main.js')).root_node
@@ -221,14 +222,18 @@ def _extract(path: Path, size: int, mtime_ns: int):
         seen.add(args.start_byte)
         for child in args.named_children[2:]:
             record('render', _literals(child))
-    return found
+    return found, messages
+
+
+def _hub_payload(path):
+    path = Path(path).resolve()
+    stat = path.stat()
+    return _extract(path, stat.st_size, stat.st_mtime_ns)
 
 
 def extract_corpus(path=DEFAULT_LS_EXE):
     """Return each de-duplicated UI candidate with its field occurrence counts."""
-    path = Path(path).resolve()
-    stat = path.stat()
-    return _extract(path, stat.st_size, stat.st_mtime_ns)
+    return _hub_payload(path)[0]
 
 
 def _unique_json(pairs):
@@ -301,7 +306,134 @@ def _audit_stats(counter, matches):
             'occurrence_percent': round(100 * matched_occurrences / max(occurrences, 1), 2)}
 
 
-def _replay(templates, visible):
+# The pre-upgrade audit grouped these message IDs separately. Keep the baseline
+# independent of dictionary edits so adding a translation cannot shrink the denominator.
+_OUTSIDE_PRIORITY_BASELINE = frozenset('''
+    1006144710795670375 1047120091321093217 1057831303379545183 1065007864334939736 108025876014238390
+    1091948724025624869 1122027264684991081 112286737664324644 1146741886776636083 1166051593869153693
+    1216823704189719192 1241490214643575375 1299089508594816627 1327533646801995037 134758751870557841
+    1359991993804433265 1394873727806856263 155162461623755451 1583154545250885445 1632923550014651500
+    1635215943455963013 1635808692879220967 1654083655070063053 1701753737284606349 1746745603518697234
+    1750645763524792283 1799816428234833064 1929253339783866268 195520342163454371 1966696173005161541
+    2065942752399165673 2071125598253538187 2187645062876627919 2187674723089693479 220936068066747336
+    2238695415224803063 2462344323014611 25508412509166845 2557190327457863556 2564776593451136864
+    2619824214903758383 2632771244962362615 2656785593861803943 267054046191535353 2674596708398110479
+    2701481795787716935 2740638129873060329 2758011668564940734 2782587353070925035 2895392879726245310
+    2958197414922509847 2963471798555820688 298050999648328703 2996220473546874539 3012716879624327607
+    3053564250202401579 3141627389043093047 3183017851529575511 3203169740642409670 3217019794275282021
+    321830803198260463 3243046395312326102 3396722842411525425 3424694271111938869 3532973229571872456
+    3578398389163807654 3581997434799708618 3642604212148068828 3749309909332038401 3800413505092585357
+    3833589599822799692 3881665400264399410 3907499297251464503 3936552624393593715 4014190527940817765
+    4015780547729769198 4079594287807628203 4094951651927688407 4098906319850325789 4155443646538175866
+    41689545867115845 4248454912103978004 4250766986602282554 4284534113413315748 4288834064861924677
+    4308103272218863032 4325608764243678852 436240588038119089 4379445954808104120 4447234824533284902
+    4448820531435423587 4452081546036104481 44848041783932997 4511144384788204957 4558428287863503458
+    4587912076277146466 460504048456691654 4703038249449909408 4964195496644073600 5032227323049234762
+    5051397220890870685 5085297516012792274 5085761502468524467 5149338840949550357 5352279500133179656
+    5379519953568221615 5390427449355442136 541761274304816889 5452207740199802063 5468299295659500904
+    5489795019106563383 5541829953407873583 5563929514117613236 559517386420690998 5619422618822686117
+    5620619508136986070 5629213265963296877 5694643023493905321 5696981899281314975 5719921691448069845
+    5770936348168749999 5977198312537370411 6067908367533625634 6119278723728687692 6283190872745949454
+    6294541884471165967 6296885893234204114 6317483305845020346 6397928829968093734 6441268640121644408
+    6469028885793772069 6471205566199529204 6485583923671095615 6542262698054790497 6642050535572530984
+    6673917471690827852 6736527503486542821 6745705492409304767 6791978007467315177 682537407052234439
+    6836468193372967959 6839861727448828547 6928005621415035996 6952576040911108940 6978072771466646380
+    6996216950716080905 7004083050262287712 7016512659392900761 7066901605912377853 7075920574597886210
+    7141185145128963636 7183461645390374783 7226052853795633887 7242822861320402123 725556407035082809
+    7315026337879173992 7418767310888839589 7419935743466864718 743836580765242415 7631313678855570620
+    7690474549779347707 7701554096211216168 7851209443648564315 7882798563269530297 7921546468274957285
+    7930040152205166406 7938196058277084463 794852831667933469 8060086178738763545 8098657862661050713
+    8206682976990711756 826623932151595193 8367208838211104325 8379342923196720841 8461484249174532974
+    8461696956648827287 8488050248680726845 8507668496962338094 8528677691760274116 8547290248101061745
+    8568365749417840489 8575164214502954738 8639185428391291108 8713235634687213374 8734561767833613398
+    8734641294352948453 8776404282933753575 8786440753501393162 8921175874201095844 89740316244110418
+    9055457228593416770 9179435522905831998 979333595904460552 984295646691838518 987817881130274839
+'''.split())
+_REVIEW_ATTRIBUTES = frozenset('''
+    1024856119871541182 130350162965418562 1821234273201890605 2168145359142833715 373784612147030733
+    3837374997212925921 4017027107572436279 4622801467395316426 4954995526837242520 5245060194236092715
+    6002072831052360801 6917423027869121941 8709123157701291816 9201268549201151803
+'''.split())
+_SLOT = re.compile(r'\$([A-Z_0-9]+)\$|\{(\w+)\}')
+_PLURAL = re.compile(r'(=\d+|other) \{((?:[^{}]|\{\w+\})*)\}')
+
+
+def _read_messages(archive):
+    def read(locale):
+        table = json.loads(archive.read(f'i18n/{locale}.json'), object_pairs_hook=_unique_json)
+        if not isinstance(table, dict) or not all(isinstance(row, dict) and isinstance(row.get('message'), str)
+                                                  for row in table.values()):
+            raise ValueError(f'Invalid Hub i18n/{locale}.json message table')
+        return {key: row['message'] for key, row in table.items()}
+
+    en, zh = read('en'), read('zh-CN')
+    if en.keys() != zh.keys():
+        raise ValueError('Hub i18n en/zh-CN message keys differ')
+    return en, zh
+
+
+def _message_probes(text):
+    """Render the pinned flat ICU branches and preserve rich-text boundaries."""
+    values = {'time': '9:00 AM', 'day_name': 'Monday', 'size': '2 MB', 'max_size': '5 MB',
+              'max_total_size': '10 MB', 'shift_key': 'Shift', 'escape_key': 'Esc', 'url': 'https://example.org',
+              'product_name': 'Antigravity', 'file_name': 'notes.txt', 'screen_name': 'Plugins',
+              'mode': 'Planner', 'duration': '5m', 'conversation_summary': '2 active conversations',
+              'active_phrase': '2 active conversations', 'archived_phrase': '1 archived conversation'}
+
+    def slot(match):
+        name = (match[1] or match[2]).lower()
+        if name.startswith(('start_', 'end_')) and name not in ('start_line', 'end_line'):
+            return '\0'
+        if name in values:
+            return values[name]
+        if re.search('count|total|index|seconds|minutes|number|position|percent|^max_|^used|page_id|^current', name):
+            return '2'
+        return 'Orion'
+
+    branches = _PLURAL.findall(text) if ', plural,' in text else [('', text)]
+    for selector, branch in branches:
+        if selector == '=1':
+            values['formattedcount'] = '1'
+        else:
+            values['formattedcount'] = '2'
+        expanded = branch.replace('#', '2' if selector == 'other' else selector[1:]) if selector else branch
+        parts = [part for part in _SLOT.sub(slot, expanded).split('\0') if part]
+        # Slot components may be siblings even without START/END markers.
+        siblings = [part for part in _SLOT.sub(lambda m: '\0' + slot(m) + '\0', expanded).split('\0') if part]
+        yield parts, siblings
+
+
+def _official_stats(en, zh, templates, routes):
+    same = {key for key in en if en[key] == zh[key]}
+    priority = same - _OUTSIDE_PRIORITY_BASELINE
+    sources = {rule['source'] for rule in templates}
+    matched = {}
+    for key, text in en.items():
+        if key in routes:
+            matched[key] = routes[key]
+        elif '$' in text and ', plural,' not in text:
+            numbers = iter(range(len(text)))
+            if _SLOT.sub(lambda m: '{%d}' % next(numbers), text) in sources:
+                matched[key] = 'template_source'
+
+    def coverage(keys):
+        hits = Counter(matched[key] for key in keys if key in matched)
+        return {'total': len(keys), 'matched': hits.total(), 'percent': round(100 * hits.total() / max(len(keys), 1), 2),
+                'by_rule': dict(hits)}
+
+    dynamic = {key for key in priority if _SLOT.search(en[key]) or ', plural,' in en[key]}
+    return {'total_messages': len(en), 'official_translated': len(en) - len(same),
+            'official_same_as_en': len(same), 'same_as_en_priority_review': len(priority),
+            'basis': 'Message IDs, all ICU branches, representative slots or template sources. DOM scopes not verified.',
+            'same_as_en_fallback': coverage(same), 'english_fallback': coverage(en),
+            'priority_fallback': coverage(priority),
+            'priority_groups': {'display': coverage(priority - dynamic), 'dynamic': coverage(dynamic),
+                                'split': coverage({key for key in priority if '$START_' in en[key]}),
+                                'attributes': coverage(priority & _REVIEW_ATTRIBUTES)},
+            'priority_unmatched': sorted(en[key] for key in priority - matched.keys())}
+
+
+def _replay(templates, visible, messages, routes):
     """Exercise the shipped matcher on samples, separately from static counts."""
     from .main_patches import compile_preload
 
@@ -311,7 +443,8 @@ def _replay(templates, visible):
     # Only the repository's preload runs. Hub candidates are JSON strings.
     literals = [text for text in visible if not re.search(r'\{\d+\}', text)]
     samples = [rule['sample'] for rule in templates]
-    script = compile_preload() + '\nconst probes = ' + json.dumps([literals, samples]) + r''';
+    probes = {key: list(_message_probes(text)) for key, text in messages.items()}
+    script = compile_preload() + '\nconst probes = ' + json.dumps([literals, samples, probes]) + r''';
 const general = translator(bundled.exact, bundled.templates.filter(rule => !rule.scope));
 const scopes = new Map();
 for (const { scope } of bundled.templates) {
@@ -320,12 +453,26 @@ for (const { scope } of bundled.templates) {
     }
 }
 const outputs = probes[1].map((text, i) => (scopes.get(bundled.templates[i].scope) ?? general)(text));
-process.stdout.write(JSON.stringify([probes[0].filter(s => general(s) !== s), outputs]));
+const attributeSources = new Set(bundled.attributes.map(rule => rule.en).filter(Boolean));
+const hits = {};
+function route([parts, siblings]) {
+    const value = parts.join('');
+    if ((parts.length > 1 && richTranslation(parts, general)) ||
+        (siblings.length > 1 && richTranslation(siblings, general))) return 'split';
+    if (attributeSources.has(value) || dynamicAuditAttributes.some(rule => rule.match.test(value))) return 'attribute';
+    if (general(value) !== value) return Object.hasOwn(bundled.exact, value) ? 'exact' : 'matcher';
+}
+for (const [key, branches] of Object.entries(probes[2])) {
+    const kinds = branches.map(route);
+    if (kinds.length && kinds.every(Boolean)) hits[key] = kinds[0];
+}
+process.stdout.write(JSON.stringify([probes[0].filter(s => general(s) !== s), outputs, hits]));
 '''
     process = run_node(runtime, ['-'], input=script.encode())
     if process.returncode:
         raise ValueError('Cannot replay dictionary samples: ' + process.stderr.decode(errors='replace'))
-    changed, outputs = json.loads(process.stdout)
+    changed, outputs, hits = json.loads(process.stdout)
+    routes.update(hits)
     changed = set(changed)
     failures = [rule['source'] for rule, output in zip(templates, outputs, strict=True)
                 if output == rule['sample'] or ('expected' in rule and output != rule['expected'])]
@@ -342,7 +489,8 @@ def audit(path=DEFAULT_LS_EXE, *, phase4_report=None):
     from .main_patches import VERSION
 
     exact, templates = load_dictionaries()
-    corpus = extract_corpus(path)
+    corpus, (en, zh) = _hub_payload(path)
+    routes = {}
     backend = extract_backend_corpus(path)
     template_sources = {rule['source'] for rule in templates}
     folded = defaultdict(set)
@@ -368,7 +516,8 @@ def audit(path=DEFAULT_LS_EXE, *, phase4_report=None):
               'display_literal_keys': stats({text: n for text, n in visible.items() if text not in dynamic}),
               'display_template_sources': stats(dynamic),
               'dynamic_needs_review': sorted(set(dynamic) - template_sources),
-              'matcher_replay': _replay(templates, visible),
+              'matcher_replay': _replay(templates, visible, en, routes),
+              'official_i18n': _official_stats(en, zh, templates, routes),
               'context_notes': ['Only the empty sidecar log placeholder is translated in pre', 'Basic auth requires an auth badge',
                                 'Split nodes, protected slots and accessible names require DOM tests'],
               'all_candidates': stats({text: counts.total() for text, counts in corpus.items()}),

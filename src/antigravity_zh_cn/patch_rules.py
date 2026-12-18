@@ -1,4 +1,4 @@
-"""Literal anchors. Counts are part of the reviewed 2.40.1 patch contract."""
+"""Literal anchors. Counts are part of the reviewed 2.41.3 patch contract."""
 
 STRUCTURAL = {
     'customScheme': [
@@ -313,6 +313,7 @@ TRANSLATIONS.update({
         ("Antigravity on ${host} couldn't finish signing in (HTTP ${status}). ", '${host} 上的 Antigravity 无法完成登录（HTTP ${status}）。')) +
         [("Sign-in didn't finish", '登录未完成', 3), ('Sign in again from Antigravity.', '请从 Antigravity 重新登录。', 2)],
     'remote/remoteManager': once(
+        ("`${entry.label} didn't answer after this computer woke up.`", '`此电脑唤醒后，${entry.label} 未响应。`'),
         ('Choose an SSH config file', '选择 SSH 配置文件'), ("${name} can't be the SSH config file", '无法将 ${name} 用作 SSH 配置文件'),
         ('Choose another SSH config file', '选择其他 SSH 配置文件'), ("['Choose Another File…', 'Cancel']", "['选择其他文件…', '取消']"),
         ('${entry.label} is still running an older Antigravity server (${(0, types_1.sanitizeRemoteText)(running.version, 64)}) instead of ${sshSession.expectedVersion}.',

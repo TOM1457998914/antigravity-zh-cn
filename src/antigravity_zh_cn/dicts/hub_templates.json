@@ -1,5 +1,26 @@
 [
   {
+    "source": "Stop {0} items?",
+    "pattern": "^Stop (\\d{1,9}) items?\\?$",
+    "replacement": "确定要停止 $1 项吗？",
+    "sample": "Stop 2 items?",
+    "expected": "确定要停止 2 项吗？"
+  },
+  {
+    "source": "Uploading {0}...",
+    "pattern": "^Uploading ([^\\r\\n<>{}]{1,180}?)\\.\\.\\.$",
+    "replacement": "正在上传 $1…",
+    "sample": "Uploading writer...",
+    "expected": "正在上传 writer…"
+  },
+  {
+    "source": "This deletes {0} call recordings ({1}) from your machine. You can't undo this.",
+    "pattern": "^This deletes (\\d{1,9}) call recordings? \\(([\\d.,]+\\s?[KMGT]?i?B)\\) from your machine\\. You can't undo this\\.$",
+    "replacement": "这会从此计算机删除 $1 段通话录音（$2）。此操作无法撤销。",
+    "sample": "This deletes 2 call recordings (20 MB) from your machine. You can't undo this.",
+    "expected": "这会从此计算机删除 2 段通话录音（20 MB）。此操作无法撤销。"
+  },
+  {
     "source": "Show more ({0})",
     "pattern": "^Show more \\((\\d+)\\)$",
     "replacement": "显示更多（$1）",
@@ -936,7 +957,7 @@
   {
     "source": "All {0} will be revoked. The plugin will ask before doing this again.",
     "pattern": "^All ([^\\r\\n<>{}]{1,160}) will be revoked\\. The plugin will ask before doing this again\\.$",
-    "replacement": "将撤销所有 $1。插件再次执行此操作前会向您确认。",
+    "replacement": "将全部撤销（$1）。插件再次执行此操作前会向您确认。",
     "sample": "All Example will be revoked. The plugin will ask before doing this again."
   },
   {
@@ -1477,7 +1498,7 @@
   {
     "source": "Use banked reset ({0} left)",
     "pattern": "^Use banked reset \\((\\d{1,9}) left\\)$",
-    "replacement": "使用积攒的额度重置（剩余 $1 次）",
+    "replacement": "使用累计重置（剩余 $1 次）",
     "sample": "Use banked reset (12 left)"
   },
   {
@@ -2582,7 +2603,7 @@
   },
   {
     "source": "{0} users",
-    "pattern": "^(\\d{1,9}) users$",
+    "pattern": "^(\\d[\\d,]{0,11}[KM]?) users?$",
     "replacement": "$1 位用户",
     "sample": "12 users"
   },
@@ -4153,5 +4174,1040 @@
     "sample": "No visible messages in last 50 steps. Activate Load older messages to continue.",
     "scope": "live-announcer",
     "expected": "最近 50 步没有可显示的消息。请激活“加载更早的消息”以继续。"
+  },
+  {
+    "source": "\"{0}\" exceeds the {1} MB file size limit",
+    "pattern": "^\"([^\"\\r\\n]{1,255})\" exceeds the (\\d{1,9}) MB file size limit$",
+    "replacement": "“$1”超过单个文件 $2 MB 的大小限制",
+    "sample": "\"notes.txt\" exceeds the 25 MB file size limit",
+    "expected": "“notes.txt”超过单个文件 25 MB 的大小限制"
+  },
+  {
+    "source": "\"{0}\" is corrupted or not a valid file",
+    "pattern": "^\"([^\"\\r\\n]{1,255})\" is corrupted or not a valid file$",
+    "replacement": "“$1”已损坏或不是有效文件",
+    "sample": "\"notes.txt\" is corrupted or not a valid file",
+    "expected": "“notes.txt”已损坏或不是有效文件"
+  },
+  {
+    "source": "\"{0}\" must be a valid UTF-8 text file",
+    "pattern": "^\"([^\"\\r\\n]{1,255})\" must be a valid UTF-8 text file$",
+    "replacement": "“$1”必须是有效的 UTF-8 文本文件",
+    "sample": "\"notes.txt\" must be a valid UTF-8 text file",
+    "expected": "“notes.txt”必须是有效的 UTF-8 文本文件"
+  },
+  {
+    "source": "{0} is no longer open",
+    "pattern": "^([^\\r\\n<>{}]{1,180}?) is no longer open$",
+    "replacement": "$1 已关闭",
+    "sample": "Atlas is no longer open",
+    "expected": "Atlas 已关闭"
+  },
+  {
+    "source": "{0}, review agent invitations",
+    "pattern": "^([^\\r\\n<>{}]{1,180}?), review agent invitations$",
+    "replacement": "$1，查看智能体邀请",
+    "sample": "2, review agent invitations",
+    "expected": "2，查看智能体邀请"
+  },
+  {
+    "source": "{0}, review project invitations",
+    "pattern": "^([^\\r\\n<>{}]{1,180}?), review project invitations$",
+    "replacement": "$1，查看项目邀请",
+    "sample": "2, review project invitations",
+    "expected": "2，查看项目邀请"
+  },
+  {
+    "source": "{0} to exit",
+    "pattern": "^(Esc|Escape) to exit$",
+    "replacement": "按 $1 退出",
+    "sample": "Esc to exit",
+    "expected": "按 Esc 退出"
+  },
+  {
+    "source": "{0} is offline.",
+    "pattern": "^([^\\r\\n<>{}]{1,180}?) is offline\\.$",
+    "replacement": "$1 已离线。",
+    "sample": "Studio is offline.",
+    "expected": "Studio 已离线。"
+  },
+  {
+    "source": "{0} is unavailable.",
+    "pattern": "^([^\\r\\n<>{}]{1,180}?) is unavailable\\.$",
+    "replacement": "$1 不可用。",
+    "sample": "Studio is unavailable.",
+    "expected": "Studio 不可用。"
+  },
+  {
+    "source": "{0} does not collect any of your prompts, content, or model responses but will still collect general usage patterns (e.g., feature adoption, active user counts).",
+    "pattern": "^([^\\r\\n<>{}]{1,180}?) does not collect any of your prompts, content, or model responses but will still collect general usage patterns \\(e\\.g\\., feature adoption, active user counts\\)\\.$",
+    "replacement": "$1 不会收集您的提示、内容或模型回复，但仍会收集一般使用情况（例如功能使用率和活跃用户数）。",
+    "sample": "Antigravity does not collect any of your prompts, content, or model responses but will still collect general usage patterns (e.g., feature adoption, active user counts).",
+    "expected": "Antigravity 不会收集您的提示、内容或模型回复，但仍会收集一般使用情况（例如功能使用率和活跃用户数）。"
+  },
+  {
+    "source": "{0} blocked by organization policy",
+    "pattern": "^([^\\r\\n<>{}]{1,180}?) blocked by organization policy$",
+    "replacement": "组织政策已阻止 $1",
+    "sample": "Atlas blocked by organization policy",
+    "expected": "组织政策已阻止 Atlas"
+  },
+  {
+    "source": "A personal skill named {0} already exists. Replace it with the selected folder?",
+    "pattern": "^A personal skill named ([^\\r\\n<>{}]{1,180}?) already exists\\. Replace it with the selected folder\\?$",
+    "replacement": "已存在名为“$1”的个人技能。要用所选文件夹替换它吗？",
+    "sample": "A personal skill named writer already exists. Replace it with the selected folder?",
+    "expected": "已存在名为“writer”的个人技能。要用所选文件夹替换它吗？"
+  },
+  {
+    "source": "Agent can run {0} at ref {1}",
+    "pattern": "^Agent can run ([^\\r\\n<>{}]{1,180}?) at ref ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "智能体可以运行 $1，使用引用 $2",
+    "sample": "Agent can run build at ref main",
+    "expected": "智能体可以运行 build，使用引用 main"
+  },
+  {
+    "source": "Are you sure you want to delete the project {0}?",
+    "pattern": "^Are you sure you want to delete the project ([^\\r\\n<>{}]{1,180}?)\\?$",
+    "replacement": "确定要删除项目“$1”吗？",
+    "sample": "Are you sure you want to delete the project Orion?",
+    "expected": "确定要删除项目“Orion”吗？"
+  },
+  {
+    "source": "Are you sure you want to delete the workspace {0}?",
+    "pattern": "^Are you sure you want to delete the workspace ([^\\r\\n<>{}]{1,180}?)\\?$",
+    "replacement": "确定要删除工作区“$1”吗？",
+    "sample": "Are you sure you want to delete the workspace Orion?",
+    "expected": "确定要删除工作区“Orion”吗？"
+  },
+  {
+    "source": "Are you sure you want to delete {0}?",
+    "pattern": "^Are you sure you want to delete ([^\\r\\n<>{}]{1,180}?)\\?$",
+    "replacement": "确定要删除“$1”吗？",
+    "sample": "Are you sure you want to delete Atlas?",
+    "expected": "确定要删除“Atlas”吗？"
+  },
+  {
+    "source": "Are you sure you want to delete {0}? This action cannot be undone.",
+    "pattern": "^Are you sure you want to delete ([^\\r\\n<>{}]{1,180}?)\\? This action cannot be undone\\.$",
+    "replacement": "确定要删除“$1”吗？此操作无法撤销。",
+    "sample": "Are you sure you want to delete Atlas? This action cannot be undone.",
+    "expected": "确定要删除“Atlas”吗？此操作无法撤销。"
+  },
+  {
+    "source": "Attackers might be trying to steal your information from {0} (for example, passwords, messages, or credit cards).",
+    "pattern": "^Attackers might be trying to steal your information from ([^\\r\\n<>{}]{1,180}?) \\(for example, passwords, messages, or credit cards\\)\\.$",
+    "replacement": "攻击者可能正试图从 $1 窃取您的信息（例如密码、消息或信用卡信息）。",
+    "sample": "Attackers might be trying to steal your information from example.org (for example, passwords, messages, or credit cards).",
+    "expected": "攻击者可能正试图从 example.org 窃取您的信息（例如密码、消息或信用卡信息）。"
+  },
+  {
+    "source": "Authenticated as {0}",
+    "pattern": "^Authenticated as ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "已通过身份验证，身份为 $1",
+    "sample": "Authenticated as Atlas",
+    "expected": "已通过身份验证，身份为 Atlas"
+  },
+  {
+    "source": "Back {0}s",
+    "pattern": "^Back (\\d{1,9})s$",
+    "replacement": "后退 $1 秒",
+    "sample": "Back 10s",
+    "expected": "后退 10 秒"
+  },
+  {
+    "source": "Blocked or slow to embed. Open it in {0} instead.",
+    "pattern": "^Blocked or slow to embed\\. Open it in ([^\\r\\n<>{}]{1,180}?) instead\\.$",
+    "replacement": "嵌入受阻或加载缓慢。请改在 $1 中打开。",
+    "sample": "Blocked or slow to embed. Open it in Atlas instead.",
+    "expected": "嵌入受阻或加载缓慢。请改在 Atlas 中打开。"
+  },
+  {
+    "source": "Captured DOM tree for {0}.",
+    "pattern": "^Captured DOM tree for (\\d{1,9})\\.$",
+    "replacement": "已捕获页面 $1 的 DOM 树。",
+    "sample": "Captured DOM tree for 42.",
+    "expected": "已捕获页面 42 的 DOM 树。"
+  },
+  {
+    "source": "Collapse threads for {0}",
+    "pattern": "^Collapse threads for ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "收起 $1 的讨论串",
+    "sample": "Collapse threads for Atlas",
+    "expected": "收起 Atlas 的讨论串"
+  },
+  {
+    "source": "Combined attachments can't exceed {0} per message.",
+    "pattern": "^Combined attachments can't exceed ([\\d.,]+\\s?[KMGT]?i?B) per message\\.$",
+    "replacement": "每条消息的附件总大小不能超过 $1。",
+    "sample": "Combined attachments can't exceed 25 MB per message.",
+    "expected": "每条消息的附件总大小不能超过 25 MB。"
+  },
+  {
+    "source": "Command: {0}",
+    "pattern": "^Command: ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "命令：$1",
+    "sample": "Command: /plan",
+    "expected": "命令：/plan"
+  },
+  {
+    "source": "Connected \"{0}\". Please continue.",
+    "pattern": "^Connected \"([^\\r\\n<>{}]{1,180}?)\"\\. Please continue\\.$",
+    "replacement": "已连接“$1”。请继续。",
+    "sample": "Connected \"Atlas\". Please continue.",
+    "expected": "已连接“Atlas”。请继续。"
+  },
+  {
+    "source": "Couldn't load saved credentials: {0}",
+    "pattern": "^Couldn't load saved credentials: ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "无法加载已保存的凭据：$1",
+    "sample": "Couldn't load saved credentials: E_BUSY",
+    "expected": "无法加载已保存的凭据：E_BUSY"
+  },
+  {
+    "source": "Couldn't open {0}",
+    "pattern": "^Couldn't open ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "无法打开 $1",
+    "sample": "Couldn't open Atlas",
+    "expected": "无法打开 Atlas"
+  },
+  {
+    "source": "Expand final result screenshot of {0}",
+    "pattern": "^Expand final result screenshot of ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "放大 $1 的最终结果截图",
+    "sample": "Expand final result screenshot of Atlas",
+    "expected": "放大 Atlas 的最终结果截图"
+  },
+  {
+    "source": "Expand threads for {0}",
+    "pattern": "^Expand threads for ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "展开 $1 的讨论串",
+    "sample": "Expand threads for Atlas",
+    "expected": "展开 Atlas 的讨论串"
+  },
+  {
+    "source": "File name \"{0}\" cannot contain path separators",
+    "pattern": "^File name \"([^\"\\r\\n]{1,255})\" cannot contain path separators$",
+    "replacement": "文件名“$1”不能包含路径分隔符",
+    "sample": "File name \"notes.txt\" cannot contain path separators",
+    "expected": "文件名“notes.txt”不能包含路径分隔符"
+  },
+  {
+    "source": "File name \"{0}\" is not allowed",
+    "pattern": "^File name \"([^\"\\r\\n]{1,255})\" is not allowed$",
+    "replacement": "不允许使用文件名“$1”",
+    "sample": "File name \"notes.txt\" is not allowed",
+    "expected": "不允许使用文件名“notes.txt”"
+  },
+  {
+    "source": "File name must be at most {0} characters",
+    "pattern": "^File name must be at most (\\d{1,9}) characters$",
+    "replacement": "文件名最多只能包含 $1 个字符",
+    "sample": "File name must be at most 255 characters",
+    "expected": "文件名最多只能包含 255 个字符"
+  },
+  {
+    "source": "Final result screenshot of {0} — {1}",
+    "pattern": "^Final result screenshot of ([^\\r\\n<>{}]{1,180}?) — ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "$1 的最终结果截图 — $2",
+    "sample": "Final result screenshot of Atlas — Preview",
+    "expected": "Atlas 的最终结果截图 — Preview"
+  },
+  {
+    "source": "Final result screenshot of {0}",
+    "pattern": "^Final result screenshot of ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "$1 的最终结果截图",
+    "sample": "Final result screenshot of Atlas",
+    "expected": "Atlas 的最终结果截图"
+  },
+  {
+    "source": "Forward {0}s",
+    "pattern": "^Forward (\\d{1,9})s$",
+    "replacement": "前进 $1 秒",
+    "sample": "Forward 10s",
+    "expected": "前进 10 秒"
+  },
+  {
+    "source": "Found {0} on this computer.",
+    "pattern": "^Found ([^\\r\\n<>{}]{1,180}?) on this computer\\.$",
+    "replacement": "在此电脑上找到了 $1。",
+    "sample": "Found Cursor on this computer.",
+    "expected": "在此电脑上找到了 Cursor。"
+  },
+  {
+    "source": "Hold {0} to add to Agent",
+    "pattern": "^Hold (Shift|⇧) to add to Agent$",
+    "replacement": "按住 $1 添加到智能体",
+    "sample": "Hold Shift to add to Agent",
+    "expected": "按住 Shift 添加到智能体"
+  },
+  {
+    "source": "Hold {0} to upload",
+    "pattern": "^Hold (Shift|⇧) to upload$",
+    "replacement": "按住 $1 上传",
+    "sample": "Hold Shift to upload",
+    "expected": "按住 Shift 上传"
+  },
+  {
+    "source": "Inspect live bindings or record custom key chords filtered to {0} commands.",
+    "pattern": "^Inspect live bindings or record custom key chords filtered to ([^\\r\\n<>{}]{1,180}?) commands\\.$",
+    "replacement": "查看当前绑定或录制自定义组合键，仅显示 $1 命令。",
+    "sample": "Inspect live bindings or record custom key chords filtered to editor commands.",
+    "expected": "查看当前绑定或录制自定义组合键，仅显示 editor 命令。"
+  },
+  {
+    "source": "Invited by {0}",
+    "pattern": "^Invited by ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "邀请人：$1",
+    "sample": "Invited by Atlas",
+    "expected": "邀请人：Atlas"
+  },
+  {
+    "source": "Joined {0}",
+    "pattern": "^Joined ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "已加入 $1",
+    "sample": "Joined Atlas",
+    "expected": "已加入 Atlas"
+  },
+  {
+    "source": "Learn more about {0}",
+    "pattern": "^Learn more about ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "详细了解 $1",
+    "sample": "Learn more about Atlas",
+    "expected": "详细了解 Atlas"
+  },
+  {
+    "source": "Managed by plugin {0}",
+    "pattern": "^Managed by plugin ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "由插件 $1 管理",
+    "sample": "Managed by plugin Atlas",
+    "expected": "由插件 Atlas 管理"
+  },
+  {
+    "source": "Mode: {0}",
+    "pattern": "^Mode: ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "模式：$1",
+    "sample": "Mode: Planner",
+    "expected": "模式：Planner"
+  },
+  {
+    "source": "Models for {0}",
+    "pattern": "^Models for ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "$1 可用的模型",
+    "sample": "Models for Planner",
+    "expected": "Planner 可用的模型",
+    "captures": {
+      "1": {
+        "Fast": "快速",
+        "Planning": "规划",
+        "*": "preserve"
+      }
+    }
+  },
+  {
+    "source": "Modified in {0}",
+    "pattern": "^Modified in ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "已在 $1 中修改",
+    "sample": "Modified in Orion",
+    "expected": "已在 Orion 中修改"
+  },
+  {
+    "source": "Moved {0} down",
+    "pattern": "^Moved ([^\\r\\n<>{}]{1,180}?) down$",
+    "replacement": "已下移 $1",
+    "sample": "Moved Atlas down",
+    "expected": "已下移 Atlas"
+  },
+  {
+    "source": "Moved {0} up",
+    "pattern": "^Moved ([^\\r\\n<>{}]{1,180}?) up$",
+    "replacement": "已上移 $1",
+    "sample": "Moved Atlas up",
+    "expected": "已上移 Atlas"
+  },
+  {
+    "source": "Moved queued message to position {0} of {1}",
+    "pattern": "^Moved queued message to position (\\d{1,9}) of (\\d{1,9})$",
+    "replacement": "已将排队消息移至第 $1 位，共 $2 条",
+    "sample": "Moved queued message to position 2 of 5",
+    "expected": "已将排队消息移至第 2 位，共 5 条"
+  },
+  {
+    "source": "Navigate to {0}",
+    "pattern": "^Navigate to (https?://[^\\s<>]{1,512})$",
+    "replacement": "前往 $1",
+    "sample": "Navigate to https://example.org",
+    "expected": "前往 https://example.org"
+  },
+  {
+    "source": "No app found for {0}.",
+    "pattern": "^No app found for ([^\\r\\n<>{}]{1,180}?)\\.$",
+    "replacement": "未找到应用 $1。",
+    "sample": "No app found for Atlas.",
+    "expected": "未找到应用 Atlas。"
+  },
+  {
+    "source": "No bundle found for {0}.",
+    "pattern": "^No bundle found for ([^\\r\\n<>{}]{1,180}?)\\.$",
+    "replacement": "未找到程序包 $1。",
+    "sample": "No bundle found for com.example.app.",
+    "expected": "未找到程序包 com.example.app。"
+  },
+  {
+    "source": "No plugin found for {0}.",
+    "pattern": "^No plugin found for ([^\\r\\n<>{}]{1,180}?)\\.$",
+    "replacement": "未找到插件 $1。",
+    "sample": "No plugin found for Atlas.",
+    "expected": "未找到插件 Atlas。"
+  },
+  {
+    "source": "Opened from {0} — edits here update the single shared list.",
+    "pattern": "^Opened from ([^\\r\\n<>{}]{1,180}?) — edits here update the single shared list\\.$",
+    "replacement": "从 $1 打开，在此编辑会更新同一份共享列表。",
+    "sample": "Opened from docs/config — edits here update the single shared list.",
+    "expected": "从 docs/config 打开，在此编辑会更新同一份共享列表。"
+  },
+  {
+    "source": "Pages load without iframe restrictions. Take control at any time to pause the agent, or open a {0} tab when a site needs your personal sign-in or security key.",
+    "pattern": "^Pages load without iframe restrictions\\. Take control at any time to pause the agent, or open a ([^\\r\\n<>{}]{1,180}?) tab when a site needs your personal sign-in or security key\\.$",
+    "replacement": "页面加载不受 iframe 限制。随时可接管以暂停智能体。网站需要个人登录或安全密钥时，可打开 $1 标签页。",
+    "sample": "Pages load without iframe restrictions. Take control at any time to pause the agent, or open a Chrome tab when a site needs your personal sign-in or security key.",
+    "expected": "页面加载不受 iframe 限制。随时可接管以暂停智能体。网站需要个人登录或安全密钥时，可打开 Chrome 标签页。"
+  },
+  {
+    "source": "Plugins environment: {0} (Offline)",
+    "pattern": "^Plugins environment: ([^\\r\\n<>{}]{1,180}?) \\(Offline\\)$",
+    "replacement": "插件环境：$1（离线）",
+    "sample": "Plugins environment: Studio (Offline)",
+    "expected": "插件环境：Studio（离线）",
+    "captures": {
+      "1": {
+        "This Computer": "本机",
+        "Local": "本地",
+        "Cloud": "云端",
+        "Remote": "远程",
+        "*": "preserve"
+      }
+    }
+  },
+  {
+    "source": "Plugins environment: {0}",
+    "pattern": "^Plugins environment: ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "插件环境：$1",
+    "sample": "Plugins environment: Studio",
+    "expected": "插件环境：Studio",
+    "captures": {
+      "1": {
+        "This Computer": "本机",
+        "Local": "本地",
+        "Cloud": "云端",
+        "Remote": "远程",
+        "*": "preserve"
+      }
+    }
+  },
+  {
+    "source": "Plugins · {0}",
+    "pattern": "^Plugins · ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "插件 · $1",
+    "sample": "Plugins · Studio",
+    "expected": "插件 · Studio"
+  },
+  {
+    "source": "Reorder: {0}",
+    "pattern": "^Reorder: ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "重新排序：$1",
+    "sample": "Reorder: Plan",
+    "expected": "重新排序：Plan"
+  },
+  {
+    "source": "Runs {0} in {1} with {2} on this computer.",
+    "pattern": "^Runs ([^\\r\\n<>{}]{1,180}?) in ([^\\r\\n<>{}]{1,180}?) with ([^\\r\\n<>{}]{1,180}?) on this computer\\.$",
+    "replacement": "在此电脑上按以下计划运行：$1，项目为 $2，模型为 $3。",
+    "sample": "Runs 每日 in Orion with Gemini Pro on this computer.",
+    "expected": "在此电脑上按以下计划运行：每日，项目为 Orion，模型为 Gemini Pro。"
+  },
+  {
+    "source": "Runs {0} in {1} on this computer.",
+    "pattern": "^Runs ([^\\r\\n<>{}]{1,180}?) in ([^\\r\\n<>{}]{1,180}?) on this computer\\.$",
+    "replacement": "在此电脑上按以下计划运行：$1，项目为 $2。",
+    "sample": "Runs 每日 in Orion on this computer.",
+    "expected": "在此电脑上按以下计划运行：每日，项目为 Orion。"
+  },
+  {
+    "source": "Runs {0} with {1} on this computer.",
+    "pattern": "^Runs ([^\\r\\n<>{}]{1,180}?) with ([^\\r\\n<>{}]{1,180}?) on this computer\\.$",
+    "replacement": "在此电脑上按以下计划运行：$1，模型为 $2。",
+    "sample": "Runs 每日 with Gemini Pro on this computer.",
+    "expected": "在此电脑上按以下计划运行：每日，模型为 Gemini Pro。"
+  },
+  {
+    "source": "Runs {0} on this computer.",
+    "pattern": "^Runs ([^\\r\\n<>{}]{1,180}?) on this computer\\.$",
+    "replacement": "在此电脑上按以下计划运行：$1。",
+    "sample": "Runs 每日 on this computer.",
+    "expected": "在此电脑上按以下计划运行：每日。"
+  },
+  {
+    "source": "Runs a command in {0}, always on.",
+    "pattern": "^Runs a command in ([^\\r\\n<>{}]{1,180}?), always on\\.$",
+    "replacement": "始终在 $1 中运行命令。",
+    "sample": "Runs a command in Orion, always on.",
+    "expected": "始终在 Orion 中运行命令。"
+  },
+  {
+    "source": "Server domain is not allowed for this plugin. Allowed domains: {0}.",
+    "pattern": "^Server domain is not allowed for this plugin\\. Allowed domains: ([^\\r\\n<>{}]{1,180}?)\\.$",
+    "replacement": "此插件不允许使用该服务器域名。允许的域名为 $1。",
+    "sample": "Server domain is not allowed for this plugin. Allowed domains: example.org.",
+    "expected": "此插件不允许使用该服务器域名。允许的域名为 example.org。"
+  },
+  {
+    "source": "Settings - {0}",
+    "pattern": "^Settings - ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "设置 - $1",
+    "sample": "Settings - Plugins",
+    "expected": "设置 - 插件",
+    "captures": {
+      "1": {
+        "Plugins": "插件",
+        "Models": "模型",
+        "Accounts": "账号",
+        "General": "常规",
+        "Browser": "浏览器",
+        "Permissions": "权限"
+      }
+    }
+  },
+  {
+    "source": "Started {0}",
+    "pattern": "^Started ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "已启动 $1",
+    "sample": "Started Atlas",
+    "expected": "已启动 Atlas",
+    "scope": "computer-task"
+  },
+  {
+    "source": "Starting {0}",
+    "pattern": "^Starting ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "正在启动 $1",
+    "sample": "Starting Atlas",
+    "expected": "正在启动 Atlas",
+    "scope": "computer-task"
+  },
+  {
+    "source": "Successfully imported project: {0} from AI Studio",
+    "pattern": "^Successfully imported project: ([^\\r\\n<>{}]{1,180}?) from AI Studio$",
+    "replacement": "已成功导入项目 $1，来源为 AI Studio",
+    "sample": "Successfully imported project: Orion from AI Studio",
+    "expected": "已成功导入项目 Orion，来源为 AI Studio"
+  },
+  {
+    "source": "Suggested plugin: {0}",
+    "pattern": "^Suggested plugin: ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "推荐插件：$1",
+    "sample": "Suggested plugin: Atlas",
+    "expected": "推荐插件：Atlas"
+  },
+  {
+    "source": "Switch to {0}",
+    "pattern": "^Switch to ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "切换到 $1",
+    "sample": "Switch to Studio",
+    "expected": "切换到 Studio",
+    "captures": {
+      "1": {
+        "This Computer": "本机",
+        "Local": "本地",
+        "Cloud": "云端",
+        "Remote": "远程",
+        "*": "preserve"
+      }
+    }
+  },
+  {
+    "source": "Take control of {0}",
+    "pattern": "^Take control of ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "接管 $1",
+    "sample": "Take control of Atlas",
+    "expected": "接管 Atlas"
+  },
+  {
+    "source": "Task completed in {0}",
+    "pattern": "^Task completed in ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "已在 $1 中完成任务",
+    "sample": "Task completed in Atlas",
+    "expected": "已在 Atlas 中完成任务"
+  },
+  {
+    "source": "Telemetry is disabled for enterprise and Google Cloud plans. {0} does not collect any of your prompts, content, or model responses, but still collects general usage patterns (e.g., feature adoption, active user counts).",
+    "pattern": "^Telemetry is disabled for enterprise and Google Cloud plans\\. ([^\\r\\n<>{}]{1,180}?) does not collect any of your prompts, content, or model responses, but still collects general usage patterns \\(e\\.g\\., feature adoption, active user counts\\)\\.$",
+    "replacement": "企业和 Google Cloud 套餐已停用遥测。$1 不会收集您的提示、内容或模型回复，但仍会收集一般使用情况（例如功能使用率和活跃用户数）。",
+    "sample": "Telemetry is disabled for enterprise and Google Cloud plans. Antigravity does not collect any of your prompts, content, or model responses, but still collects general usage patterns (e.g., feature adoption, active user counts).",
+    "expected": "企业和 Google Cloud 套餐已停用遥测。Antigravity 不会收集您的提示、内容或模型回复，但仍会收集一般使用情况（例如功能使用率和活跃用户数）。"
+  },
+  {
+    "source": "The folder \"{0}\" exceeds the {1} upload limit.",
+    "pattern": "^The folder \"([^\"\\r\\n]{1,255})\" exceeds the ([\\d.,]+\\s?[KMGT]?i?B) upload limit\\.$",
+    "replacement": "文件夹“$1”超过 $2 的上传限制。",
+    "sample": "The folder \"docs\" exceeds the 25 MB upload limit.",
+    "expected": "文件夹“docs”超过 25 MB 的上传限制。"
+  },
+  {
+    "source": "Thinking effort for {0}",
+    "pattern": "^Thinking effort for ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "$1 的思考强度",
+    "sample": "Thinking effort for Gemini Pro",
+    "expected": "Gemini Pro 的思考强度"
+  },
+  {
+    "source": "This file exceeds the {0} upload limit.",
+    "pattern": "^This file exceeds the ([\\d.,]+\\s?[KMGT]?i?B) upload limit\\.$",
+    "replacement": "此文件超过 $1 的上传限制。",
+    "sample": "This file exceeds the 25 MB upload limit.",
+    "expected": "此文件超过 25 MB 的上传限制。"
+  },
+  {
+    "source": "This means {0} does not collect any of your prompts, content, or model responses, but will still collect general usage patterns (e.g., feature adoption, active user counts).",
+    "pattern": "^This means ([^\\r\\n<>{}]{1,180}?) does not collect any of your prompts, content, or model responses, but will still collect general usage patterns \\(e\\.g\\., feature adoption, active user counts\\)\\.$",
+    "replacement": "这意味着 $1 不会收集您的提示、内容或模型回复，但仍会收集一般使用情况（例如功能使用率和活跃用户数）。",
+    "sample": "This means Antigravity does not collect any of your prompts, content, or model responses, but will still collect general usage patterns (e.g., feature adoption, active user counts).",
+    "expected": "这意味着 Antigravity 不会收集您的提示、内容或模型回复，但仍会收集一般使用情况（例如功能使用率和活跃用户数）。"
+  },
+  {
+    "source": "This project was created for the {0} automation.",
+    "pattern": "^This project was created for the ([^\\r\\n<>{}]{1,180}?) automation\\.$",
+    "replacement": "此项目是为自动化任务“$1”创建的。",
+    "sample": "This project was created for the Atlas automation.",
+    "expected": "此项目是为自动化任务“Atlas”创建的。"
+  },
+  {
+    "source": "Tools: {0}",
+    "pattern": "^Tools: ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "工具：$1",
+    "sample": "Tools: Git",
+    "expected": "工具：Git"
+  },
+  {
+    "source": "Topic: {0}",
+    "pattern": "^Topic: ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "主题：$1",
+    "sample": "Topic: Atlas",
+    "expected": "主题：Atlas"
+  },
+  {
+    "source": "Unable to read \"{0}\"",
+    "pattern": "^Unable to read \"([^\"\\r\\n]{1,255})\"$",
+    "replacement": "无法读取“$1”",
+    "sample": "Unable to read \"notes.txt\"",
+    "expected": "无法读取“notes.txt”"
+  },
+  {
+    "source": "Video {0}",
+    "pattern": "^Video (\\d{1,9})$",
+    "replacement": "视频 $1",
+    "sample": "Video 3",
+    "expected": "视频 3"
+  },
+  {
+    "source": "You are now on {0}",
+    "pattern": "^You are now on ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "您当前使用的是 $1 套餐",
+    "sample": "You are now on Pro",
+    "expected": "您当前使用的是 Pro 套餐"
+  },
+  {
+    "source": "You have {0} — use it now to restore 100%.",
+    "pattern": "^You have ([^\\r\\n<>{}]{1,180}?) — use it now to restore 100%\\.$",
+    "replacement": "您有 $1，立即使用即可恢复至 100%。",
+    "sample": "You have Pro — use it now to restore 100%.",
+    "expected": "您有 Pro，立即使用即可恢复至 100%。"
+  },
+  {
+    "source": "Zoom final result of {0}",
+    "pattern": "^Zoom final result of ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "放大 $1 的最终结果",
+    "sample": "Zoom final result of Atlas",
+    "expected": "放大 Atlas 的最终结果"
+  },
+  {
+    "source": "{0} Conflicts",
+    "pattern": "^(\\d{1,9}) Conflicts?$",
+    "replacement": "$1 个冲突",
+    "sample": "2 Conflicts",
+    "expected": "2 个冲突"
+  },
+  {
+    "source": "{0} calls · {1}",
+    "pattern": "^(\\d{1,9}) calls? · ([\\d.,]+\\s?[KMGT]?i?B)$",
+    "replacement": "$1 次调用 · $2",
+    "sample": "2 calls · 20 MB",
+    "expected": "2 次调用 · 20 MB"
+  },
+  {
+    "source": "{0} chat was already imported and was skipped.",
+    "pattern": "^(\\d{1,9}) chat was already imported and was skipped\\.$",
+    "replacement": "已跳过 $1 个已导入的对话。",
+    "sample": "1 chat was already imported and was skipped.",
+    "expected": "已跳过 1 个已导入的对话。"
+  },
+  {
+    "source": "{0} chats were already imported and were skipped.",
+    "pattern": "^(\\d{1,9}) chats were already imported and were skipped\\.$",
+    "replacement": "已跳过 $1 个已导入的对话。",
+    "sample": "2 chats were already imported and were skipped.",
+    "expected": "已跳过 2 个已导入的对话。"
+  },
+  {
+    "source": "{0} deletions (-)",
+    "pattern": "^(\\d{1,9}) deletions? \\(-\\)$",
+    "replacement": "删除 $1 行 (-)",
+    "sample": "2 deletions (-)",
+    "expected": "删除 2 行 (-)"
+  },
+  {
+    "source": "{0} images",
+    "pattern": "^(\\d{1,9}) images?$",
+    "replacement": "$1 张图片",
+    "sample": "2 images",
+    "expected": "2 张图片"
+  },
+  {
+    "source": "{0} insertions (+)",
+    "pattern": "^(\\d{1,9}) insertions? \\(\\+\\)$",
+    "replacement": "新增 $1 行 (+)",
+    "sample": "2 insertions (+)",
+    "expected": "新增 2 行 (+)"
+  },
+  {
+    "source": "{0} items selected",
+    "pattern": "^(\\d{1,9}) items? selected$",
+    "replacement": "已选择 $1 项",
+    "sample": "2 items selected",
+    "expected": "已选择 2 项"
+  },
+  {
+    "source": "{0} lines added",
+    "pattern": "^(\\d{1,9}) lines added$",
+    "replacement": "新增 $1 行",
+    "sample": "2 lines added",
+    "expected": "新增 2 行"
+  },
+  {
+    "source": "{0} lines removed",
+    "pattern": "^(\\d{1,9}) lines removed$",
+    "replacement": "删除 $1 行",
+    "sample": "2 lines removed",
+    "expected": "删除 2 行"
+  },
+  {
+    "source": "{0} on for this conversation",
+    "pattern": "^(\\d{1,9}) on for this conversation$",
+    "replacement": "此对话已启用 $1 项",
+    "sample": "2 on for this conversation",
+    "expected": "此对话已启用 2 项"
+  },
+  {
+    "source": "{0} on",
+    "pattern": "^(\\d{1,9}) on$",
+    "replacement": "已启用 $1 项",
+    "sample": "2 on",
+    "expected": "已启用 2 项"
+  },
+  {
+    "source": "{0} plugins",
+    "pattern": "^(\\d{1,9}) plugins?$",
+    "replacement": "$1 个插件",
+    "sample": "2 plugins",
+    "expected": "2 个插件"
+  },
+  {
+    "source": "{0} questions",
+    "pattern": "^(\\d{1,9}) questions?$",
+    "replacement": "$1 个问题",
+    "sample": "2 questions",
+    "expected": "2 个问题"
+  },
+  {
+    "source": "{0} recent local sessions from the last 30 days",
+    "pattern": "^(\\d{1,9}) recent local sessions? from the last 30 days$",
+    "replacement": "过去 30 天内的 $1 个本地会话",
+    "sample": "2 recent local sessions from the last 30 days",
+    "expected": "过去 30 天内的 2 个本地会话"
+  },
+  {
+    "source": "{0} references",
+    "pattern": "^(\\d{1,9}) references?$",
+    "replacement": "$1 个引用",
+    "sample": "2 references",
+    "expected": "2 个引用"
+  },
+  {
+    "source": "{0} results",
+    "pattern": "^(\\d{1,9}) results?$",
+    "replacement": "$1 个结果",
+    "sample": "2 results",
+    "expected": "2 个结果"
+  },
+  {
+    "source": "{0} rule items from selected apps",
+    "pattern": "^(\\d{1,9}) rule items? from selected apps$",
+    "replacement": "来自所选应用的 $1 条规则",
+    "sample": "2 rule items from selected apps",
+    "expected": "来自所选应用的 2 条规则"
+  },
+  {
+    "source": "{0} selected",
+    "pattern": "^(\\d{1,9}) selected$",
+    "replacement": "已选择 $1 项",
+    "sample": "2 selected",
+    "expected": "已选择 2 项"
+  },
+  {
+    "source": "{0} skill, MCP server, or tool from selected apps",
+    "pattern": "^(\\d{1,9}) skill, MCP server, or tool from selected apps$",
+    "replacement": "来自所选应用的 $1 个技能、MCP 服务器或工具",
+    "sample": "1 skill, MCP server, or tool from selected apps",
+    "expected": "来自所选应用的 1 个技能、MCP 服务器或工具"
+  },
+  {
+    "source": "{0} skills, MCP servers, and tools from selected apps",
+    "pattern": "^(\\d{1,9}) skills, MCP servers, and tools from selected apps$",
+    "replacement": "来自所选应用的 $1 个技能、MCP 服务器和工具",
+    "sample": "2 skills, MCP servers, and tools from selected apps",
+    "expected": "来自所选应用的 2 个技能、MCP 服务器和工具"
+  },
+  {
+    "source": "{0} text resources",
+    "pattern": "^(\\d{1,9}) text resources?$",
+    "replacement": "$1 个文本资源",
+    "sample": "2 text resources",
+    "expected": "2 个文本资源"
+  },
+  {
+    "source": "{0} tokens",
+    "pattern": "^(\\d{1,9}) tokens$",
+    "replacement": "$1 个令牌",
+    "sample": "2 tokens",
+    "expected": "2 个令牌"
+  },
+  {
+    "source": "{0} tools excluded",
+    "pattern": "^(\\d{1,9}) tools? excluded$",
+    "replacement": "已排除 $1 个工具",
+    "sample": "2 tools excluded",
+    "expected": "已排除 2 个工具"
+  },
+  {
+    "source": "({0} subagents)",
+    "pattern": "^\\((\\d{1,9}) subagents?\\)$",
+    "replacement": "（$1 个子智能体）",
+    "sample": "(2 subagents)",
+    "expected": "（2 个子智能体）"
+  },
+  {
+    "source": "({0} tokens) {1}%",
+    "pattern": "^\\((\\d{1,9}) tokens\\) (\\d{1,9})%$",
+    "replacement": "（$1 个令牌）$2%",
+    "sample": "(2 tokens) 2%",
+    "expected": "（2 个令牌）2%"
+  },
+  {
+    "source": "({0} tokens)",
+    "pattern": "^\\((\\d{1,9}) tokens\\)$",
+    "replacement": "（$1 个令牌）",
+    "sample": "(2 tokens)",
+    "expected": "（2 个令牌）"
+  },
+  {
+    "source": "+{0} more lines",
+    "pattern": "^\\+(\\d{1,9}) more lines?$",
+    "replacement": "另有 $1 行",
+    "sample": "+2 more lines",
+    "expected": "另有 2 行"
+  },
+  {
+    "source": "... {0} lines",
+    "pattern": "^\\.\\.\\. (\\d{1,9}) lines$",
+    "replacement": "… $1 行",
+    "sample": "... 2 lines",
+    "expected": "… 2 行"
+  },
+  {
+    "source": "{0} agent invitations",
+    "pattern": "^(\\d{1,9}) agent invitations?$",
+    "replacement": "$1 份智能体邀请",
+    "sample": "2 agent invitations",
+    "expected": "2 份智能体邀请"
+  },
+  {
+    "source": "{0} invites",
+    "pattern": "^(\\d{1,9}) invites$",
+    "replacement": "$1 份邀请",
+    "sample": "2 invites",
+    "expected": "2 份邀请"
+  },
+  {
+    "source": "{0} new team agents",
+    "pattern": "^(\\d{1,9}) new team agents?$",
+    "replacement": "$1 个新团队智能体",
+    "sample": "2 new team agents",
+    "expected": "2 个新团队智能体"
+  },
+  {
+    "source": "Closed {0} terminals",
+    "pattern": "^Closed (\\d{1,9}) terminals?$",
+    "replacement": "已关闭 $1 个终端",
+    "sample": "Closed 2 terminals",
+    "expected": "已关闭 2 个终端"
+  },
+  {
+    "source": "Commit {0} file changes to {1}",
+    "pattern": "^Commit (\\d{1,9}) file changes? to ([^\\r\\n<>{}]{1,180}?)$",
+    "replacement": "将 $1 个文件的更改提交到 $2",
+    "sample": "Commit 2 file changes to main",
+    "expected": "将 2 个文件的更改提交到 main"
+  },
+  {
+    "source": "Commit {0} file changes",
+    "pattern": "^Commit (\\d{1,9}) file changes?$",
+    "replacement": "提交 $1 个文件的更改",
+    "sample": "Commit 2 file changes",
+    "expected": "提交 2 个文件的更改"
+  },
+  {
+    "source": "Deleted {0} recordings ({1})",
+    "pattern": "^Deleted (\\d{1,9}) recordings? \\(([\\d.,]+\\s?[KMGT]?i?B)\\)$",
+    "replacement": "已删除 $1 段录音（$2）",
+    "sample": "Deleted 2 recordings (20 MB)",
+    "expected": "已删除 2 段录音（20 MB）"
+  },
+  {
+    "source": "Imported {0} items into Antigravity.",
+    "pattern": "^Imported (\\d{1,9}) items? into Antigravity\\.$",
+    "replacement": "已将 $1 项导入 Antigravity。",
+    "sample": "Imported 2 items into Antigravity.",
+    "expected": "已将 2 项导入 Antigravity。"
+  },
+  {
+    "source": "Plan, {0} of {1} steps done",
+    "pattern": "^Plan, (\\d{1,9}) of (\\d{1,9}) steps done$",
+    "replacement": "计划已完成 $1 步，共 $2 步",
+    "sample": "Plan, 2 of 5 steps done",
+    "expected": "计划已完成 2 步，共 5 步"
+  },
+  {
+    "source": "Preparing tool calls ({0})",
+    "pattern": "^Preparing tool calls \\((\\d{1,9})\\)$",
+    "replacement": "正在准备工具调用（$1）",
+    "sample": "Preparing tool calls (2)",
+    "expected": "正在准备工具调用（2）"
+  },
+  {
+    "source": "Review {0} comments",
+    "pattern": "^Review (\\d{1,9}) comments?$",
+    "replacement": "查看 $1 条评论",
+    "sample": "Review 2 comments",
+    "expected": "查看 2 条评论"
+  },
+  {
+    "source": "Show {0} more...",
+    "pattern": "^Show (\\d{1,9}) more\\.\\.\\.$",
+    "replacement": "再显示 $1 项…",
+    "sample": "Show 2 more...",
+    "expected": "再显示 2 项…"
+  },
+  {
+    "source": "Stop {0} selected",
+    "pattern": "^Stop (\\d{1,9}) selected$",
+    "replacement": "停止所选的 $1 项",
+    "sample": "Stop 2 selected",
+    "expected": "停止所选的 2 项"
+  },
+  {
+    "source": "Stopping {0} tasks",
+    "pattern": "^Stopping (\\d{1,9}) tasks?$",
+    "replacement": "正在停止 $1 个任务",
+    "sample": "Stopping 2 tasks",
+    "expected": "正在停止 2 个任务"
+  },
+  {
+    "source": "The folder \"{0}\" exceeds the {1} file upload limit.",
+    "pattern": "^The folder \"([^\\r\\n<>{}]{1,180}?)\" exceeds the (\\d{1,9}) file upload limit\\.$",
+    "replacement": "文件夹“$1”中的文件数超过上传上限（$2 个）。",
+    "sample": "The folder \"docs\" exceeds the 2 file upload limit.",
+    "expected": "文件夹“docs”中的文件数超过上传上限（2 个）。"
+  },
+  {
+    "source": "The folder \"{0}\" is nested deeper than {1} levels.",
+    "pattern": "^The folder \"([^\\r\\n<>{}]{1,180}?)\" is nested deeper than (\\d{1,9}) levels?\\.$",
+    "replacement": "文件夹“$1”的嵌套深度超过 $2 层。",
+    "sample": "The folder \"docs\" is nested deeper than 2 levels.",
+    "expected": "文件夹“docs”的嵌套深度超过 2 层。"
+  },
+  {
+    "source": "You can attach up to {0} files per message.",
+    "pattern": "^You can attach up to (\\d{1,9}) files? per message\\.$",
+    "replacement": "每条消息最多可附加 $1 个文件。",
+    "sample": "You can attach up to 2 files per message.",
+    "expected": "每条消息最多可附加 2 个文件。"
+  },
+  {
+    "source": "and {0} more",
+    "pattern": "^and (\\d{1,9}) more$",
+    "replacement": "另有 $1 项",
+    "sample": "and 2 more",
+    "expected": "另有 2 项"
+  },
+  {
+    "source": "{0} · {1} items ready to import",
+    "pattern": "^([^\\r\\n<>{}]{1,180}?) · (\\d{1,9}) items? ready to import$",
+    "replacement": "$1 · 有 $2 项可导入",
+    "sample": "docs · 2 items ready to import",
+    "expected": "docs · 有 2 项可导入"
+  },
+  {
+    "source": "{0} / {1} tokens ({2}%)",
+    "pattern": "^(\\d{1,9}) / (\\d{1,9}) tokens \\((\\d{1,9})%\\)$",
+    "replacement": "$1 / $2 个令牌（$3%）",
+    "sample": "25 / 100 tokens (25%)",
+    "expected": "25 / 100 个令牌（25%）"
+  },
+  {
+    "source": "{0} of {1} tokens",
+    "pattern": "^(\\d{1,9}) of (\\d{1,9}) tokens$",
+    "replacement": "已使用 $1 个令牌，共 $2 个",
+    "sample": "2 of 5 tokens",
+    "expected": "已使用 2 个令牌，共 5 个"
+  },
+  {
+    "source": "… ({0} lines above hidden)",
+    "pattern": "^… \\((\\d{1,9}) lines? above hidden\\)$",
+    "replacement": "…（上方已隐藏 $1 行）",
+    "sample": "… (2 lines above hidden)",
+    "expected": "…（上方已隐藏 2 行）"
+  },
+  {
+    "source": "Direct upload limits: up to {0} files and {1} per message, or {2} files per folder.",
+    "pattern": "^Direct upload limits: up to (\\d{1,9}) files? and ([\\d.,]+\\s?[KMGT]?i?B) per message, or (\\d{1,9}) files per folder\\.$",
+    "replacement": "直接上传限制：每条消息最多 $1 个文件，总大小不超过 $2，每个文件夹最多 $3 个文件。",
+    "sample": "Direct upload limits: up to 2 files and 20 MB per message, or 2 files per folder.",
+    "expected": "直接上传限制：每条消息最多 2 个文件，总大小不超过 20 MB，每个文件夹最多 2 个文件。"
+  },
+  {
+    "source": "{0}, always on.",
+    "pattern": "^([^\\r\\n<>{}]{1,500}), always on\\.$",
+    "replacement": "$1，始终运行。",
+    "sample": "Nightly sync, always on.",
+    "expected": "Nightly sync，始终运行。",
+    "scope": "automation-description"
+  },
+  {
+    "source": "Message {0}",
+    "pattern": "^Message ([^\\r\\n<>{}]{1,128})$",
+    "replacement": "给 $1 发消息",
+    "sample": "Message Orion",
+    "expected": "给 Orion 发消息",
+    "scope": "subagent-placeholder"
   }
 ]

@@ -14,7 +14,7 @@ def test_swarm_manifest_and_factory_anchors():
     templates = json.loads((DICT_DIR / 'swarm_templates.json').read_bytes())
     assert set(manifest) == {'index.html', 'hive.js', 'app.js', 'narrator_bootstrap.js'}
     assert {edit[1] for asset in manifest.values() for edit in asset['edits']} == {
-        'html-lang', *(f'EXA-{n:04}' for n in range(593, 787)),
+        'html-lang', *(f'EXA-{n:04}' for n in range(593, 797)),
     }
     assert [entry['id'] for entry in templates] == [f'TEM-{n:04}' for n in range(95, 99)]
     manifest['app.js']['edits'].extend(
@@ -39,7 +39,15 @@ def test_swarm_manifest_and_factory_anchors():
                 patched.extend(target.encode())
             end = offset + len(encoded)
         if raw is not None and name.endswith('.js'):
-            parse(bytes(patched) + raw[end:], name)
+            localized = bytes(patched) + raw[end:]
+            parse(localized, name)
+            if name == 'hive.js':
+                assert b'class="o2-ti queued"' in localized
+                assert b'class="o2-ti ${w.state}"' in localized
+                assert raw.count(b'activity') == localized.count(b'activity')
+                assert '打开 @${esc(n)}'.encode() in localized
+                result = run_node(find_runtime(), ['--check', '-'], input=localized)
+                assert result.returncode == 0, result.stderr.decode(errors='replace')
 
 
 def test_swarm_proxy_and_export_v8():

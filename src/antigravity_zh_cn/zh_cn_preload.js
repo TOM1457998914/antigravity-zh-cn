@@ -4,7 +4,7 @@
 const bundled = /* HUB_DICTIONARY */ { exact: {}, templates: [] };
 const active = new WeakSet();
 const attributes = ['placeholder', 'title', 'data-tooltip', 'aria-label', 'alt'];
-const breadcrumbLabels = new Set(['File path breadcrumbs', '文件路径面包屑', '文件路径导航']);
+const breadcrumbLabels = new Set(['File path breadcrumbs', '文件路径面包屑', '文件路径导航', '文件路径面包屑导航']);
 const fixedAuditAttributes = new Map();
 const dynamicAuditAttributes = [];
 const auditScopeClasses = new Set();
@@ -67,7 +67,7 @@ const slotAttributes = ['data-testid', 'data-slot', 'class', 'role', 'id', 'data
     'data-tab-id', 'data-value', 'type', 'data-page', 'viewBox'];
 const selectionAttributes = ['aria-controls', 'aria-expanded'];
 // Ignore unrelated animation and layout class changes.
-const slotClass = /^(?:agy-|settings-|monaco-editor|cm-editor|xterm|shiki|prism-code|language-|diff-|code-line|markdown-|pdf-toolbar|rounded|bg-muted|uppercase|tracking-wide|text-foreground|text-muted-foreground|truncate|opacity-70|text-ellipsis|font-medium|select-none|font-mono|font-semibold|inline-block|text-left|flex-shrink-0|shrink-0|text-compact|mr-px|mt-px|ml-px|ml-4|opacity-50|!ring-0|!rounded|!placeholder:)/;
+const slotClass = /^(?:agy-|settings-|monaco-editor|cm-editor|xterm|shiki|prism-code|language-|diff-|code-line|markdown-|md-bubble-trim|pdf-toolbar|rounded|bg-muted|uppercase|tracking-wide|text-foreground|text-muted-foreground|truncate|opacity-70|text-ellipsis|font-medium|select-none|font-mono|font-semibold|inline-block|text-left|flex-shrink-0|shrink-0|text-compact|mr-px|mt-px|ml-px|ml-4|opacity-50|!ring-0|!rounded|!placeholder:)/;
 function slotClasses(value) {
     return (value ?? '').split(/\s+/).filter(name => slotClass.test(name) || auditScopeClasses.has(name)).join(' ');
 }
@@ -81,6 +81,10 @@ const isolated = [
     '.markdown-renderer', '.markdown-frontmatter', '[data-markdown-body]', '[data-markdown-root]',
     '[data-testid="user-message-content"]', '[data-testid="teammate-message-content"]',
     '[data-testid="browser-subagent-thinking"]', '[data-testid="session-live-thinking-body"]', '[data-testid="feed-details-plan-content"]', '[data-testid="automation-instructions-markdown"]',
+    '[data-testid="thinking-collapsible-content"]',
+    // The bubble also renders backend errors outside the message body.
+    '.md-bubble-trim',
+    '[data-testid="cloud-trigger-editor-identity"]', '[data-testid="new-sidecar-cloud-identity"]',
     '[data-testid="branch-pill-label"]',
     '[data-testid="branch-repo-label"]',
     '[data-testid="model-selector-effort-group"]', '[data-testid="sidecar-model-option"]',
@@ -119,6 +123,9 @@ function dataPlaceholder(element, value) {
     }
 }
 
+const namedOptions = new Set(['cloud-trigger-editor-identity-option', 'new-sidecar-cloud-identity-option', 'location-machine']);
+const namedOptionSelector = [...namedOptions].map(name => `[data-testid="${name}"]`).join(',');
+
 // Match the leaf, never an entire row. Shared by text and title routing so a
 // re-render or an independent attribute mutation cannot expose a name.
 function dataLabel(element, value, title = false) {
@@ -127,6 +134,10 @@ function dataLabel(element, value, title = false) {
     const parent = element.parentElement;
     const parentId = parent?.getAttribute('data-testid');
     const has = selector => element.closest(selector) === element;
+    // Identity and machine options render a bare label or a name above a description.
+    if (namedOptions.has(id)) return true;
+    if (tag === 'span' && (has('.font-mono') || (has('.truncate') && !has('.text-muted-foreground'))) &&
+        element.closest(namedOptionSelector)) return true;
     if (tag === 'strong') return !!element.closest('[data-testid="delete-skill-modal"]');
     if (tag === 'button') {
         if (id === 'running-group-title') return value !== 'Other conversation';
@@ -175,8 +186,6 @@ function dataLabel(element, value, title = false) {
             element.closest('[data-testid="run-command-step"]')) {
             return value !== 'terminal';
         }
-        const option = element.closest('[data-testid="cloud-trigger-editor-identity-option"],[data-testid="new-sidecar-cloud-identity-option"]');
-        if (option?.getAttribute('data-value') === value) return true;
     }
     if (has('.ml-4.opacity-50') && element.closest('[data-testid="title-menu-bar-option"]')) return true;
     if (element.closest('[data-testid="mcp-server-row"]')) {
@@ -424,6 +433,120 @@ function hasClasses(element, classes) {
     const names = (element.getAttribute('class') ?? '').split(/\s+/);
     return classes.split(' ').every(name => names.includes(name));
 }
+
+// Match complete i18n messages. Each part is a direct text node or the text
+// of one inline element. A null slot keeps the original value and its control.
+const richMessages = [
+    ['Enable |"Allow remote debugging for this browser instance"|.', '启用|“允许对此浏览器实例进行远程调试”|。'],
+    ['To switch accounts, sign out in the |Accounts tab| and sign in again.', '如需切换账号，请在|“账号”标签页|退出登录后重新登录。'],
+    ['Also includes |Global Permissions| when working in this project.', '在此项目中工作时，还会应用|全局权限|。'],
+    ['Also includes |Global Permissions| when working in these conversations.', '在这些对话中工作时，还会应用|全局权限|。'],
+    ['Privacy Notice |(excluding product analytics data)', '隐私声明|（不包括产品分析数据）'],
+    ['Learn more|.', '了解详情|。'],
+    ['By using this app, you agree to its |Terms of Service', '使用此应用即表示你同意其|服务条款'],
+    ['AI Credits are used when you\'ve exceeded your model quota. Keep track of your current AI Credits in the |Models Tab|.', '超出模型配额后将使用 AI 点数。您可以在|“模型”标签页|查看当前的 AI 点数。'],
+    ['For Antigravity Business consumption options, see |documentation|.', '有关 Antigravity Business 的用量选项，请参阅|文档|。'],
+    ['Learn more by visiting our |FAQ|.', '如需了解详情，请查阅|常见问题|。'],
+    ['Messages now send immediately. Configure in |settings|.', '消息现在会立即发送。可在|设置|中更改。'],
+    ['Please verify your account, then sign in again to continue. Learn more by visiting our |FAQ|.', '请验证账号，然后重新登录以继续。详情请查阅|常见问题|。'],
+    ['Powered by Gemini Live · You can change this in |Settings| later.', '由 Gemini Live 提供支持 · 稍后可在|设置|中更改。'],
+    ["Remote Control isn't active on this instance. Enable it in |Settings|, then reopen this dialog.", '此实例未启用远程控制。请在|设置|中启用，然后重新打开此对话框。'],
+    ['Scan the code to open this device in Remote Control, or |copy link|.', '扫码在远程控制中打开此设备，或|复制链接|。'],
+    ['See our |troubleshooting guide| for more help.', '请参阅|故障排查指南|以获取更多帮助。'],
+    ['Visit |Legal Help| to ask for content changes for legal reasons.', '请访问|法律帮助|，了解如何出于法律原因请求更改内容。'],
+    ['Attackers might be trying to steal your information from |this site| (for example, passwords, messages, or credit cards).', '攻击者可能正试图从|此网站|窃取您的信息（例如密码、消息或信用卡信息）。'],
+    ['Open |Google Chrome', '打开 |Google Chrome'],
+    ['Add |your Google AI Studio key| to use Gemini models at API pricing for chats on this computer.', '添加|您的 Google AI Studio 密钥|，即可在此电脑的对话中按 API 价格使用 Gemini 模型。'],
+    ['Forked from|Deleted conversation', '分支来源：|已删除的对话'],
+    ['Forked from|{}', '分支来源：|{}'],
+    ['Run|{}|in a terminal', '在终端中运行 |{}|。'],
+    ['Tip:| Press |{}| to switch to the Gemini app. Your agents keep working in the background.', '提示：|按 |{}| 切换到 Gemini 应用。智能体会继续在后台工作。'],
+    ['Signed in as |{}|. To use another account, add it in the |Accounts tab| and make it the default.', '已登录账号 |{}|。如需使用其他账号，请在|“账号”标签页|添加该账号并设为默认。'],
+    ['Signed in as |{}|. To add another account, go to the |Accounts tab|.', '已登录账号 |{}|。如需添加其他账号，请前往|“账号”标签页|。'],
+    ['Runs |{}| in |{}| with |{}| on this computer, |in the same conversation|.', '在此电脑上按以下计划运行：|{}|，项目为 |{}|，模型为 |{}|，|沿用同一对话|。'],
+    ['Runs |{}| with |{}| on this computer, |in the same conversation|.', '在此电脑上按以下计划运行：|{}|，模型为 |{}|，|沿用同一对话|。'],
+    ['Runs |{}| in |{}| with |{}| on this computer.', '在此电脑上按以下计划运行：|{}|，项目为 |{}|，模型为 |{}|。'],
+    ['Runs |{}| in |{}| on this computer.', '在此电脑上按以下计划运行：|{}|，项目为 |{}|。'],
+    ['Runs |{}| with |{}| on this computer.', '在此电脑上按以下计划运行：|{}|，模型为 |{}|。'],
+    ['Runs |{}| on this computer.', '在此电脑上按以下计划运行：|{}|。'],
+    ['Runs a command in |{}|, always on.', '在 |{}| 中持续运行命令。'],
+    ['{}| in |{}|, always on.', '{}|，在 |{}| 中持续运行。'],
+    ['Agent can |{}| for |{}', '智能体可执行|{}|，适用范围为|{}'],
+    ['Agent can run |{}| at ref |{}', '智能体可以运行|{}|，使用引用|{}'],
+    ['This will permanently delete |{}| within it.', '这将永久删除其中的 |count|。'],
+    ['A personal skill named |{}| already exists. Replace it with the selected folder?', '已存在名为“|{}|”的个人技能。要用所选文件夹替换它吗？'],
+    ['Weekly| on |{}| around |{}', '每周||day|大约 |time'],
+    ['Daily| around |{}', '每天|大约 |time'],
+    ['Weekdays| around |{}', '工作日|大约 |time'],
+    ['Card |{}| of |{}', '卡片 |{}|，共 |{}'],
+    ['Terms and Privacy: |Google Antigravity Terms of Service| and |Google Privacy Policy|.', '条款和隐私：|Google Antigravity 服务条款|和|Google 隐私政策|。'],
+    ['Allow Google to collect and use your Interactions data, subject to the |Google Antigravity Terms of Service| and |Google Privacy Policy|. You can control this from your settings at any point.', '允许 Google 根据|Google Antigravity 服务条款|和|Google 隐私政策|收集和使用您的互动数据。您可以随时在设置中更改此选项。'],
+    ["Avoid uploading highly sensitive data and verify actions taken by your agent. Make sure you have the |necessary rights| to any content or files that you upload, including content of minors. Don't generate content that infringes on others' rights, including content that deceives, harasses, or harms. When using Antigravity, you must comply with Google's |Prohibited Use Policy|. Your use is subject to the |Google Antigravity Terms of Service| and |Google Privacy Policy|.", '请避免上传高度敏感的数据，并核实智能体执行的操作。请确保您拥有上传任何内容或文件（包括涉及未成年人的内容）所需的|必要权利|。请勿生成侵犯他人权利的内容，包括欺骗、骚扰或伤害他人的内容。使用 Antigravity 时，您必须遵守 Google 的|禁止使用政策|。您使用本产品需遵守|Google Antigravity 服务条款|和|Google 隐私政策|。'],
+].map(([en, zh]) => [en.split('|').map(s => s.trim()), zh.split('|')]);
+
+function richTranslation(parts, translate) {
+    const words = parts.map(s => s.trim());
+    const [first, second, third] = words;
+    if (words.length === 2) {
+        if (/^\d+$/.test(first) && /^(Attached|Comments?)$/.test(second)) {
+            return [first, second === 'Attached' ? ' 个附件' : ' 条评论'];
+        }
+        if (first === 'Modified in' && /^\d+ projects?$/.test(second)) return ['修改涉及 ', parseInt(second, 10) + ' 个项目'];
+        if (first === 'Weekly') {
+            const schedule = /^on (\w+) around (.+)$/.exec(second);
+            const day = schedule && cronDate(schedule[1]);
+            if (day) return ['每周', day.replace(/^周/, '') + '大约 ' + cronTime(schedule[2])];
+        }
+        if (/^(Daily|Weekdays)$/.test(first) && second.startsWith('around ')) {
+            return [first === 'Daily' ? '每天' : '工作日', '大约 ' + cronTime(second.slice(7))];
+        }
+    }
+    if (words.length === 7 && first === 'This will restore your' &&
+        /^back to 100% using your (soonest-expiring )?banked reset \($/.test(third) &&
+        words[6] === 'remaining afterwards.' && /^(no|\d+) banked resets?$/.test(words[5])) {
+        const tail = /^(?:, expires (.{1,80}))?\)\. You will have$/.exec(words[4]);
+        if (tail) return ['这将把', translate(second), '恢复至 100%，使用' + (third.includes('soonest') ? '最早到期的' : '') + '累计重置（',
+            parts[3], (tail[1] ? '，到期日为 ' + tail[1] : '') + '）。之后还剩 ',
+            words[5].startsWith('no') ? '0 次累计重置' : translate(words[5]), '。'];
+    }
+    if (words.length === 3 && third === 'remaining afterwards.' && /^(no|\d+) banked resets?$/.test(second)) {
+        const reset = /^This will restore your (.{1,100}) back to 100% using your (soonest-expiring )?banked reset \((.{1,160}?)\)\. You will have$/.exec(first);
+        if (reset) return [`这将使用${reset[2] ? '最早到期的' : ''}累计重置（${reset[3].replace(', expires ', '，到期日为 ')}）将${translate(reset[1])}恢复至 100%。之后还剩 `,
+            second.startsWith('no') ? '0 次累计重置' : translate(second), '。'];
+    }
+    for (const [source, target] of richMessages) {
+        if (source.length !== words.length || !source.every((s, i) => s === '{}' || s === words[i])) continue;
+        return target.map((s, i) => {
+            if (s === '{}') return parts[i];
+            if (s === 'day') return (cronDate(words[i]) ?? words[i]).replace(/^周/, '');
+            if (s === 'time') return cronTime(words[i]);
+            if (s === 'count') return translate(words[i]);
+            return s;
+        });
+    }
+}
+
+function richEdits(element, read, translate) {
+    const nodes = [];
+    let inline = false;
+    for (let child = element.firstChild; child; child = child.nextSibling) {
+        if (nodes.length >= 12) return;
+        if (child.nodeType === 3) nodes.push(child);
+        else {
+            if (!['a', 'button', 'strong', 'b', 'span', 'em', 'kbd', 'code', 'input', 'select'].includes(child.localName)) return;
+            inline = true;
+            // Complex controls are opaque. Never replace their children.
+            nodes.push(child.firstChild === child.lastChild && child.firstChild?.nodeType === 3 ? child.firstChild : null);
+        }
+    }
+    if (!inline) return;
+    const result = richTranslation(nodes.map(node => node ? read(node) : ''), translate);
+    if (!result || result.some((value, i) => value && !nodes[i])) return;
+    const edits = new Map();
+    nodes.forEach((node, i) => { if (node) edits.set(node, result[i]); });
+    return edits;
+}
+
 
 function auditSplitEdits(element, read, inLog) {
     for (const rule of auditSplitRules) {
@@ -1186,9 +1309,12 @@ function translator(dictionary, templates, translateConversationCount) {
 function createDomEngine(win, dictionary, templates, executeInMainWorld) {
     const doc = win.document;
     const translate = translator(dictionary, templates.filter(rule => !rule.scope));
+    const translateSubagent = translator({}, templates.filter(rule => rule.scope === 'subagent-placeholder'));
     const translateFixed = translator(dictionary, []);
     const translateDanger = translator({}, templates.filter(rule => rule.scope === 'project-danger'), translate);
     const templateScopes = {
+        'automation-description': element => element.localName === 'p' && element.closest('[data-testid="automation-detail-page"]'),
+        'computer-task': element => element.getAttribute('data-testid') === 'computer-subagent-label',
         experimental: element => element.closest(settingsRoot),
         'mcp-config': element => element.closest('.agy-dialog')?.querySelectorAll('[data-testid="mcp-config-modal"]').length,
         'artifact-download': element => ['a', 'button'].includes(element.localName) &&
@@ -1345,6 +1471,12 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
     }
 
     function scopedTemplateText(element, value, node) {
+        const id = element.getAttribute('data-testid');
+        if (id === 'sidebar-agent-hover-card-status' && value === 'Waiting') return '等待中';
+        if (id === 'home-migrate-card-yes' && value === 'Yes') return '是';
+        if (value === 'Import' && element.closest('[data-testid="settings-import-section"]') &&
+            element.closest('button,h2,h3')) return '导入';
+        if (value === 'Arguments' && element.closest('[data-testid="automation-raw-args"]') && element.localName !== 'p') return '参数';
         if (['a11y-live-announcer-polite', 'a11y-live-announcer-assertive'].includes(element.getAttribute('id'))) {
             // The announcer joins queued messages after stripping their final punctuation.
             const queued = /(?:Message queued\. (?:\d+ messages in queue\. )?Sends after (?:background work finishes|agent finishes working)\. Actions available: Send Now, Edit, Delete|Agent finished\. Queued messages send after background work finishes)\.?/g;
@@ -1390,6 +1522,13 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
     }
 
     function scopedAttribute(element, key, value) {
+        if (key === 'placeholder' && value.startsWith('Message ') && ['textarea', 'input'].includes(element.localName)) {
+            return translateSubagent(value);
+        }
+        if (key === 'aria-label' && element.hasAttribute('data-queued-msg-id')) {
+            if (value === 'Reorder') return '重新排序';
+            if (value.startsWith('Reorder: ')) return translate(value);
+        }
         if (value === null) return;
         const testId = element.getAttribute('data-testid') ?? '';
         if (key === 'title' && testId === 'queued-messages-status') return queuedStatus(value);
@@ -1458,7 +1597,9 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
     function registeredAttribute(element, key, value, restricted) {
         if (!['aria-label', 'alt', 'title'].includes(key)) return;
         if (restricted && key !== 'alt') {
-            const previewControl = element.closest('.mermaid-wrapper') === element ||
+            const tableControl = ['markdown-table-expand', 'markdown-table-modal'].includes(element.getAttribute('data-testid')) &&
+                element.closest('[data-markdown-root]') && !element.closest('[data-testid="user-message-content"],pre,code');
+            const previewControl = tableControl || element.closest('.mermaid-wrapper') === element ||
                 (element.getAttribute('data-testid') === 'user-message-document-chip' &&
                     element.closest('[data-testid="user-message-content"]'));
             const productIcon = element.localName === 'svg' && canTraverse(element.parentElement) &&
@@ -1484,6 +1625,8 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
         for (const { match, zh, scopes, format } of dynamicAuditAttributes) {
             const groups = match.exec(value);
             if (!groups || !scopes.some(accepts)) continue;
+            if (element.getAttribute('data-testid') === 'customizations-environment-switcher' ||
+                (value.startsWith('Models for ') && element.getAttribute('role') === 'radiogroup')) return translate(value);
             if (format === 'plan') return auditPlanLabel(groups[1], zh);
             if (format === 'image') {
                 // The last child is a separate overflow badge. An alt string
@@ -1584,7 +1727,7 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
     }
 
     function renderAuditSplit(element) {
-        if (!['span', 'div', 'button'].includes(element?.localName)) return;
+        if (!['span', 'div', 'button', 'p', 'li', 'label', 'small'].includes(element?.localName)) return;
         const old = splitContainers.get(element);
         if (!old && (!element.firstChild || element.firstChild === element.lastChild)) return;
         if (!element.isConnected || element.ownerDocument !== doc) return;
@@ -1596,7 +1739,9 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
             const translated = splitTextWrites.get(node);
             return translated?.result === node?.data ? translated?.source : node?.data;
         };
-        const edits = allowed ? auditSplitEdits(element, read, Boolean(pre)) : undefined;
+        const edits = allowed ? auditSplitEdits(element, read, Boolean(pre)) ??
+            (!pre && !isPermissionTarget(element) && !isProjectName(element, element.textContent)
+                ? richEdits(element, read, translate) : undefined) : undefined;
         for (const node of old ?? []) {
             if (!edits?.has(node)) {
                 const source = read(node);
@@ -1665,7 +1810,7 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
             }
             // A few product controls and fixed captions are rendered inside
             // otherwise opaque message and preview containers.
-            for (const candidate of node.querySelectorAll('img,[data-testid="user-message-document-chip"],.mermaid-wrapper')) {
+            for (const candidate of node.querySelectorAll('img,[data-testid="user-message-document-chip"],.mermaid-wrapper,[data-testid="markdown-table-expand"],[data-testid="markdown-table-modal"]')) {
                 if (candidate.hasAttribute('alt')) translateAttribute(candidate, 'alt', refresh);
                 if (candidate.hasAttribute('aria-label')) translateAttribute(candidate, 'aria-label', refresh);
             }

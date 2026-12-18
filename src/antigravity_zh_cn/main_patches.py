@@ -1,4 +1,4 @@
-"""Exact, version-locked mutations for the factory 2.40.1 archive."""
+"""Exact, version-locked mutations for the factory 2.41.3 archive."""
 from dataclasses import dataclass
 import hashlib
 import json
@@ -8,12 +8,12 @@ from .asar import AsarError, extract_file_bytes, read_asar_index
 from .hub_corpus import DICT_DIR, load_dictionaries
 from .patch_rules import TRANSLATIONS, STRUCTURAL
 
-VERSION = '2.40.1'
-FACTORY_SHA256 = '83737eca125ff38853069fff098713b1079af46e6163fe8a8892bd3b6065bbbf'
+VERSION = '2.41.3'
+FACTORY_SHA256 = '0f68c477cc8f4e2bdfb4b34c1466d6ff00e100c19fcf381496cf756de1233048'
 PRELOAD_PATH = 'dist/zh_cn_preload.js'
 SWARM_PATH = 'dist/zh_cn_swarm.js'
 
-# Match each 2.40.1 command or built-in skill to its full hub_exact key by
+# Match each 2.41.3 command or built-in skill to its full hub_exact key by
 # SHA-256 prefix. The renderer gets the original strings, never fuzzy matches.
 MENU_DESCRIPTION_HASHES = {
     'goal': '4e085da311a956b7',
@@ -34,7 +34,8 @@ MENU_DESCRIPTION_HASHES = {
     # Built-in skills. The three swarm variants share one description.
     'document_deliverables': '1968aeffacefe80f',
     'agy-customizations': 'c1c85815f88478c7',
-    'antigravity-guide': '059e0219def94016',
+    'antigravity-guide': '0e859683659c6cbb',
+    'theme': 'cba20b5fef5ec0f1',
     'automation': '8f0462bde163b1b7',
     'conversations': '51179dbc032da5b3',
     'generative_ui': 'd66124534dc4a5b0',

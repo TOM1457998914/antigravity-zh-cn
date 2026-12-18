@@ -68,7 +68,7 @@ def test_dictionary_static_quality():
             assert re.search(r'[\u4e00-\u9fff]', rule['expected']), rule
         assert rule.get('scope') in (None, 'project-danger', 'mcp-config', 'artifact-download',
                                      'mcp-app-pane', 'running-row', 'automation-model', 'experimental', 'cron',
-                                     'live-announcer')
+                                     'live-announcer', 'computer-task', 'automation-description', 'subagent-placeholder')
         for group, fmt in formats.items():
             assert f'${group}' in replacement
             if isinstance(fmt, dict):
@@ -154,18 +154,18 @@ def test_corpus_filter(value):
 def test_rejects_non_factory_zip(tmp_path):
     bogus = tmp_path / 'language_server.exe'
     bogus.write_bytes(b'PK\x03\x04')
-    with pytest.raises(ValueError, match='pinned Antigravity 2.40.1'):
+    with pytest.raises(ValueError, match='pinned Antigravity 2.41.3'):
         extract_corpus(bogus)
 
 
 def test_factory_corpus_coverage(capsys):
     if not DEFAULT_LS_EXE.is_file():
-        pytest.skip('2.40.1 local language_server.exe unavailable')
+        pytest.skip('2.41.3 local language_server.exe unavailable')
     assert main(['audit-dict', '--ls-exe', str(DEFAULT_LS_EXE)]) == 0
     result = json.loads(capsys.readouterr().out)
     assert result == audit(DEFAULT_LS_EXE)
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    assert result['version'] == '2.40.1'
+    assert result['version'] == '2.41.3'
     assert not any(map(is_css_text, extract_corpus(DEFAULT_LS_EXE)))
     added_templates = {
         'Show {0} More', 'Version {0}', '{0} (Default)', 'Project: {0}', 'Unfold lines {0}-{1}',
@@ -176,21 +176,30 @@ def test_factory_corpus_coverage(capsys):
     _, templates = load_dictionaries()
     assert added_templates <= {rule['source'] for rule in templates}
     assert added_templates.isdisjoint(result['top_unmatched_display'])
-    assert result['display_candidates']['unique'] >= 2500
+    official = result['official_i18n']
+    assert official['total_messages'] == 6957
+    assert official['official_translated'] >= 6000
+    assert official['official_translated'] + official['official_same_as_en'] == official['total_messages']
+    priority = official['priority_fallback']
+    assert priority['total'] == official['same_as_en_priority_review'] == 410
+    assert priority['matched'] + len(official['priority_unmatched']) == priority['total']
+    assert priority['percent'] >= 90
+    assert official['priority_groups']['split']['percent'] == 100
+    # Literal extraction is tracked separately from chrome.i18n.
+    assert result['display_candidates']['unique'] == 371
     assert result['display_candidates']['percent'] >= 96
     assert result['display_frequency_ge_2']['percent'] >= 98
     assert result['backend_display_candidates']['unique'] >= 50
     assert result['backend_display_candidates']['percent'] == 100
     assert result['frontend_and_backend_display']['matched'] > result['display_candidates']['matched']
-    assert 'data-tooltip' in result['by_field']
-    assert result['by_field']['buttonText']['percent'] == 100
+    assert {'tooltip', 'aria-label', 'render', 'title'} <= result['by_field'].keys()
     assert result['immutable_only'] > 0
 
 
 def test_phase4_reference_reports_confirmed_and_candidates_separately(tmp_path, monkeypatch):
     from antigravity_zh_cn import hub_corpus
 
-    monkeypatch.setattr(hub_corpus, 'extract_corpus', lambda path: {})
+    monkeypatch.setattr(hub_corpus, '_hub_payload', lambda path: ({}, ({}, {})))
     monkeypatch.setattr(hub_corpus, 'extract_backend_corpus', lambda path: None)
     report = tmp_path / 'report.json'
     report.write_text(json.dumps({'missing_ui': [
@@ -251,7 +260,7 @@ def test_enumerations_do_not_pass_english_labels_through(source, examples):
         assert re.search(r'[\u4e00-\u9fff]', result)
 
 
-# The 2.40.1 catalog's English description keys, as SHA-256 prefixes.
+# The 2.41.3 catalog's English description keys, as SHA-256 prefixes.
 # Keep offline coverage independent of local manifests and private paths.
 CATALOG_KEYS = {
     'official': '''
@@ -281,9 +290,9 @@ CATALOG_KEYS = {
         fb6b9b8e052ef19f fb979e935e441f0d fc15f62aa73928aa fdb041ac526426b5
     ''',
     'builtin': '''
-        020c03c9772173e0 059e0219def94016 0877115eb7b5bd07 2b5ea2536b3f8680 2f950562f65dff6f 381d4be6c6bca9bb
+        020c03c9772173e0 0e859683659c6cbb 0877115eb7b5bd07 2b5ea2536b3f8680 2f950562f65dff6f 381d4be6c6bca9bb
         40f41cb9d68e6fbc 51179dbc032da5b3 70bc2c17023f8cbb 73ba24f3bc9c83ff 8f0462bde163b1b7 a7ec533960ed925e
-        c1c85815f88478c7 d66124534dc4a5b0 d83388eceeafd5ba f64306f8c438bfde f7ca95a868431b32 fb6a7212b979bcd9
+        c1c85815f88478c7 cba20b5fef5ec0f1 d66124534dc4a5b0 d83388eceeafd5ba f64306f8c438bfde f7ca95a868431b32 fb6a7212b979bcd9
     ''',
 }
 
@@ -314,7 +323,7 @@ def test_local_marketplace_descriptions_are_covered(market, entry_count):
 def test_local_builtin_descriptions_are_covered():
     base = Path.home() / '.gemini' / 'antigravity' / 'builtin'
     exact, _ = load_dictionaries()
-    check_catalog_snapshot('builtin', exact, 18)
+    check_catalog_snapshot('builtin', exact, 19)
     if not base.is_dir():
         return
     skills = list(base.glob('skills/*/SKILL.md'))
@@ -388,7 +397,7 @@ def test_audit_distinguishes_literals_samples_and_unknown_slots(monkeypatch):
     from antigravity_zh_cn import hub_corpus
 
     corpus = {s: Counter(render=1) for s in ('Project archived', 'No links', '{0}px vertically', 'Unknown {0}')}
-    monkeypatch.setattr(hub_corpus, 'extract_corpus', lambda path: corpus)
+    monkeypatch.setattr(hub_corpus, '_hub_payload', lambda path: (corpus, ({}, {})))
     monkeypatch.setattr(hub_corpus, 'extract_backend_corpus', lambda path: None)
     result = audit()
     assert result['display_literal_keys']['matched'] == 1

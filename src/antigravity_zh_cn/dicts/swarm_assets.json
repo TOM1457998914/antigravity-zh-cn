@@ -822,8 +822,8 @@
     ]
   },
   "hive.js": {
-    "sha256": "d690482e37b3074166fc5b7981878d36891d2c717eb2272d97c81c1689b4cb8f",
-    "size": 112971,
+    "sha256": "37a072948e777f34a00cf7573f249654286f0ab432c2fd250be48204d89b4a4d",
+    "size": 114471,
     "edits": [
       [
         8306,
@@ -940,439 +940,505 @@
         "没有已计划的任务"
       ],
       [
-        10845,
+        11015,
         "EXA-0772",
         "Thinking",
         "思考中"
       ],
       [
-        10858,
+        11028,
         "EXA-0773",
         "Latest action",
         "最近的操作"
       ],
       [
-        12756,
+        12940,
         "EXA-0613",
         "In review",
         "审核中"
       ],
       [
-        18253,
+        18567,
         "EXA-0614",
-        "done",
-        "已完成"
+        "aria-label=\"${w.state}\"",
+        "aria-label=\"${w.state === 'done' ? '已完成' : w.state === 'stopped' ? '已停止' : w.state}\""
       ],
       [
-        18555,
+        18900,
         "EXA-0615",
         "No tasks completed yet.",
         "尚未完成任何任务。"
       ],
       [
-        18891,
+        19025,
+        "EXA-0787",
+        "Up next · ${queuedWs.length}",
+        "接下来 · ${queuedWs.length}"
+      ],
+      [
+        19236,
         "EXA-0616",
         "queued",
         "已排队"
       ],
       [
-        19277,
+        19589,
         "EXA-0617",
-        "tasks done",
-        "项任务已完成"
+        "${tot.done} of ${totalCount}</b> tasks done",
+        "${tot.done}/${totalCount}</b> 项任务已完成"
       ],
       [
-        20449,
+        19653,
+        "EXA-0788",
+        "${tot.stopped} stopped",
+        "已停止 ${tot.stopped} 项"
+      ],
+      [
+        20844,
         "EXA-0774",
         "Hide compare",
         "隐藏对比"
       ],
       [
-        20803,
+        21198,
         "EXA-0618",
         "Compare then and now",
         "对比当时和现在"
       ],
       [
-        21612,
+        21744,
+        "EXA-0791",
+        "${f.done} of ${total} tasks done",
+        "已完成 ${f.done}/${total} 项任务"
+      ],
+      [
+        22007,
         "EXA-0619",
         "Scrub through progress",
         "拖动查看进度"
       ],
       [
-        24695,
+        25253,
         "EXA-0775",
         "Other",
         "其他"
       ],
       [
-        24705,
+        25263,
         "EXA-0776",
         "Tasks",
         "任务"
       ],
       [
-        26678,
+        27292,
         "EXA-0777",
         "Moving",
         "进行中"
       ],
       [
-        26695,
+        27309,
         "EXA-0778",
         "Not started",
         "尚未开始"
       ],
       [
-        31250,
+        27397,
+        "EXA-0789",
+        "${r.n.stopped} stopped",
+        "已停止 ${r.n.stopped} 项"
+      ],
+      [
+        27531,
+        "EXA-0796",
+        "Waiting on ${r.waiters.size}",
+        "正在等待 ${r.waiters.size} 人"
+      ],
+      [
+        31847,
         "EXA-0779",
         "Remote",
         "远程"
       ],
       [
-        32108,
+        32705,
         "EXA-0620",
         "Swarm stalled — no agents working",
         "集群停滞，当前没有智能体在工作"
       ],
       [
-        36091,
+        36688,
         "EXA-0621",
         "Search members",
         "搜索成员"
       ],
       [
-        36119,
+        36716,
         "EXA-0621",
         "Search members",
         "搜索成员"
       ],
       [
-        37210,
+        37807,
         "EXA-0622",
         "Coordinator · Working",
         "协调智能体 · 工作中"
       ],
       [
-        37267,
+        37864,
         "EXA-0623",
         "Coordinator",
         "协调智能体"
       ],
       [
-        37417,
+        38014,
         "EXA-0624",
         "Retired",
         "已退出"
       ],
       [
-        37550,
+        38147,
         "EXA-0766",
         "Stuck",
         "卡住"
       ],
       [
-        37560,
+        38157,
         "EXA-0780",
         "Error",
         "错误"
       ],
       [
-        37657,
+        38254,
         "EXA-0625",
         "Working",
         "工作中"
       ],
       [
-        40696,
+        41293,
         "EXA-0624",
         "Retired",
         "已退出"
       ],
       [
-        41117,
+        41714,
         "EXA-0721",
         "Active",
         "活跃"
       ],
       [
-        41175,
+        41772,
         "EXA-0781",
         "Team",
         "团队"
       ],
       [
-        41184,
+        41781,
         "EXA-0782",
         "Standing by",
         "待命"
       ],
       [
-        42989,
+        43586,
         "EXA-0626",
         "Your swarm is starting",
         "智能体集群正在启动"
       ],
       [
-        43091,
+        43688,
         "EXA-0627",
         "One goal",
         "一个目标"
       ],
       [
-        43109,
+        43706,
         "EXA-0628",
         "The coordinator splits it into tasks.",
         "协调智能体将目标拆成任务。"
       ],
       [
-        43199,
+        43796,
         "EXA-0629",
         "Many workers",
         "多名执行者"
       ],
       [
-        43221,
+        43818,
         "EXA-0630",
         "Each takes a task, and they run in parallel.",
         "各自领取任务，并行执行。"
       ],
       [
-        43318,
+        43915,
         "EXA-0631",
         "One board",
         "一个看板"
       ],
       [
-        43337,
+        43934,
         "EXA-0632",
         "Updates land here. You step in only when asked.",
         "更新会显示在这里。仅在收到请求时才需介入。"
       ],
       [
-        43479,
+        44056,
         "EXA-0633",
         "Waiting for the first update",
         "正在等待首次更新"
       ],
       [
-        45772,
+        46409,
         "EXA-0634",
         "All workers",
         "所有执行者"
       ],
       [
-        45857,
+        46494,
         "EXA-0635",
         "All",
         "全部"
       ],
       [
-        46337,
+        46974,
         "EXA-0636",
         "Filter by worker",
         "按执行者筛选"
       ],
       [
-        51842,
+        52543,
         "EXA-0637",
         "Close",
         "关闭"
       ],
       [
-        52017,
+        52718,
         "EXA-0638",
         "Previous",
         "上一项"
       ],
       [
-        52098,
+        52799,
         "EXA-0639",
         "Next",
         "下一项"
       ],
       [
-        52268,
+        52969,
         "EXA-0640",
         "Frames",
         "帧"
       ],
       [
-        55954,
+        54036,
+        "EXA-0792",
+        "${f.done} of ${f.total} tasks done",
+        "已完成 ${f.done}/${f.total} 项任务"
+      ],
+      [
+        56655,
         "EXA-0759",
         "Now",
         "现在"
       ],
       [
-        57026,
+        57727,
         "EXA-0774",
         "Hide compare",
         "隐藏对比"
       ],
       [
-        57043,
+        57744,
         "EXA-0761",
         "Compare with now",
         "与当前进度对比"
       ],
       [
-        75058,
+        76296,
         "EXA-0783",
         "Task",
         "任务"
       ],
       [
-        76356,
+        77616,
         "EXA-0784",
         "The coordinator asked. Answer it in its chat.",
         "协调智能体提出了问题，请在其对话中回答。"
       ],
       [
-        78336,
+        79610,
         "EXA-0725",
         "Untitled swarm",
         "未命名的智能体集群"
       ],
       [
-        78672,
+        79946,
         "EXA-0785",
         "In progress",
         "进行中"
       ],
       [
-        86148,
+        87626,
         "EXA-0775",
         "Other",
         "其他"
       ],
       [
-        86358,
+        87836,
         "EXA-0786",
         "Resting",
         "休息中"
       ],
       [
-        91201,
+        92448,
+        "EXA-0795",
+        "Coordinator · ",
+        "协调员 · "
+      ],
+      [
+        92463,
+        "EXA-0793",
+        "${allDone} of ${allTot} done",
+        "已完成 ${allDone}/${allTot}"
+      ],
+      [
+        92701,
         "EXA-0623",
         "Coordinator",
         "协调智能体"
       ],
       [
-        100806,
+        92830,
+        "EXA-0793",
+        "${allDone} of ${allTot} done",
+        "已完成 ${allDone}/${allTot}"
+      ],
+      [
+        102306,
         "EXA-0766",
         "Stuck",
         "卡住"
       ],
       [
-        100835,
+        102335,
         "EXA-0786",
         "Resting",
         "休息中"
       ],
       [
-        100874,
+        102374,
         "EXA-0778",
         "Not started",
         "尚未开始"
       ],
       [
-        102731,
+        104056,
+        "EXA-0794",
+        "${selC.done} of ${selC.total} done",
+        "已完成 ${selC.done}/${selC.total}"
+      ],
+      [
+        104231,
         "EXA-0637",
         "Close",
         "关闭"
       ],
       [
-        102750,
+        104250,
         "EXA-0637",
         "Close",
         "关闭"
       ],
       [
-        103470,
+        104589,
+        "EXA-0790",
+        "Open @${esc(n)}",
+        "打开 @${esc(n)}"
+      ],
+      [
+        104970,
         "EXA-0641",
         "No one is on this thread yet.",
         "此话题暂无参与者。"
       ],
       [
-        104742,
+        106242,
         "EXA-0642",
         "Zoom",
         "缩放"
       ],
       [
-        104816,
+        106316,
         "EXA-0643",
         "Zoom out",
         "缩小"
       ],
       [
-        104838,
+        106338,
         "EXA-0643",
         "Zoom out",
         "缩小"
       ],
       [
-        105023,
+        106523,
         "EXA-0644",
         "Zoom in",
         "放大"
       ],
       [
-        105044,
+        106544,
         "EXA-0644",
         "Zoom in",
         "放大"
       ],
       [
-        105237,
+        106737,
         "EXA-0645",
         "Fit the whole swarm",
         "完整显示集群"
       ],
       [
-        105270,
+        106770,
         "EXA-0645",
         "Fit the whole swarm",
         "完整显示集群"
       ],
       [
-        105534,
+        107034,
         "EXA-0646",
         "Where each worker is, by thread",
         "按话题查看执行者所在位置"
       ],
       [
-        105687,
+        107187,
         "EXA-0647",
         "Tasks done",
         "已完成的任务"
       ],
       [
-        105731,
+        107231,
         "EXA-0648",
         "Message just sent",
         "消息刚刚发出"
       ],
       [
-        105782,
+        107282,
         "EXA-0649",
         "Waiting on",
         "正在等待"
       ],
       [
-        105845,
+        107345,
         "EXA-0625",
         "Working",
         "工作中"
       ],
       [
-        105905,
+        107405,
         "EXA-0650",
         "Waiting",
         "等待中"
       ],
       [
-        105963,
+        107463,
         "EXA-0651",
         "Done",
         "已完成"

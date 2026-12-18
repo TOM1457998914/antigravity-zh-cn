@@ -477,9 +477,9 @@ async function splitSlots() {
 const cases = { controls, isolation, hydration, slashCommands, mentionMenu, fileBreadcrumbs, marketplace, batchThreeTemplates,
     factoryDataSlots, factoryControls, coreCopy, coreTemplates, notifications,
     mixedSlots, nameSlots, splitSlots, phase5Settings, phase5QuotaAndDanger,
-    phase5Catalog, phase6Replay, phase6Slots, v239Delta, v240Delta, permissionLabels, confirmationData, csvAndNames,
+    phase5Catalog, phase6Replay, phase6Slots, v239Delta, v240Delta, v241Delta, permissionLabels, confirmationData, csvAndNames,
     approvalScope, budgetAndBilling, desktopCopy, automationAndBrowser, accessibleSlots, cacheResume,
-    indexOrder, auditSplitNodes, auditAttributes, performance: performanceTest, templates: templateSamples };
+    indexOrder, auditSplitNodes, auditAttributes, bilingualI18n, performance: performanceTest, templates: templateSamples };
 cases[process.argv[3]]().catch(error => { console.error(error); process.exitCode = 1; });
 
 async function auditSplitNodes() {
@@ -1411,6 +1411,145 @@ async function phase6Slots() {
     dispose();
 }
 
+async function bilingualI18n() {
+    // Simulate the two DOMs after chrome.i18n resolves messages and ICU branches.
+    for (const official of [false, true]) {
+        const { win, element: el, text, add, data, id, list, option, check, veiled } = mentionFixture();
+        const attrs = [];
+        function attr(tag, key, source, expected, props, parent) {
+            const node = el(tag, undefined, { ...props, [key]: source }, parent);
+            attrs.push(() => assert.equal(node.getAttribute(key), expected, source));
+            return node;
+        }
+        const panel = el('section', undefined, { 'aria-label': official ? '设置' : 'Settings' });
+        add('h2', official ? '设置' : 'Settings', '设置', {}, panel);
+        add('button', official ? '导入所选项' : 'Import selected', '导入所选项', {}, panel);
+        add('button', 'Ask a side question', '提出旁支问题', {}, panel);
+        add('span', 'Waiting on background work', '正在等待后台工作完成', {}, panel);
+        attr('nav', 'aria-label', 'Plugins views', '插件视图', { class: 'agy-pill' }, panel);
+        for (const [n, suffix] of [[1, ''], [2, 's']]) {
+            add('button', `Show ${n} earlier step${suffix}`, `显示此前的 ${n} 个步骤`, {}, panel);
+            add('span', `${n} hidden host${suffix}`, `${n} 个隐藏的主机`, {}, panel);
+        }
+
+        if (official) {
+            // Two factory IDs share English copy but have distinct Chinese translations.
+            add('button', '隐藏更早的步骤', '隐藏更早的步骤', {}, panel);
+            add('button', '隐藏之前的步骤', '隐藏之前的步骤', {}, panel);
+            list.parentElement.setAttribute('aria-label', '提及');
+            const command = option('plan', '');
+            const nav = attr('nav', 'aria-label', '文件路径面包屑导航', '文件路径面包屑导航', {}, panel);
+            const segment = el('div', undefined, { 'data-uri': 'file:///Rules' }, nav);
+            data('button', 'Rules', { type: 'button' }, segment);
+            add('button', 'Rules', '规则', {}, nav);
+            const section = (label, props) => {
+                const group = el('div', undefined, { ...props, 'aria-label': label }, panel);
+                add('h3', label, label, {}, group);
+                return group;
+            };
+            data('span', 'Plan', { class: 'truncate inline-block text-left' }, section('对话', id('conversation-row-1')));
+            const tree = section('文件', { role: 'treeitem' });
+            el('div', undefined, id('file-tree-node-icon'), tree);
+            data('div', 'Open', { class: 'whitespace-nowrap truncate flex-grow min-w-0' }, tree);
+            data('span', 'Settings', { 'data-model-name': 'Settings' }, section('模型'));
+            data('span', 'Import selected', {}, section('正在思考', id('thinking-collapsible-content')));
+            attrs.push(() => assert.equal(command.label.textContent, 'plan'));
+        } else {
+            add('button', 'Hide earlier steps', '隐藏早期步骤', {}, panel);
+            const detail = el('div', undefined, id('automation-detail-page'));
+            add('p', 'Nightly sync, always on.', 'Nightly sync，始终运行。', {}, detail);
+            add('p', 'Nightly sync, always on.', 'Nightly sync, always on.');
+            attr('textarea', 'placeholder', 'Message Orion', '给 Orion 发消息');
+            add('span', 'Message Orion', 'Message Orion');
+            const args = el('div', undefined, id('automation-raw-args'));
+            add('span', 'Arguments', '参数', {}, args);
+            add('p', 'Arguments', 'Arguments', {}, args);
+            const md = el('div', undefined, { 'data-markdown-root': '' });
+            attr('button', 'aria-label', 'Expand table', '展开表格', id('markdown-table-expand'), md);
+            const modal = attr('div', 'aria-label', 'Expanded table', '已展开的表格',
+                { ...id('markdown-table-modal'), 'data-markdown-root': '' });
+            data('td', 'Settings', {}, el('table', undefined, {}, modal));
+            attr('button', 'aria-label', 'Expand table', 'Expand table', {}, md);
+            const queued = { 'data-queued-msg-id': '42' };
+            attr('button', 'aria-label', 'Reorder', '重新排序', queued);
+            attr('button', 'aria-label', 'Reorder: Plan', '重新排序：Plan', queued);
+            attr('button', 'aria-label', 'Reorder', 'Reorder');
+            attr('div', 'aria-label', 'Models for Planner', 'Planner 可用的模型', { role: 'radiogroup' });
+            attr('div', 'aria-label', 'Models for Planner', 'Models for Planner');
+
+            for (const [tag, en, zh] of [
+                ['strong', ['Also includes ', 'Global Permissions', ' when working in this project.'],
+                    ['在此项目中工作时，还会应用', '全局权限', '。']],
+                ['a', ['See our ', 'troubleshooting guide', ' for more help.'],
+                    ['请参阅', '故障排查指南', '以获取更多帮助。']],
+            ]) {
+                const p = el('p');
+                const before = text(en[0], p);
+                const inline = el(tag, en[1], tag === 'a' ? { href: '/help' } : {}, p);
+                const inner = inline.firstChild;
+                const after = text(en[2], p);
+                attrs.push(() => {
+                    assert.equal(p.firstChild, before);
+                    assert.equal(before.nextSibling, inline);
+                    assert.equal(inline.firstChild, inner);
+                    assert.equal(inline.nextSibling, after);
+                    assert.deepEqual([before.data, inner.data, after.data], zh);
+                    if (tag === 'a') assert.equal(inline.getAttribute('href'), '/help');
+                });
+            }
+        }
+        const dispose = installZhCnPreload(win);
+        while (veiled()) await delay(1);
+        check();
+        for (const verify of attrs) verify();
+        dispose();
+    }
+}
+
+async function v241Delta() {
+    const { win, element: el, id, data, add, veiled, check } = slotFixture();
+    const row = name => el('div', undefined, id(name));
+    for (const name of ['thinking-collapsible-content', 'session-live-thinking-body', 'teammate-message-content']) {
+        data('span', 'Settings', {}, row(name));
+    }
+    const bubble = row('agent-message-bubble');
+    data('span', 'Open', {}, el('div', undefined, { class: 'min-w-0 md-bubble-trim' }, bubble));
+    add('div', 'Your organization is out of prepaid AI credits. Contact your administrator to add more credits.',
+        '您所在组织的预付 AI 点数已用完。请联系管理员追加点数。', { class: 'text-error text-base select-text' }, bubble);
+    for (const name of ['new-sidecar-cloud-identity', 'cloud-trigger-editor-identity']) {
+        const trigger = el('button', undefined, { ...id(name), 'data-value': 'Admin', title: 'Settings (Admin)' });
+        data('span', 'Settings', { class: 'truncate select-none' }, trigger);
+        const option = el('div', undefined, { ...id(name + '-option'), 'data-value': 'Admin', role: 'menuitem' });
+        const column = el('span', undefined, { class: 'flex min-w-0 flex-col' }, option);
+        data('span', 'Settings', { class: 'truncate' }, column);
+        const description = el('span', undefined, { class: 'truncate text-sm text-muted-foreground' }, column);
+        data('span', 'Admin', { class: 'font-mono' }, description);
+        data('button', 'Open', { ...id(name + '-option'), role: 'menuitem', 'data-value': 'Open' });
+        add('button', 'Open', '打开', {}, option);
+    }
+    const aria = { 'aria-label': 'Toggle checkerboard background' };
+    const grid = add('button', 'Grid', '网格', { ...id('media-toggle-checkerboard'), ...aria }, row('media-viewport-toolbar'));
+    const other = add('button', 'Grid', 'Grid', aria);
+    add('button', 'Import selected', '导入所选项', id('browser-site-data-chrome-import-selected'), row('browser-site-data-dialog'));
+    data('span', 'Import selected', {}, row('thinking-collapsible-content'));
+    const toggle = row('project-location-toggle');
+    add('button', 'Remote', '远程', { 'data-location-kind': 'cloud' }, toggle);
+    add('button', 'This Computer', '本机', { 'data-location-kind': 'local' }, toggle);
+    data('div', 'Remote', { ...id('location-machine'), 'data-location-id': 'fixture' });
+    add('span', 'Worktree', '工作树', {}, row('execution-target-option'));
+    add('span', 'Default', '默认', {}, row('permissions-preset-option-default'));
+    add('span', 'Default', 'Default', {}, row('permissions-preset-option-custom'));
+    add('span', 'week', '周', { class: 'truncate select-none' }, row('schedule-custom-unit'));
+    add('div', 'month', '月', { ...id('schedule-custom-unit-option'), 'data-value': 'month' });
+    add('span', 'month', 'month');
+    const dispose = installZhCnPreload(win);
+    while (veiled()) await delay(1);
+    check();
+    assert.equal(grid.getAttribute('aria-label'), '切换棋盘格背景');
+    assert.equal(other.getAttribute('aria-label'), aria['aria-label']);
+    dispose();
+}
+
 async function v240Delta() {
     const f = fixture();
     const { element: el } = f;
@@ -1924,6 +2063,13 @@ async function slashCommands() {
     for (const { name, zh, label, detail } of rows) {
         assert.equal(label.textContent, name, name);
         assert.equal(detail.textContent, zh, name);
+    }
+    for (const name of ['theme', 'antigravity-guide']) {
+        const skill = rows.find(row => row.name === name);
+        assert.match(skill.detail.textContent, /[一-鿿]/);
+        skill.inner.firstChild.data = 'custom';
+        await delay(5);
+        assert.equal(skill.detail.textContent, skill.en);
     }
     assert.notEqual(schedule.label.textContent, plan.label.textContent);
     assert.equal(help.label.textContent, 'help');

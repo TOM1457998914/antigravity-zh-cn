@@ -96,10 +96,10 @@ def test_restore_rejects_unknown_archives_and_recovers_missing_clone(sandbox):
         assert archive.read_bytes() == unknown
     archive.unlink()
     assert ops.restore(app) == ops.digest(original)
-    archive.write_bytes(make_archive({'package.json': b'{"version":"2.40.1"}'}))
+    archive.write_bytes(make_archive({'package.json': b'{"version":"2.41.3"}'}))
     with pytest.raises(ops.InstallerError, match='supported localization build'):
         ops.restore(app)
-    assert ops.status(app).version == '2.40.1'
+    assert ops.status(app).version == '2.41.3'
 
 
 def test_unknown_localization_marker_does_not_authorize_upgrade_or_restore(sandbox):
@@ -202,7 +202,7 @@ def test_live_round_trip_cli_and_hash_gates(sandbox, monkeypatch, capsys, tmp_pa
     with pytest.raises(ops.InstallerError, match='Current live archive'):
         ops.restore(app, allow_live_install=True)
     assert archive.read_bytes() == tampered
-    archive.write_bytes(make_archive({'package.json': b'{"version":"2.40.1"}'}))
+    archive.write_bytes(make_archive({'package.json': b'{"version":"2.41.3"}'}))
     with pytest.raises(ops.InstallerError, match='supported localization build'):
         ops.restore(app, allow_live_install=True)
     archive.write_bytes(patched)
@@ -252,7 +252,7 @@ def test_upgrade_retains_old_backup_and_retries_idempotently(sandbox, monkeypatc
 @pytest.mark.parametrize('bad', [
     b'corrupt', make_archive({'package.json': b'{}'}),
     make_archive({'package.json': b'{"version":"../escape"}'}),
-    make_archive({'package.json': b'{"version":"2.40.1"}'}),
+    make_archive({'package.json': b'{"version":"2.41.3"}'}),
     make_archive({'package.json': b'{"version":"2.39.0"}', 'other': b'abc'})[:-1] + b'x',
 ])
 def test_upgrade_rejects_unidentifiable_same_version_or_damaged_backup(sandbox, bad):
@@ -451,20 +451,17 @@ def test_recovery_does_not_overwrite_new_arrival_or_changed_archive(sandbox, mon
     assert archive.read_bytes() == new
 
 
-def test_factory_digest_is_not_a_prior_localization_build():
-    assert ops.FACTORY_SHA256 not in ops.PRIOR_BUILD_SHA256S
+def test_new_release_has_no_prior_localization_builds():
+    assert ops.PRIOR_BUILD_SHA256S == frozenset()
 
 
-def test_upgrade_and_direct_restore_from_0_3_1_reuse_factory_backup(sandbox, monkeypatch):
-    prior_sha = '6abadf15c53812597d33e4c9a0914a3f0b9c3d392563b6bbd6acffbbf32fae13'
+def test_upgrade_and_direct_restore_from_prior_build_reuse_factory_backup(sandbox, monkeypatch):
     app, archive, original = sandbox
     backup = archive.with_suffix('.asar.bak')
     old = rebuild_asar(original, {'dist/test.js': b'let priorBuild = true;'},
                        archive.with_name('app.asar.unpacked'), additions={ops.PRELOAD_PATH: b'exports.old = true;'})
     monkeypatch.setattr(ops, 'LOCAL_FACTORY', app)
-    # Give only the miniature 0.3.1 fixture the release digest, keeping the real allowlist.
-    digest = ops.digest
-    monkeypatch.setattr(ops, 'digest', lambda data: prior_sha if data == old else digest(data))
+    monkeypatch.setattr(ops, 'PRIOR_BUILD_SHA256S', frozenset({ops.digest(old)}))
     archive.write_bytes(old)
     assert ops.status(app).localization == 'localization-marker'
     with pytest.raises(ops.InstallerError, match='pinned factory'):

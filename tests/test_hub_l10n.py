@@ -8,7 +8,7 @@ from antigravity_zh_cn.js_check import find_runtime, run_node
 from antigravity_zh_cn.main_patches import PRELOAD_PATH, compile_preload, make_replacements
 
 
-# 2.40.1 command inventory, including the two conditional frontend entries.
+# 2.41.3 command inventory, including the two conditional frontend entries.
 SLASH_COMMANDS = (
     ('goal', 'Run until the specified goal is completely finished.',
      '持续执行，直到指定目标全部完成。'),
@@ -94,10 +94,10 @@ def compiled_preload(tmp_path_factory):
     'slashCommands', 'mentionMenu', 'fileBreadcrumbs', 'marketplace', 'batchThreeTemplates',
     'factoryDataSlots', 'factoryControls', 'coreCopy', 'coreTemplates', 'notifications',
     'controls', 'isolation', 'hydration', 'mixedSlots', 'nameSlots', 'splitSlots', 'phase5Settings',
-    'phase5QuotaAndDanger', 'phase5Catalog', 'phase6Replay', 'phase6Slots', 'v239Delta', 'v240Delta',
+    'phase5QuotaAndDanger', 'phase5Catalog', 'phase6Replay', 'phase6Slots', 'v239Delta', 'v240Delta', 'v241Delta',
     'permissionLabels', 'confirmationData', 'csvAndNames', 'approvalScope', 'budgetAndBilling',
     'desktopCopy', 'automationAndBrowser', 'accessibleSlots', 'cacheResume', 'templates', 'indexOrder', 'performance',
-    'auditSplitNodes', 'auditAttributes',
+    'auditSplitNodes', 'auditAttributes', 'bilingualI18n',
 ))
 def test_compiled_dom_engine_v8(scenario, compiled_preload):
     runtime = find_runtime()
@@ -110,9 +110,9 @@ def test_compiled_dom_engine_v8(scenario, compiled_preload):
     elif scenario == 'auditAttributes':
         data = (DICT_DIR / 'hub_attributes.json').read_bytes()
         entries = json.loads(data)
-        assert len({entry['id'] for entry in entries}) == len(entries) == 384
-        assert sum(entry['attr'] == 'aria-label' and 'en' in entry for entry in entries) == 292
-        assert sum(entry['attr'] == 'aria-label' and 'pattern' in entry for entry in entries) == 82
+        assert len({entry['id'] for entry in entries}) == len(entries) == 395
+        assert sum(entry['attr'] == 'aria-label' and 'en' in entry for entry in entries) == 298
+        assert sum(entry['attr'] == 'aria-label' and 'pattern' in entry for entry in entries) == 87
         assert sum(entry['attr'] == 'alt' for entry in entries) == 9
         assert sum(entry['attr'] == 'title' for entry in entries) == 1
     elif scenario == 'slashCommands':
@@ -121,6 +121,8 @@ def test_compiled_dom_engine_v8(scenario, compiled_preload):
         exact, _ = load_dictionaries()
         rows = list(SLASH_COMMANDS)
         for name, fragment in (
+            ('theme', 'Create, customize, and package UI theme plugins'),
+            ('antigravity-guide', 'Guide and live docs workflow for Google Antigravity'),
             ('automation', 'Interactive guide to design, create, verify, and troubleshoot'),
             ('plugin', 'How to manage and create plugins — namespaced bundles'),
             ('swarm', "a second pair of eyes should check the first pair's work."),

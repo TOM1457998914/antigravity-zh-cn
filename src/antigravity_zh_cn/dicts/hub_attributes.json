@@ -382,5 +382,16 @@
   {"id": "TEM-0139", "attr": "aria-label", "pattern": "^Agent permissions preset: ([\\s\\S]+?), ([\\s\\S]+?)$", "sample": "Agent permissions preset: Auto, Example", "zh": "智能体权限预设为 $1，$2", "scopes": [{"testId": "permissions-selector-trigger", "tag": "button"}]},
   {"id": "TEM-0140", "attr": "aria-label", "pattern": "^Agent permissions preset selector, current: ([\\s\\S]+?)$", "sample": "Agent permissions preset selector, current: Auto", "zh": "选择智能体权限预设，当前为 $1", "scopes": [{"testId": "permissions-selector-trigger", "tag": "button"}]},
   {"id": "TEM-0141", "attr": "aria-label", "pattern": "^Environment: ([\\s\\S]+?)$", "sample": "Environment: Example", "zh": "环境为 $1", "scopes": [{"tag": "button", "owner": "\"aria-label\":f?\"Creating environment...\":\"Environment: \"+v"}]},
-  {"id": "TEM-0142", "attr": "aria-label", "pattern": "^Switch environment \\(([\\s\\S]+?)\\)$", "sample": "Switch environment (Example)", "zh": "切换环境（$1）", "scopes": [{"testId": "mobile-environment-switcher", "tag": "button"}]}
+  {"id": "TEM-0142", "attr": "aria-label", "pattern": "^Switch environment \\(([\\s\\S]+?)\\)$", "sample": "Switch environment (Example)", "zh": "切换环境（$1）", "scopes": [{"testId": "mobile-environment-switcher", "tag": "button"}]},
+  {"id": "I18N-0001", "attr": "aria-label", "en": "Expand table", "zh": "展开表格", "scopes": [{"tag": "button", "testId": "markdown-table-expand"}]},
+  {"id": "I18N-0002", "attr": "aria-label", "en": "Expanded table", "zh": "已展开的表格", "scopes": [{"testId": "markdown-table-modal"}]},
+  {"id": "I18N-0003", "attr": "aria-label", "en": "Plugins views", "zh": "插件视图", "scopes": [{"tag": "nav", "classes": ["agy-pill"]}]},
+  {"id": "I18N-0004", "attr": "aria-label", "en": "Refresh plan and quota", "zh": "刷新套餐和模型配额", "scopes": [{"testId": "settings-account-refresh-button"}]},
+  {"id": "I18N-0005", "attr": "aria-label", "en": "Completed applications", "zh": "已完成的应用", "scopes": [{"role": "tablist"}]},
+  {"id": "I18N-0006", "attr": "aria-label", "en": "Choose plugins environment", "zh": "选择插件环境", "scopes": [{"role": "radiogroup"}]},
+  {"id": "I18N-0007", "attr": "aria-label", "pattern": "^Models for ([^\\r\\n<>{}]{1,180}?)$", "sample": "Models for Planner", "zh": "$1 可用的模型", "expected": "Planner 可用的模型", "scopes": [{"role": "radiogroup"}]},
+  {"id": "I18N-0008", "attr": "aria-label", "pattern": "^Take control of ([^\\r\\n<>{}]{1,180}?)$", "sample": "Take control of Atlas", "zh": "接管 $1", "expected": "接管 Atlas", "scopes": [{"testId": "live-browser-tab-stage-takeover"}]},
+  {"id": "I18N-0009", "attr": "aria-label", "pattern": "^Thinking effort for ([^\\r\\n<>{}]{1,180}?)$", "sample": "Thinking effort for Gemini Pro", "zh": "$1 的思考强度", "expected": "Gemini Pro 的思考强度", "scopes": [{"ancestorTestId": "model-selector-picker-effort-box"}]},
+  {"id": "I18N-0010", "attr": "aria-label", "pattern": "^Plugins environment: ([^\\r\\n<>{}]{1,180}?) \\(Offline\\)$", "sample": "Plugins environment: Studio (Offline)", "zh": "插件环境：$1（离线）", "expected": "插件环境：Studio（离线）", "scopes": [{"testId": "customizations-environment-switcher"}]},
+  {"id": "I18N-0011", "attr": "aria-label", "pattern": "^Plugins environment: ([^\\r\\n<>{}]{1,180}?)$", "sample": "Plugins environment: Studio", "zh": "插件环境：$1", "expected": "插件环境：Studio", "scopes": [{"testId": "customizations-environment-switcher"}]}
 ]

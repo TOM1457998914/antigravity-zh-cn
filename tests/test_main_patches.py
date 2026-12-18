@@ -16,6 +16,7 @@ from conftest import make_archive
 
 
 def test_no_duplicate_dict_keys_in_patch_rules():
+    assert len(RULES) == 292
     assert len({(rule.path, rule.old) for rule in RULES}) == len(RULES)
     tree = ast.parse(Path(patch_rules.__file__).read_bytes())
     for node in ast.walk(tree):
@@ -36,10 +37,12 @@ def test_ssh_rules_registered():
 
 
 @pytest.mark.parametrize(('file', 'before', 'after'), (
+    ('remote/remoteManager.js', "`${entry.label} didn't answer after this computer woke up.`",
+     '`此电脑唤醒后，${entry.label} 未响应。`'),
     ('cablev2.js', "title: 'Passkeys'", "title: '通行密钥'"),
     ('qrEncoder.js', 'aria-label="Passkey QR code"', 'aria-label="通行密钥二维码"'),
 ))
-def test_passkey_rules_require_one_anchor(file, before, after):
+def test_literal_rules_require_one_anchor(file, before, after):
     rule, = (rule for rule in RULES if rule.path == 'dist/' + file and rule.old == before)
     assert rule.expected_count == 1
     assert rule.apply('prefix ' + before + ' suffix') == 'prefix ' + after + ' suffix'
@@ -117,6 +120,7 @@ def test_machine_values_and_indices(factory_and_changes):
         old = re.findall(pattern, extract_file_bytes(initial, name).decode())
         new = re.findall(pattern, replacements[name].decode())
         assert old and old == new
+    compare('dist/remote/remoteManager.js', r'(?m)^.*Could not check .* after waking:.*$')
     compare('dist/remote/sshConnection.js', r"case '[^']+':")
     compare('dist/remote/sshPrompts.js', r'(?m)^.*(?:text\.startsWith\(|quotedAfter\(text,).*$')
     compare('dist/main.js', r'result\.response === \d')
@@ -127,10 +131,10 @@ def test_machine_values_and_indices(factory_and_changes):
     compare('dist/computer/desktopTrayController.js', r"TRAY_LABEL_MAX = 40|TRAY_STOP_ALL_ID = 'computer-stop-all'")
 
 
-@pytest.mark.parametrize('version', ['2.38.0', '2.39.0', '2.40.0', '2.40.1'])
+@pytest.mark.parametrize('version', ['2.38.0', '2.39.0', '2.40.0', '2.40.1', '2.41.3'])
 def test_version_and_digest_fail_closed(version):
     archive = make_archive({'package.json': json.dumps({'version': version}).encode()})
-    with pytest.raises(PatchMismatchError, match='pinned factory' if version == '2.40.1' else 'Expected version'):
+    with pytest.raises(PatchMismatchError, match='pinned factory' if version == '2.41.3' else 'Expected version'):
         make_replacements(archive)
 
 

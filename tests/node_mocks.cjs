@@ -60,7 +60,7 @@ async function testMenu() {
     autoUpdater.quitAndInstall = (...args) => { assert.deepEqual(args, [false, true]); installed++; };
     const electron = {
         Menu, MenuItem,
-        app: { isPackaged: true, getVersion: () => '2.40.1' },
+        app: { isPackaged: true, getVersion: () => '2.41.3' },
         dialog: { showMessageBox(...options) { dialogs.push(options.at(-1)); } },
         webContents: { getFocusedWebContents: () => ({ copy() { copied++; } }) },
     };
@@ -114,7 +114,7 @@ async function testMenu() {
     assert.equal(action.enabled, false);
     action.click(action);
     assert.equal(checked, 1);
-    autoUpdater.emit('update-not-available', { version: '2.40.1' });
+    autoUpdater.emit('update-not-available', { version: '2.41.3' });
     assert.equal(action.enabled, true);
     assert.equal(dialogs[0].message, '已是最新版本');
     assert.equal(dialogs[0].buttons[0], '确定');
@@ -210,7 +210,7 @@ function testSSHErrors() {
 }
 
 async function testSSHUpgrade() {
-    const expectedVersion = '2.40.1';
+    const expectedVersion = '2.41.3';
     const olderServer = { version: '2.39.0', pid: 123 };
     class RemoteError extends Error {
         constructor(code, message, details) {
@@ -245,6 +245,9 @@ async function testSSHUpgrade() {
         './transport': { routeSessionThroughSsh: async () => {} },
         './types': { RemoteError, sanitizeRemoteText: (text, max) => text.slice(0, max) },
         './sshConnection': { SshConnection },
+        './hostQuestions': { HostQuestions: class {} },
+        './sshRecentHosts': { RecentSshHosts: class {} },
+        './connectionInputs': { ConnectionInputs: class {} },
     });
     const { describeRemoteError } = load('remote/sshArgs', { path, './sshDestination': {}, './types': {} });
     assert.equal(describeRemoteError('SERVER_TOO_OLD', 'yes'), '远程服务器版本过旧。请重新连接以重启并更新服务器。');
@@ -253,6 +256,20 @@ async function testSSHUpgrade() {
         trackDisposal() {}, onConnected(entry, session) { entry.session = session; },
     });
     const makeEntry = () => ({ hostId: 'host-1', label: 'devbox', statusListeners: [] });
+    const waking = new RemoteManager({});
+    const drops = [];
+    waking.onDisconnected = (host, conn, error) => drops.push({ host, conn, error });
+    for (const responsive of [true, false]) {
+        waking.hosts.set(responsive, { ...makeEntry(), session: {}, connection: { isResponsive: async () => responsive } });
+    }
+    waking.onResume();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(drops.length, 1);
+    assert.equal(drops[0].host, waking.hosts.get(false));
+    assert.equal(drops[0].conn, drops[0].host.connection);
+    assert.equal(drops[0].error.code, 'CONNECTION_CLOSED');
+    assert.equal(drops[0].error.retryable, true);
+    assert.equal(drops[0].error.message, '此电脑唤醒后，devbox 未响应。');
     // Automatic attach skips old servers. An explicit connection replaces once.
     await assert.rejects(manager.connectOnce(makeEntry(), true), err => {
         assert.equal(err.code, 'SERVER_TOO_OLD');
@@ -273,7 +290,7 @@ async function testSSHUpgrade() {
     connections.length = 0;
     stillOld = true;
     await assert.rejects(manager.connectOnce(makeEntry(), false), {
-        code: 'SERVER_TOO_OLD', message: 'devbox 仍在运行旧版 Antigravity 服务器（2.39.0），预期版本为 2.40.1。',
+        code: 'SERVER_TOO_OLD', message: 'devbox 仍在运行旧版 Antigravity 服务器（2.39.0），预期版本为 2.41.3。',
         explainsItself: true,
     });
     assert.equal(connections.length, 2);
