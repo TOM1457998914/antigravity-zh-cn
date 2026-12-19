@@ -1,4 +1,4 @@
-"""Literal anchors. Counts are part of the reviewed 2.41.3 patch contract."""
+"""Literal anchors. Counts are part of the reviewed 2.42.0 patch contract."""
 
 STRUCTURAL = {
     'customScheme': [
@@ -418,3 +418,12 @@ TRANSLATIONS['remote/remoteManager'] += once((
                         ['Save it as UTF-8 without a byte-order mark.', '请将文件保存为无字节顺序标记的 UTF-8 编码。'],
                     ]).get(problem.fix) ?? problem.fix),""",
 ))
+
+TRANSLATIONS['webviewBrowser'] = once(
+    ("buttons: ['Allow', 'Block'],\n                defaultId: 1,\n                cancelId: 1,",
+     "buttons: ['允许', '阻止'],\n                defaultId: 1,\n                cancelId: 1,"),
+    ("title: 'Clipboard access'", "title: '访问剪贴板'"),
+    ('message: `${origin} wants to read your clipboard.`', 'message: `${origin} 想读取你的剪贴板。`'),
+    ("detail: 'Only allow clipboard access if you expect this site to paste text or data.'",
+     "detail: '仅当你希望此网站粘贴文本或数据时，才允许它访问剪贴板。'"),
+)

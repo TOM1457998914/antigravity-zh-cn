@@ -16,7 +16,7 @@ from conftest import make_archive
 
 
 def test_no_duplicate_dict_keys_in_patch_rules():
-    assert len(RULES) == 292
+    assert len(RULES) == 296
     assert len({(rule.path, rule.old) for rule in RULES}) == len(RULES)
     tree = ast.parse(Path(patch_rules.__file__).read_bytes())
     for node in ast.walk(tree):
@@ -39,6 +39,7 @@ def test_ssh_rules_registered():
 @pytest.mark.parametrize(('file', 'before', 'after'), (
     ('remote/remoteManager.js', "`${entry.label} didn't answer after this computer woke up.`",
      '`此电脑唤醒后，${entry.label} 未响应。`'),
+    ('webviewBrowser.js', "title: 'Clipboard access'", "title: '访问剪贴板'"),
     ('cablev2.js', "title: 'Passkeys'", "title: '通行密钥'"),
     ('qrEncoder.js', 'aria-label="Passkey QR code"', 'aria-label="通行密钥二维码"'),
 ))
@@ -94,7 +95,7 @@ def test_real_archive_round_trip_and_unchanged_sidecar(real_archive, factory_and
 
 
 @pytest.mark.parametrize('case', ['menu', 'tray', 'ssh', 'sshErrors', 'sshUpgrade', 'contextMenu',
-                                  'preload', 'html', 'title', 'sshFallbacks', 'passkeys'])
+                                  'preload', 'html', 'title', 'sshFallbacks', 'passkeys', 'clipboard'])
 def test_v8_mock_control_flow(request, case):
     if case == 'preload':
         source = {PRELOAD_PATH: compile_preload()}
@@ -131,10 +132,10 @@ def test_machine_values_and_indices(factory_and_changes):
     compare('dist/computer/desktopTrayController.js', r"TRAY_LABEL_MAX = 40|TRAY_STOP_ALL_ID = 'computer-stop-all'")
 
 
-@pytest.mark.parametrize('version', ['2.38.0', '2.39.0', '2.40.0', '2.40.1', '2.41.3'])
+@pytest.mark.parametrize('version', ['2.38.0', '2.39.0', '2.40.0', '2.40.1', '2.41.3', '2.42.0'])
 def test_version_and_digest_fail_closed(version):
     archive = make_archive({'package.json': json.dumps({'version': version}).encode()})
-    with pytest.raises(PatchMismatchError, match='pinned factory' if version == '2.41.3' else 'Expected version'):
+    with pytest.raises(PatchMismatchError, match='pinned factory' if version == '2.42.0' else 'Expected version'):
         make_replacements(archive)
 
 

@@ -249,7 +249,7 @@ function mixedSlotValue(element, value, node, dictionary) {
     const download = id === 'permission-download-details';
     if (element.closest('dd')) return value;
     if (!download) {
-        if (element.closest('[data-testid="computer-confirmation-crop"]')) return value;
+        if (element.closest('img,canvas,video,[data-testid="computer-confirmation-crop"]')) return value;
         if (element.closest('button,[role="button"]')) return;
         // The crop's attributes, application names and free-form notes are data.
         if (!node) return value;
@@ -316,10 +316,12 @@ const fixedAttributeLabels = new Map(Object.entries({
 
 const commentContent = '[data-testid="commentable-content"]';
 const voiceSettingsName = '[data-testid="voice-settings-name"]';
-const nameInput = '[data-testid="new-sidecar-name"]';
+const nameInput = '[data-testid="new-sidecar-name"],[data-testid="custom-mcp-server-name"],[data-testid="user-mcp-server-name"]';
 const projectName = '[data-project-name]';
 const projectSettingsAction = '[data-testid="project-selector-item-settings"]';
 const splitRenderSlots = [
+    { scope: '[data-testid="settings-nav-item-Import"]', text: 'Import', translation: '导入', messageId: '4728483936045511133' },
+    { scope: '.settings-modal-container', labelTag: 'h2', text: 'Import', translation: '导入', messageId: '8454658528981788667' },
     // 2.39.0 fixed labels rendered beside icon/keycap components; exact test IDs
     // keep these one-node translations away from dynamic names and values.
     { scope: '[data-testid="markdown-table-copy-markdown"]', text: 'Copy as Markdown', translation: '复制为 Markdown' },
@@ -348,8 +350,8 @@ const splitRenderSlots = [
 function splitRenderSlot(node) {
     const parent = node.parentElement;
     if (node.nodeType === 3) {
-        for (const { scope, text, translation } of splitRenderSlots) {
-            if (text && node.data === text && parent?.closest(scope)) return translation;
+        for (const { scope, labelTag, text, translation } of splitRenderSlots) {
+            if (text && node.data === text && (!labelTag || labelTag === parent.localName) && parent?.closest(scope)) return translation;
         }
     }
     for (const { scope, tag, middle, head, tail } of splitRenderSlots) {
@@ -478,6 +480,7 @@ const richMessages = [
     ['A personal skill named |{}| already exists. Replace it with the selected folder?', '已存在名为“|{}|”的个人技能。要用所选文件夹替换它吗？'],
     ['Weekly| on |{}| around |{}', '每周||day|大约 |time'],
     ['Daily| around |{}', '每天|大约 |time'],
+    ['Allow, ask, or block websites the agent can visit in the browser or read directly (same list as Permissions). Browser subagent requires |Google Chrome|.', '对于智能体能在浏览器中访问或直接读取的网站，可选择允许、询问或阻止（与“权限”共用同一列表）。浏览器子智能体需要 |Google Chrome|。'],
     ['Weekdays| around |{}', '工作日|大约 |time'],
     ['Card |{}| of |{}', '卡片 |{}|，共 |{}'],
     ['Terms and Privacy: |Google Antigravity Terms of Service| and |Google Privacy Policy|.', '条款和隐私：|Google Antigravity 服务条款|和|Google 隐私政策|。'],
@@ -781,8 +784,12 @@ function shortProductText(element, value) {
     if (value === 'Repo default' && element.closest('[data-testid="branch-pill-trigger"]')) return '仓库默认分支';
     if (mediaLabels.has(value) && element.localName === 'button' &&
         element.closest('[data-testid="media-viewport-toolbar"]')) return mediaLabels.get(value);
+    // 2.42 nests the label and help icon beside a controlled input.
+    if (value === 'Name' && element.localName === 'label' && element.getAttribute('for') &&
+        Array.from(element.parentElement?.parentElement?.querySelectorAll('[data-testid="custom-mcp-server-name"]') ?? [])
+            .some(input => input.localName === 'input' && input.getAttribute('id') === element.getAttribute('for'))) return '名称';
     if (value === 'Name' && element.localName === 'label' &&
-        element.parentElement?.querySelectorAll('[data-testid="coordinator-settings-name"],[data-testid="coordinator-name-input"],[data-testid="user-mcp-server-name"],[data-testid="new-sidecar-name"]').length) return '名称';
+        element.parentElement?.querySelectorAll('[data-testid="coordinator-settings-name"],[data-testid="coordinator-name-input"],[data-testid="user-mcp-server-name"],[data-testid="custom-mcp-server-name"],[data-testid="new-sidecar-name"]').length) return '名称';
     if (value === 'Type' && element.getAttribute('id') === 'cred-kind-label') return '类型';
     if ((value === 'Status' || value === 'Type') && element.localName === 'span' &&
         element.closest('.text-muted-foreground') === element && element.closest('[data-testid="plugin-sidecar-modal"]')) {
@@ -1310,6 +1317,7 @@ function translator(dictionary, templates, translateConversationCount) {
 function createDomEngine(win, dictionary, templates, executeInMainWorld) {
     const doc = win.document;
     const translate = translator(dictionary, templates.filter(rule => !rule.scope));
+    const translateControl = translator({}, templates.filter(rule => rule.scope === 'control-label'));
     const translateSubagent = translator({}, templates.filter(rule => rule.scope === 'subagent-placeholder'));
     const translateFixed = translator(dictionary, []);
     const translateDanger = translator({}, templates.filter(rule => rule.scope === 'project-danger'), translate);
@@ -1532,6 +1540,18 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
         }
         if (value === null) return;
         const testId = element.getAttribute('data-testid') ?? '';
+        if (key === 'aria-label') {
+            if (testId === 'chat-automation-card-enable' || testId === 'cloud-trigger-enable-toggle' ||
+                testId.startsWith('rc-unpair-') || element.closest('[data-testid="plugin-updates-row"],[data-testid="bundle-detail"]')) {
+                const label = translateControl(value);
+                if (label !== value) return label;
+            }
+            if (testId.startsWith('rc-') || element.closest('[data-testid="rc-pairing-modal"],[data-testid="rc-status-popover"]')) {
+                if (['Pair a new device', 'Remote Control settings', 'One-time Remote Control pairing link',
+                    '10-digit pairing code', 'Generate new code', 'New code', 'Remote device connected',
+                    'Remote devices connected'].includes(value)) return translateFixed(value);
+            }
+        }
         if (key === 'title' && testId === 'queued-messages-status') return queuedStatus(value);
         if (key === 'title' && testId === 'branch-pill-trigger') {
             return value.replace(/ · No commits yet$/, ' · 暂无提交');
@@ -1829,6 +1849,9 @@ function createDomEngine(win, dictionary, templates, executeInMainWorld) {
         }
         if (previous) delete last[key];
         if (value === null || !element.isConnected || element.ownerDocument !== doc || inFileBreadcrumb(element)) return;
+        if (element.closest('[data-testid="computer-confirmation-card"]') &&
+            element.closest('dd,img,canvas,video,[data-testid="computer-confirmation-agent"]') &&
+            !element.closest('[data-testid="computer-confirmation-crop"]')) return;
         const product = inProductSlot(element);
         const traversable = canTraverse(element);
         const blocked = isPermissionTarget(element) || isProjectName(element, value) ||

@@ -60,7 +60,7 @@ async function testMenu() {
     autoUpdater.quitAndInstall = (...args) => { assert.deepEqual(args, [false, true]); installed++; };
     const electron = {
         Menu, MenuItem,
-        app: { isPackaged: true, getVersion: () => '2.41.3' },
+        app: { isPackaged: true, getVersion: () => '2.42.0' },
         dialog: { showMessageBox(...options) { dialogs.push(options.at(-1)); } },
         webContents: { getFocusedWebContents: () => ({ copy() { copied++; } }) },
     };
@@ -114,7 +114,7 @@ async function testMenu() {
     assert.equal(action.enabled, false);
     action.click(action);
     assert.equal(checked, 1);
-    autoUpdater.emit('update-not-available', { version: '2.41.3' });
+    autoUpdater.emit('update-not-available', { version: '2.42.0' });
     assert.equal(action.enabled, true);
     assert.equal(dialogs[0].message, '已是最新版本');
     assert.equal(dialogs[0].buttons[0], '确定');
@@ -210,7 +210,7 @@ function testSSHErrors() {
 }
 
 async function testSSHUpgrade() {
-    const expectedVersion = '2.41.3';
+    const expectedVersion = '2.42.0';
     const olderServer = { version: '2.39.0', pid: 123 };
     class RemoteError extends Error {
         constructor(code, message, details) {
@@ -290,7 +290,7 @@ async function testSSHUpgrade() {
     connections.length = 0;
     stillOld = true;
     await assert.rejects(manager.connectOnce(makeEntry(), false), {
-        code: 'SERVER_TOO_OLD', message: 'devbox 仍在运行旧版 Antigravity 服务器（2.39.0），预期版本为 2.41.3。',
+        code: 'SERVER_TOO_OLD', message: 'devbox 仍在运行旧版 Antigravity 服务器（2.39.0），预期版本为 2.42.0。',
         explainsItself: true,
     });
     assert.equal(connections.length, 2);
@@ -507,6 +507,27 @@ function testPasskeys() {
     assert.equal(options.webPreferences.sandbox, true);
 }
 
-const checks = { menu: testMenu, tray: testTray, ssh: testSSH, sshErrors: testSSHErrors, sshUpgrade: testSSHUpgrade, contextMenu: testContextMenu,
+async function testClipboard() {
+    const source = input.sources['dist/webviewBrowser.js'];
+    const block = source.match(/const promptOptions = \{[^}]*title: '访问剪贴板',[\s\S]*?pendingClipboardPromptWindows.delete\(parent\);\s*\}/);
+    assert.ok(block);
+    const prompt = vm.runInNewContext('(async () => {' + block[0] + '})', {
+        origin: 'https://example.invalid', parent: {}, pendingClipboardPromptWindows: new Set(),
+        electron_1: { dialog: { showMessageBox(_, options) {
+            assert.deepEqual([...options.buttons], ['允许', '阻止']);
+            assert.equal(options.defaultId, 1);
+            assert.equal(options.cancelId, 1);
+            assert.equal(options.message, 'https://example.invalid 想读取你的剪贴板。');
+            assert.equal(options.detail, '仅当你希望此网站粘贴文本或数据时，才允许它访问剪贴板。');
+            return { response };
+        } } },
+    });
+    let response = 0;
+    assert.equal(await prompt(), true);
+    response = 1;
+    assert.equal(await prompt(), false);
+}
+
+const checks = { clipboard: testClipboard, menu: testMenu, tray: testTray, ssh: testSSH, sshErrors: testSSHErrors, sshUpgrade: testSSHUpgrade, contextMenu: testContextMenu,
     preload: testPreload, html: testHTML, title: testTitle, sshFallbacks: testSSHFallbacks, passkeys: testPasskeys };
 Promise.resolve(checks[input.scenario]()).catch(error => { console.error(error); process.exitCode = 1; });

@@ -67,7 +67,7 @@ def test_dictionary_static_quality():
         formats = rule.get('captures', {})
         if formats:
             assert re.search(r'[\u4e00-\u9fff]', rule['expected']), rule
-        assert rule.get('scope') in (None, 'project-danger', 'mcp-config', 'artifact-download',
+        assert rule.get('scope') in (None, 'control-label', 'project-danger', 'mcp-config', 'artifact-download',
                                      'mcp-app-pane', 'running-row', 'automation-model', 'experimental', 'cron',
                                      'live-announcer', 'computer-task', 'automation-description', 'subagent-placeholder')
         for group, fmt in formats.items():
@@ -155,18 +155,18 @@ def test_corpus_filter(value):
 def test_rejects_non_factory_zip(tmp_path):
     bogus = tmp_path / 'language_server.exe'
     bogus.write_bytes(b'PK\x03\x04')
-    with pytest.raises(ValueError, match='pinned Antigravity 2.41.3'):
+    with pytest.raises(ValueError, match='pinned Antigravity 2.42.0'):
         extract_corpus(bogus)
 
 
 def test_factory_corpus_coverage(capsys):
     if not DEFAULT_LS_EXE.is_file():
-        pytest.skip('2.41.3 local language_server.exe unavailable')
+        pytest.skip('2.42.0 local language_server.exe unavailable')
     assert main(['audit-dict', '--ls-exe', str(DEFAULT_LS_EXE)]) == 0
     result = json.loads(capsys.readouterr().out)
     assert result == audit(DEFAULT_LS_EXE)
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    assert result['version'] == '2.41.3'
+    assert result['version'] == '2.42.0'
     assert not any(map(is_css_text, extract_corpus(DEFAULT_LS_EXE)))
     added_templates = {
         'Show {0} More', 'Version {0}', '{0} (Default)', 'Project: {0}', 'Unfold lines {0}-{1}',
@@ -178,18 +178,25 @@ def test_factory_corpus_coverage(capsys):
     assert added_templates <= {rule['source'] for rule in templates}
     assert added_templates.isdisjoint(result['top_unmatched_display'])
     official = result['official_i18n']
+    assert official['unsupported_icu'] == 0
     assert official['unsupported_plural_ids'] == []
-    assert official['plural_branches'] == 239
-    assert official['total_messages'] == 6957
-    assert official['official_translated'] >= 6000
+    assert official['official_same_as_en'] == 245
+    assert official['baseline_fallback']['total'] == 209
+    assert official['context_only']['total'] == 28
+    assert official['english_fallback']['matched'] >= 5800
+    assert result['matcher_replay']['failures'] == []
+    assert official['plural_branches'] == 333
+    assert official['total_messages'] == 7311
+    assert official['official_translated'] == 7066
     assert official['official_translated'] + official['official_same_as_en'] == official['total_messages']
     priority = official['priority_fallback']
-    assert priority['total'] == official['same_as_en_priority_review'] == 410
+    assert priority['total'] == official['same_as_en_priority_review'] == 181
     assert priority['matched'] + len(official['priority_unmatched']) == priority['total']
     assert priority['percent'] >= 90
+    assert official['priority_unmatched'] == []
     assert official['priority_groups']['split']['percent'] == 100
     # Literal extraction is tracked separately from chrome.i18n.
-    assert result['display_candidates']['unique'] == 371
+    assert result['display_candidates']['unique'] == 396
     assert result['display_candidates']['percent'] >= 96
     assert result['display_frequency_ge_2']['percent'] >= 98
     assert result['backend_display_candidates']['unique'] >= 50
@@ -263,7 +270,7 @@ def test_enumerations_do_not_pass_english_labels_through(source, examples):
         assert re.search(r'[\u4e00-\u9fff]', result)
 
 
-# The 2.41.3 catalog's English description keys, as SHA-256 prefixes.
+# The 2.42.0 catalog's English description keys, as SHA-256 prefixes.
 # Keep offline coverage independent of local manifests and private paths.
 CATALOG_KEYS = {
     'official': '''
@@ -329,8 +336,11 @@ def test_local_builtin_descriptions_are_covered():
     check_catalog_snapshot('builtin', exact, 19)
     if not base.is_dir():
         return
+    from antigravity_zh_cn.main_patches import MENU_DESCRIPTION_HASHES
+
     skills = list(base.glob('skills/*/SKILL.md'))
-    assert len(skills) >= 17
+    assert len(skills) == 20
+    names = set()
     for skill in skills:
         header = skill.read_text(encoding='utf-8').split('---', 2)[1]
         description = re.search(r'^description: (.*)\n((?: +[^\n]*\n)*)', header, re.MULTILINE)
@@ -339,6 +349,10 @@ def test_local_builtin_descriptions_are_covered():
         source = (' '.join(line.strip() for line in description[2].splitlines())
                   if description[1] == '>-' else description[1])
         assert re.search(r'[\u4e00-\u9fff]', exact[source]), skill
+        name = re.search(r'^name: (.+)$', header, re.MULTILINE)[1]
+        names.add(name)
+        assert MENU_DESCRIPTION_HASHES[name] == hashlib.sha256(source.encode()).hexdigest()[:16]
+    assert len(names) == 18
     plugins = list(base.glob('plugins/*/plugin.json'))
     assert plugins
     for plugin in plugins:
@@ -453,6 +467,12 @@ def test_official_coverage_by_id_and_branch():
 
 def test_scoped_chinese_goldens_and_all_branch_replay():
     samples = [
+        {'source': 'Unpair {0} ({1})', 'scope': 'control-label',
+         'sample': 'Unpair Settings (desk-7)', 'expected': '取消与 Settings（desk-7）的配对'},
+        {'source': 'Imported {0} cookie from Chrome {1}.',
+         'sample': 'Imported 1 cookie from Chrome Work.', 'expected': '已导入 1 个来自 Chrome 个人资料“Work”的 Cookie。'},
+        {'source': "Updated {0} site; couldn't import {1}.",
+         'sample': "Updated 2 sites; couldn't import example.org.", 'expected': '已更新 2 个网站，无法导入 example.org 的 Cookie。'},
         {'source': '{0}, always on.', 'scope': 'automation-description',
          'sample': 'Archive nightly, always on.', 'expected': 'Archive nightly，始终运行。'},
         {'source': 'Message {0}', 'scope': 'subagent-placeholder',

@@ -96,10 +96,10 @@ def test_restore_rejects_unknown_archives_and_recovers_missing_clone(sandbox):
         assert archive.read_bytes() == unknown
     archive.unlink()
     assert ops.restore(app) == ops.digest(original)
-    archive.write_bytes(make_archive({'package.json': b'{"version":"2.41.3"}'}))
+    archive.write_bytes(make_archive({'package.json': b'{"version":"2.42.0"}'}))
     with pytest.raises(ops.InstallerError, match='supported localization build'):
         ops.restore(app)
-    assert ops.status(app).version == '2.41.3'
+    assert ops.status(app).version == '2.42.0'
 
 
 def test_unknown_localization_marker_does_not_authorize_upgrade_or_restore(sandbox):
@@ -202,7 +202,7 @@ def test_live_round_trip_cli_and_hash_gates(sandbox, monkeypatch, capsys, tmp_pa
     with pytest.raises(ops.InstallerError, match='Current live archive'):
         ops.restore(app, allow_live_install=True)
     assert archive.read_bytes() == tampered
-    archive.write_bytes(make_archive({'package.json': b'{"version":"2.41.3"}'}))
+    archive.write_bytes(make_archive({'package.json': b'{"version":"2.42.0"}'}))
     with pytest.raises(ops.InstallerError, match='supported localization build'):
         ops.restore(app, allow_live_install=True)
     archive.write_bytes(patched)
@@ -252,7 +252,7 @@ def test_upgrade_retains_old_backup_and_retries_idempotently(sandbox, monkeypatc
 @pytest.mark.parametrize('bad', [
     b'corrupt', make_archive({'package.json': b'{}'}),
     make_archive({'package.json': b'{"version":"../escape"}'}),
-    make_archive({'package.json': b'{"version":"2.41.3"}'}),
+    make_archive({'package.json': b'{"version":"2.42.0"}'}),
     make_archive({'package.json': b'{"version":"2.39.0"}', 'other': b'abc'})[:-1] + b'x',
 ])
 def test_upgrade_rejects_unidentifiable_same_version_or_damaged_backup(sandbox, bad):
@@ -451,10 +451,8 @@ def test_recovery_does_not_overwrite_new_arrival_or_changed_archive(sandbox, mon
     assert archive.read_bytes() == new
 
 
-def test_041_recognizes_040_release():
-    assert ops.PRIOR_BUILD_SHA256S == frozenset({
-        '01c91ebc37b4a7758cea9747f181fb1fcf0811fa2811603179586517382d97b8',
-    })
+def test_050_has_no_prior_builds():
+    assert ops.PRIOR_BUILD_SHA256S == frozenset()
 
 
 def test_upgrade_and_direct_restore_from_prior_build_reuse_factory_backup(sandbox, monkeypatch):

@@ -551,7 +551,7 @@ async function splitSlots() {
 const cases = { controls, isolation, hydration, slashCommands, mentionMenu, fileBreadcrumbs, marketplace, batchThreeTemplates,
     factoryDataSlots, factoryControls, coreCopy, coreTemplates, notifications,
     mixedSlots, nameSlots, splitSlots, phase5Settings, phase5QuotaAndDanger,
-    phase5Catalog, phase6Replay, phase6Slots, v239Delta, v240Delta, v241Delta, permissionLabels, confirmationData, csvAndNames,
+    phase5Catalog, phase6Replay, phase6Slots, v239Delta, v240Delta, v241Delta, v242Delta, permissionLabels, confirmationData, csvAndNames,
     approvalScope, budgetAndBilling, desktopCopy, automationAndBrowser, accessibleSlots, cacheResume,
     indexOrder, auditSplitNodes, auditAttributes, bilingualI18n, performance: performanceTest, templates: templateSamples };
 cases[process.argv[3]]().catch(error => { console.error(error); process.exitCode = 1; });
@@ -1598,6 +1598,53 @@ async function bilingualI18n() {
         for (const verify of attrs) verify();
         dispose();
     }
+}
+
+async function v242Delta() {
+    const { win, element: el, id, data, add, check } = slotFixture();
+    const field = el('div');
+    add('label', 'Name', '名称', { for: 'server' }, el('div', undefined, {}, field));
+    const input = el('input', undefined, { ...id('custom-mcp-server-name'), id: 'server', value: 'Open' }, field);
+    input.value = 'Settings';
+    add('button', 'Import', '导入', id('settings-nav-item-Import'), el('div', undefined, id('settings-sidebar')));
+    add('h2', 'Import', '导入', {}, el('div', undefined, { class: 'settings-modal-container' }));
+    const label = (name, value, parent) => el('button', undefined, { ...id(name), 'aria-label': value }, parent);
+    const unpair = label('rc-unpair-7', 'Unpair Open (desk-7)');
+    const enable = label('chat-automation-card-enable', 'Enable Settings');
+    const update = label('update', 'Update Open', el('div', undefined, id('plugin-updates-row')));
+    data('span', 'Enable Settings', {});
+    data('span', 'Update Open', {});
+    data('span', 'Import', {});
+    const card = el('div', undefined, id('computer-confirmation-card'));
+    add('span', 'Confirm action in Settings', '在 Settings 中确认操作', {}, card);
+    add('span', 'Verifying action…', '正在验证操作…', {}, card);
+    add('div', 'Agent note: Create workspace', '智能体备注：Create workspace', id('computer-confirmation-agent'), card);
+    add('p', 'Action denied.', '已拒绝此操作。', id('computer-confirmation-message'), card);
+    const dl = el('dl', undefined, {}, card);
+    add('dt', 'Message', '消息', {}, dl);
+    data('dd', 'Updated Orion', { class: 'whitespace-pre-wrap' }, dl);
+    data('dd', 'Delete in Open', {}, dl);
+    const icon = el('img', undefined, { title: 'Open', alt: 'Settings', src: 'preview.png' }, card);
+    add('button', 'Allow', '允许', {}, card);
+    add('button', 'Deny', '拒绝', {}, card);
+    add('button', 'Pair a new device', '配对新设备', {});
+    add('span', 'Imported 3 cookies from Chrome Work and reloaded example.org.',
+        '已导入 3 个来自 Chrome 个人资料“Work”的 Cookie 并重新加载 example.org。', {});
+    add('span', 'Using computer · Open · Thinking (8s)…', '正在使用电脑 · Open · 思考中（8 秒）…', {});
+    add('span', 'Updated Orion. Paused to review changes.', '已更新 Orion。已暂停以供审核变更。', {});
+    add('span', '正在恢复…', '正在恢复…', {});
+    const dispose = installZhCnPreload(win);
+    await delay(30);
+    check();
+    assert.equal(input.value, 'Settings');
+    assert.equal(input.getAttribute('value'), 'Open');
+    assert.equal(icon.getAttribute('title'), 'Open');
+    assert.equal(icon.getAttribute('alt'), 'Settings');
+    assert.equal(icon.getAttribute('src'), 'preview.png');
+    assert.equal(unpair.getAttribute('aria-label'), '取消与 Open（desk-7）的配对');
+    assert.equal(enable.getAttribute('aria-label'), '启用 Settings');
+    assert.equal(update.getAttribute('aria-label'), '更新 Open');
+    dispose();
 }
 
 async function v241Delta() {

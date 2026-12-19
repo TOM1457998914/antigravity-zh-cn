@@ -83,7 +83,7 @@ def test_status_launcher_paths_under_cmd936(run_cmd936, sandbox, tmp_path, deliv
     assert f'本次操作目录：{clone}' in out
     status, _ = json.JSONDecoder().raw_decode(out[out.index('{'):])
     assert status['sha256'] == ops.digest(original)
-    assert status['version'] == '2.41.3'
+    assert status['version'] == '2.42.0'
 
 
 def test_build_launcher_under_cmd936(run_cmd936, real_archive, tmp_path):
@@ -94,7 +94,7 @@ def test_build_launcher_under_cmd936(run_cmd936, real_archive, tmp_path):
     shutil.copyfile(ROOT / BUILD, launcher)
     out = run_cmd936(launcher)
     result, _ = json.JSONDecoder().raw_decode(out[out.index('{'):])
-    candidate = folder / 'antigravity-2.41.3-zh-cn.asar'
+    candidate = folder / 'antigravity-2.42.0-zh-cn.asar'
     try:
         assert result == {'sha256': ops.digest(candidate.read_bytes())}
         assert result['sha256'] != ops.digest(real_archive.read_bytes())

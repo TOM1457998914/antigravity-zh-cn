@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "antigravity-zh-cn"
-version = "0.4.1"
-description = "Offline localization builder for Antigravity Desktop 2.41.3"
+version = "0.5.0"
+description = "Offline localization builder for Antigravity Desktop 2.42.0"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"

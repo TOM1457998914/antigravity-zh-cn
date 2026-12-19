@@ -19,10 +19,8 @@ from .asar import AsarError, extract_file_bytes, read_asar_index, rebuild_asar, 
 from .js_check import DEFAULT_APP_DIR, LOCAL_FACTORY, check_javascript
 from .main_patches import FACTORY_SHA256, PRELOAD_PATH, VERSION, PatchMismatchError, archive_version, make_replacements
 
-# Prior deterministic localization builds from the pinned 2.41.3 factory archive.
-PRIOR_BUILD_SHA256S = frozenset({
-    '01c91ebc37b4a7758cea9747f181fb1fcf0811fa2811603179586517382d97b8',  # 0.4.0 release (aaf26e3)
-})
+# Prior deterministic localization builds from the pinned 2.42.0 factory archive.
+PRIOR_BUILD_SHA256S = frozenset()
 PROCESS_NAMES = frozenset({'antigravity.exe', 'language_server.exe'})
 _RELEASE = r'[0-9]+\.[0-9]+\.[0-9]+'
 _RETAINED = re.compile(rf'app\.asar\.(?:bak\.{_RELEASE}|corrupt)\.[0-9a-f]{{12}}(?:\.[0-9]+)?')

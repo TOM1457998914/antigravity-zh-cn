@@ -1,4 +1,4 @@
-"""Read and audit the pinned 2.41.3 Hub corpus without executing or exporting JS."""
+"""Read and audit the pinned 2.42.0 Hub corpus without executing or exporting JS."""
 from collections import Counter, defaultdict
 from functools import lru_cache
 import hashlib
@@ -13,18 +13,18 @@ from tree_sitter import Parser, Query, QueryCursor
 
 from .js_check import DEFAULT_APP_DIR, _JS, find_runtime, run_node
 
-HUB_START, HUB_END = 207072609, 217198623
-LS_CONFIG_RANGE = (200189266, 200285876)
-LS_CONFIG_SHA256 = 'fe31595eaf668147b12ea38609c1641c52960e26213ad485b55eb402fa116a6e'
+HUB_START, HUB_END = 215832447, 229311064
+LS_CONFIG_RANGE = (208945746, 209043914)
+LS_CONFIG_SHA256 = '355907e5809d2064c1bda6a2a559dcfdae2eaf5558ab29ea2fdc62b0a5021bab'
 # Version-pinned read-only locations for the Phase 4A Go string/length pairs.
 LS_ERROR_STRINGS = {
-    78056137: 'You have exhausted your quota on this model.',
-    78131453: 'Your AI credits balance is too low to continue.',
-    78662508: 'Our servers are experiencing high traffic right now, please try again in a minute.',
-    78531207: 'There was a network issue connecting to the server, please try again.',
-    78734183: "Your organization is out of prepaid AI credits. Contact your administrator to add more credits.",
+    82299590: 'You have exhausted your quota on this model.',
+    82378159: 'Your AI credits balance is too low to continue.',
+    82936583: 'Our servers are experiencing high traffic right now, please try again in a minute.',
+    82799045: 'There was a network issue connecting to the server, please try again.',
+    83012214: "Your organization is out of prepaid AI credits. Contact your administrator to add more credits.",
 }
-HUB_SHA256 = 'baa80e961154b489960ea28cfab1e57aad3eb6f3da2a7714efa12936e7854cd6'
+HUB_SHA256 = 'b6f1d9615de1303f1d152b8a13c145d6611c61f8ebaf7800ef4c9c0df53d04e4'
 DEFAULT_LS_EXE = DEFAULT_APP_DIR / 'resources/bin/language_server.exe'
 DICT_DIR = Path(__file__).with_name('dicts')
 UI_FIELDS = frozenset('aria-label children title label description placeholder tooltip subtitle message heading text unnamed buttonText emptyMessage emptyText alt hint data-tooltip'.split())
@@ -191,7 +191,7 @@ def _extract(path: Path, size: int, mtime_ns: int):
         handle.seek(HUB_START)
         blob = handle.read(HUB_END - HUB_START)
     if hashlib.sha256(blob).hexdigest() != HUB_SHA256:
-        raise ValueError('Hub ZIP does not match the pinned Antigravity 2.41.3 payload')
+        raise ValueError('Hub ZIP does not match the pinned Antigravity 2.42.0 payload')
     with ZipFile(BytesIO(blob)) as archive:
         messages = _read_messages(archive)
         html = _HtmlUI()
@@ -349,6 +349,15 @@ _OUTSIDE_PRIORITY_BASELINE = frozenset('''
     8734641294352948453 8776404282933753575 8786440753501393162 8921175874201095844 89740316244110418
     9055457228593416770 9179435522905831998 979333595904460552 984295646691838518 987817881130274839
 '''.split())
+# 2.42.0 keycaps, brand/protocol names and opaque slot combinations.
+_CONTEXT_ONLY = frozenset('''
+    1040379126566760046 1469555730932366167 1474309510546417362 1512413005271798432 2179472570233048987
+    2225781481450505882 2368727351352380314 2390799116328359035 2426345017072156072 2969638700603913581
+    3725721244596671476 373784612147030733 3986196995824589298 4242719783104552316 4282940852985394208
+    445418605797687212 4934730828361031648 5018342129967992628 509331580362276914 6002072831052360801
+    6740152623305411784 7057641715155280875 7875873623071324437 7878769154295307652 8180509404751312249
+    8238718819382568143 872111303408979425 902130711502372928
+'''.split())
 _REVIEW_ATTRIBUTES = frozenset('''
     1024856119871541182 130350162965418562 1821234273201890605 2168145359142833715 373784612147030733
     3837374997212925921 4017027107572436279 4622801467395316426 4954995526837242520 5245060194236092715
@@ -417,7 +426,7 @@ def _message_probes(text):
 
 def _official_stats(en, zh, templates, routes):
     same = {key for key in en if en[key] == zh[key]}
-    priority = same - _OUTSIDE_PRIORITY_BASELINE
+    priority = same - _OUTSIDE_PRIORITY_BASELINE - _CONTEXT_ONLY
     sources = {rule['source'] for rule in templates}
     matched = {}
     unsupported = []
@@ -442,11 +451,13 @@ def _official_stats(en, zh, templates, routes):
                 'by_rule': dict(hits)}
 
     dynamic = {key for key in priority if _SLOT.search(en[key]) or _PLURAL_MARKER.search(en[key])}
-    return {'unsupported_plural_ids': sorted(unsupported), 'plural_branches': branch_count,
+    return {'unsupported_icu': len(unsupported), 'unsupported_plural_ids': sorted(unsupported), 'plural_branches': branch_count,
             'total_messages': len(en), 'official_translated': len(en) - len(same),
             'official_same_as_en': len(same), 'same_as_en_priority_review': len(priority),
             'basis': 'Message IDs, all ICU branches, representative slots or template sources. DOM scopes not verified.',
             'same_as_en_fallback': coverage(same), 'english_fallback': coverage(en),
+            'baseline_fallback': coverage(same - _OUTSIDE_PRIORITY_BASELINE),
+            'context_only': coverage(same & _CONTEXT_ONLY),
             'priority_fallback': coverage(priority),
             'priority_groups': {'display': coverage(priority - dynamic), 'dynamic': coverage(dynamic),
                                 'split': coverage({key for key in priority if '$START_' in en[key]}),
@@ -484,6 +495,11 @@ function route([parts, siblings]) {
     if (general(value) !== value) return Object.hasOwn(bundled.exact, value) ? 'exact' : 'matcher';
 }
 for (const [key, branches] of Object.entries(probes[2])) {
+    const scoped = splitRenderSlots.find(rule => rule.messageId === key);
+    if (scoped && branches.length === 1 && branches[0][0].join('') === scoped.text && scoped.translation !== scoped.text) {
+        hits[key] = 'scoped_literal';
+        continue;
+    }
     const kinds = branches.map(route);
     if (kinds.length && kinds.every(Boolean)) hits[key] = kinds[0];
 }

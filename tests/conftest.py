@@ -39,7 +39,7 @@ def sandbox(tmp_path, monkeypatch):
     archive = installer.default_source(app)
     archive.parent.mkdir(parents=True)
     contents = {
-        'package.json': json.dumps({'version': '2.41.3'}).encode(),
+        'package.json': json.dumps({'version': '2.42.0'}).encode(),
         'dist/test.js': b'exports.x = "Hello";',
         'external/test.js': b'globalThis.stub = 1;',
     }

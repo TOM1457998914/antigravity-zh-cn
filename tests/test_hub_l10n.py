@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 
@@ -5,10 +6,10 @@ import pytest
 
 from antigravity_zh_cn.hub_corpus import DICT_DIR, load_dictionaries
 from antigravity_zh_cn.js_check import find_runtime, run_node
-from antigravity_zh_cn.main_patches import PRELOAD_PATH, compile_preload, make_replacements
+from antigravity_zh_cn.main_patches import MENU_DESCRIPTION_HASHES, PRELOAD_PATH, compile_preload, make_replacements
 
 
-# 2.41.3 command inventory, including the two conditional frontend entries.
+# 2.42.0 command inventory, including the two conditional frontend entries.
 SLASH_COMMANDS = (
     ('goal', 'Run until the specified goal is completely finished.',
      '持续执行，直到指定目标全部完成。'),
@@ -32,10 +33,6 @@ SLASH_COMMANDS = (
      '回顾近期的成功经验或纠正意见，提炼可复用的技能或规则。'),
     ('boost', 'Invoke the Boost multi-agent orchestrator for complex tasks.',
      '调用 Boost 多智能体协调器处理复杂任务。'),
-    ('deepagent', 'Experimental. Invoke the deep agent to plan, build, verify complex coding tasks.',
-     '实验性功能。调用深度智能体规划、构建并验证复杂的编程任务。'),
-    ('review-agent', 'Experimental. Invoke the review agent to audit code changes, surface bugs, and verify correctness.',
-     '实验性功能。调用审查智能体检查代码变更、发现缺陷并验证正确性。'),
     ('feedback', 'Send feedback or report a problem.',
      '发送反馈或报告问题。'),
     ('btw', 'Ask a quick question without interrupting the main conversation.',
@@ -43,10 +40,26 @@ SLASH_COMMANDS = (
 )
 
 
+def test_v242_fixed_copy():
+    exact, _ = load_dictionaries()
+    for source, expected in {
+        'Review hooks before enabling': '启用前审核钩子',
+        'Creating worktree': '正在创建工作树',
+        'Permissions & domains': '权限和域名',
+        'Create workspace': '创建工作区', 'Recents': '最近使用', 'Updating...': '正在更新…',
+        'Remote Control settings': '远程控制设置',
+    }.items():
+        assert exact[source] == expected
+    assert {'Import', 'Gerrit', 'Tab ↹', 'Bearer', 'OAuth', 'MCP'}.isdisjoint(exact)
+
+
 def test_slash_command_dictionary():
     exact, _ = load_dictionaries()
-    assert len({name for name, _, _ in SLASH_COMMANDS}) == 15
+    assert len({name for name, _, _ in SLASH_COMMANDS}) == 13
+    assert len(MENU_DESCRIPTION_HASHES) == 13 + 18
+    assert {'deepagent', 'review-agent'}.isdisjoint(MENU_DESCRIPTION_HASHES)
     for name, source, expected in SLASH_COMMANDS:
+        assert MENU_DESCRIPTION_HASHES[name] == hashlib.sha256(source.encode()).hexdigest()[:16]
         assert exact.get(source) == expected, name
 
 
@@ -94,7 +107,7 @@ def compiled_preload(tmp_path_factory):
     'slashCommands', 'mentionMenu', 'fileBreadcrumbs', 'marketplace', 'batchThreeTemplates',
     'factoryDataSlots', 'factoryControls', 'coreCopy', 'coreTemplates', 'notifications',
     'controls', 'isolation', 'hydration', 'mixedSlots', 'nameSlots', 'splitSlots', 'phase5Settings',
-    'phase5QuotaAndDanger', 'phase5Catalog', 'phase6Replay', 'phase6Slots', 'v239Delta', 'v240Delta', 'v241Delta',
+    'phase5QuotaAndDanger', 'phase5Catalog', 'phase6Replay', 'phase6Slots', 'v239Delta', 'v240Delta', 'v241Delta', 'v242Delta',
     'permissionLabels', 'confirmationData', 'csvAndNames', 'approvalScope', 'budgetAndBilling',
     'desktopCopy', 'automationAndBrowser', 'accessibleSlots', 'cacheResume', 'templates', 'indexOrder', 'performance',
     'auditSplitNodes', 'auditAttributes', 'bilingualI18n',

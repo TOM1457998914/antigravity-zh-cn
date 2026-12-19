@@ -1,6 +1,6 @@
 # Antigravity 简体中文本地化工具
 
-本工具 **0.4.0** 为 **Windows 版 Antigravity Desktop 2.41.3** 构建、校验、安装和还原简体中文补丁。构建会检查原厂 ASAR 的版本、SHA-256 和每个源码锚点的出现次数。任一检查未通过时，工具会停止操作。
+本工具 **0.5.0** 为 **Windows 版 Antigravity Desktop 2.42.0** 构建、校验、安装和还原简体中文补丁。构建会检查原厂 ASAR 的版本、SHA-256 和每个源码锚点的出现次数。任一检查未通过时，工具会停止操作。
 
 ## 快速开始
 
@@ -11,7 +11,7 @@
 3. 安装前完全退出 Antigravity，包括系统托盘程序和语言服务器。双击 `一键安装汉化.bat`，按 Enter 选择默认目录或指定副本，核对目录后输入 `YES`。
 4. 需要还原时，先退出应用，再双击 `一键还原英文.bat`。请保留 `resources\app.asar.bak` 和配套的 `app.asar.unpacked`，并先阅读下方的恢复条件。
 
-只想生成独立候选包时，可双击 `生成离线补丁包.bat`。脚本在项目目录生成 `antigravity-2.41.3-zh-cn.asar`。若文件已存在，请先另存或通过命令行选择其他输出名。
+只想生成独立候选包时，可双击 `生成离线补丁包.bat`。脚本在项目目录生成 `antigravity-2.42.0-zh-cn.asar`。若文件已存在，请先另存或通过命令行选择其他输出名。
 
 ## 命令行
 
@@ -24,7 +24,7 @@
 | `verify --asar 文件 [--unpacked-dir 目录]` | 校验结构、所有文件的 SHA-256 完整性和 JavaScript 语法。缺失 integrity 或摘要不匹配会返回非零退出码。 |
 | `audit-dict [--ls-exe 文件] [--phase4-report 文件]` | 只读提取固定版本 language_server.exe 中的 Hub 和后端展示字段。可传入包含 `missing_ui` 的 Phase 4A JSON 作为额外对照。 |
 | `apply [--app-dir 目录] [--interactive] [目录] [--allow-live-install]` | 校验原厂数据、备份并安装，发布后读回校验。 |
-| `restore [--app-dir 目录] [--interactive] [目录] [--allow-live-install] [--force-recovery]` | 从已验证的 2.41.3 原厂备份还原。主包缺失或损坏时可显式启用灾难恢复。 |
+| `restore [--app-dir 目录] [--interactive] [目录] [--allow-live-install] [--force-recovery]` | 从已验证的 2.42.0 原厂备份还原。主包缺失或损坏时可显式启用灾难恢复。 |
 
 `--app-dir` 指向包含 `resources` 的应用根目录。位置参数仅在 `--interactive` 模式下可用，与 `--app-dir` 二选一。交互模式未指定路径时会提示选择目录，查看状态无需确认。交互安装或还原需要输入大写 `YES`，确认后允许操作所选默认安装目录。非交互操作默认安装目录必须显式传入 `--allow-live-install`。两种方式都要通过进程和文件检查。进程检查按整机映像名匹配 `antigravity.exe` 和 `language_server.exe`，也会影响对副本的操作。
 
@@ -36,7 +36,7 @@
 $resources = Join-Path $env:LOCALAPPDATA 'Programs\Antigravity\resources'
 $source = Join-Path $resources 'app.asar'
 $sidecar = Join-Path $resources 'app.asar.unpacked'
-$output = Join-Path $PWD 'antigravity-2.41.3-zh-cn.asar'
+$output = Join-Path $PWD 'antigravity-2.42.0-zh-cn.asar'
 uv run antigravity-zh build --source-asar $source --unpacked-dir $sidecar --output $output
 if ($LASTEXITCODE -ne 0) { throw '构建失败' }
 uv run antigravity-zh verify --asar $output --unpacked-dir $sidecar
@@ -49,17 +49,17 @@ uv run antigravity-zh verify --asar $output --unpacked-dir $sidecar
 
 ## 翻译与测试边界
 
-2.41.3 兼容两种语言模式。关闭 `enable-i18n` 时，补丁对英文回退界面应用完整汉化词典，处理固定文案、ICU 单复数、分节点富文本和控件属性。启用官方 `zh-CN` 时，保留原厂中文，仅对识别出的漏译英文进行兜底。两种模式都保留文件路径、命令 ID、对话标题、模型名和思考正文。
+2.42.0 兼容两种语言模式。关闭 `enable-i18n` 时，补丁对英文回退界面应用完整汉化词典，处理固定文案、ICU 单复数、分节点富文本和控件属性。启用官方 `zh-CN` 时，保留原厂中文，仅对识别出的漏译英文进行兜底。两种模式都保留文件路径、命令 ID、对话标题、模型名和思考正文。
 
-Hub 页面翻译通过沙盒 Preload 仅在顶层 `localhost` 或 `127.0.0.1` 的 HTTP(S) 页面启用。斜杠菜单按原厂命令注册表翻译内置说明，保留可搜索、可插入的原始命令 ID 和匹配高亮。文件与目录面包屑可显示中文导航读屏标签，路径段及对应提示在初次渲染和重扫时均保留原文。
+Hub 页面翻译通过沙盒 Preload 仅在顶层 `localhost` 或 `127.0.0.1` 的 HTTP(S) 页面启用。斜杠菜单按原厂注册表核对 13 条命令和 18 个内置技能名称的说明，保留可搜索、可插入的原始命令 ID 和匹配高亮。文件与目录面包屑可显示中文导航读屏标签，路径段及对应提示在初次渲染和重扫时均保留原文。
 
-审计登记的 35 处数据槽按组件隔离，涵盖提及、侧边栏、文件树、预览、分支、SSH、MCP 和配置变量等位置。代码、终端、消息正文、CSV 网格及审批目标保留原文。桌面确认卡翻译固定标题、提示、字段标签和按钮。模型栏只处理已知状态后缀。日志保留原文，空态与已登记的隐藏行数标签可汉化。系统通知在 Preload 发送前翻译固定提示，保留命令、目标、问题及对话摘要。
+审计登记的 35 处数据槽按组件隔离，涵盖提及、侧边栏、文件树、预览、分支、SSH、MCP 和配置变量等位置。代码、终端、消息正文、CSV 网格及审批目标保留原文。桌面确认卡翻译固定标题、提示、字段标签和按钮，保留应用名称、预览、待发送正文和备注。剪贴板授权弹窗保留请求来源，默认和取消操作均为“阻止”。模型栏只处理已知状态后缀。日志保留原文，空态与已登记的隐藏行数标签可汉化。系统通知在 Preload 发送前翻译固定提示，保留命令、目标、问题及对话摘要。
 
 分节点文案只更新已识别的原有文本节点，保留键帽、数字、按钮和链接及其交互行为。读屏标签、图片说明及工具提示按登记的组件与属性翻译。动态框架中的模型名、文件名、分支名、智能体名、服务器名、插件名、快捷键、数值和路径保留原文。`alt` 仅覆盖九条原厂固定图片说明，上传者提供的说明和图片数据保留原样。没有独立标记的部分控件需要核对当前组件的渲染来源。组件结构或远端文案发生变化时，未能识别的属性会保留原文。
 
 `audit-dict` 分开列出静态显示键、模板来源、待核对的动态表达式和 V8 样本回放。`matcher_replay` 按模板声明的作用域回放，不模拟界面路由。若 V8 不可用，该项标为 `unavailable`。
 
-`official_i18n` 按消息 ID 对比原厂英文和 `zh-CN` 消息表。`total_messages` 为总数，`official_translated` 和 `official_same_as_en` 分别统计中英文内容不同和相同的条目。`english_fallback` 统计全部英文消息的兜底覆盖率，`same_as_en_fallback` 统计与英文相同的条目。`priority_fallback` 仅统计优先复核项，`priority_groups` 按固定文案、动态文案、分节点和属性列出覆盖情况，`priority_unmatched` 列出未命中项。这些统计不验证实际 DOM 作用域。
+`official_i18n` 按消息 ID 对比原厂英文和 `zh-CN` 消息表。`total_messages` 为总数，`official_translated` 和 `official_same_as_en` 分别统计中英文内容不同和相同的条目。`english_fallback` 统计全部英文消息的兜底覆盖率，`same_as_en_fallback` 统计与英文相同的条目。`priority_fallback` 仅统计优先复核项，`priority_groups` 按固定文案、动态文案、分节点和属性列出覆盖情况，`priority_unmatched` 列出未命中项。2.42.0 共 7,311 个消息 ID。baseline_fallback 沿用原审计的 209 项口径，priority_fallback 从中排除 `context_only` 记录的 28 项键帽、专名、协议和纯参数组合。限定位置的固定文案按消息 ID 和原文核对。这些统计不验证实际 DOM 作用域。
 
 市场建议仅在插件详情按钮和欢迎页建议卡上翻译，提交内容和关闭建议使用原厂值。Swarm 通过桌面端已有的 `plugin://` 代理加载。代理仅替换匹配本机看板地址和原厂 SHA-256 的 `index.html`、`app.js`、`hive.js` 和 `narrator_bootstrap.js` 中的指定字节，沿用原厂的来源隔离、认证和重定向处理。接口响应、用户内容和原厂磁盘文件均保持原样。后端将六种活动标签与用户工具摘要合并到共享 `activity` 字段，当前看板保留该字段的原文。
 
@@ -71,7 +71,7 @@ Hub 页面翻译通过沙盒 Preload 仅在顶层 `localhost` 或 `127.0.0.1` �
 - 安装采用同卷暂存和原子替换。发布后读回失败时，工具会在持锁期间检查进程、文件身份和内容。能确认本次发布且文件未被再次修改时，尝试恢复发布前的归档并复核摘要。即使回滚成功，安装也会报告失败。
 - 常规还原要求原厂备份及外置文件完整。当前主包须为本版原厂或受支持的汉化构建。仅含汉化标记的未知归档无法直接还原。较早构建的补丁可能需要使用对应的工具版本先还原。
 - 默认安装目录的主包缺失或主包损坏时，完全退出应用后可运行 `uv run antigravity-zh restore --interactive --force-recovery`。可读取的损坏件会另存为 `app.asar.corrupt.<摘要前12位>`。无读取权限时先恢复文件访问。此开关仍拒绝可识别的其他版本和完整的未知同版归档。普通副本缺失主包时可直接从已验证的备份恢复。
-- 官方更新可能覆盖汉化。若主包已是锁定的 2.41.3 原厂包，且外置文件通过校验，`apply` 会把版本可识别、内部完整性通过的其他版本备份另存为 `app.asar.bak.<版本>.<摘要前12位>`，再创建本版备份。损坏、版本不明或同版摘要不符的备份会阻止安装。遇到未知新版本请停止使用本版补丁。
+- 官方更新可能覆盖汉化。若主包已是锁定的 2.42.0 原厂包，且外置文件通过校验，`apply` 会把版本可识别、内部完整性通过的其他版本备份另存为 `app.asar.bak.<版本>.<摘要前12位>`，再创建本版备份。损坏、版本不明或同版摘要不符的备份会阻止安装。遇到未知新版本请停止使用本版补丁。
 
 ## 合规与免责声明
 

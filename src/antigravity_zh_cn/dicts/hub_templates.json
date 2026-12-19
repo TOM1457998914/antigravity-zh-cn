@@ -3575,6 +3575,13 @@
     "sample": "⚠️ Failed to render LaTeX: Undefined control sequence"
   },
   {
+    "source": "Configure remote control, network secrets, environment variables, and runtime settings for your local and {0} environments.",
+    "pattern": "^Configure remote control, network secrets, environment variables, and runtime settings for your local and ([^\\r\\n<>{}]{1,256}?) environments\\.$",
+    "replacement": "为本地和 $1 环境配置远程控制、网络密钥、环境变量和运行时设置。",
+    "sample": "Configure remote control, network secrets, environment variables, and runtime settings for your local and Cloud environments.",
+    "expected": "为本地和 Cloud 环境配置远程控制、网络密钥、环境变量和运行时设置。"
+  },
+  {
     "source": "Configure {0}",
     "pattern": "^Configure ([^\\r\\n]{1,120})$",
     "replacement": "配置 $1",
@@ -5209,5 +5216,410 @@
     "sample": "Message Orion",
     "expected": "给 Orion 发消息",
     "scope": "subagent-placeholder"
+  },
+  {
+    "source": "Using computer · {0} · {1} ({2}s)",
+    "pattern": "^Using computer · ([^\\r\\n<>{}]{1,256}?) · ([^\\r\\n<>{}]{1,256}?) \\((\\d{1,9})s\\)$",
+    "replacement": "正在使用电脑 · $1 · $2（$3 秒）",
+    "sample": "Using computer · Orion · 检查设置 (12s)",
+    "expected": "正在使用电脑 · Orion · 检查设置（12 秒）"
+  },
+  {
+    "source": "Expires in {0}",
+    "pattern": "^Expires in ([^\\r\\n<>{}]{1,256}?)$",
+    "replacement": "$1 后过期",
+    "sample": "Expires in 05:30",
+    "expected": "05:30 后过期"
+  },
+  {
+    "source": "Using computer ({0}s)",
+    "pattern": "^Using computer \\((\\d{1,9})s\\)$",
+    "replacement": "正在使用电脑（$1 秒）",
+    "sample": "Using computer (12s)",
+    "expected": "正在使用电脑（12 秒）"
+  },
+  {
+    "source": "Zoom {0}, reset to fit",
+    "pattern": "^Zoom ([^\\r\\n<>{}]{1,256}?), reset to fit$",
+    "replacement": "缩放至 $1，重置为适合窗口",
+    "sample": "Zoom 125%, reset to fit",
+    "expected": "缩放至 125%，重置为适合窗口"
+  },
+  {
+    "source": "{0} cookie",
+    "pattern": "^(\\d{1,9}) cookies?$",
+    "replacement": "$1 个 Cookie",
+    "sample": "3 cookies",
+    "expected": "3 个 Cookie"
+  },
+  {
+    "source": "Using computer · {0} · Thinking…",
+    "pattern": "^Using computer · ([^\\r\\n<>{}]{1,256}?) · Thinking…$",
+    "replacement": "正在使用电脑 · $1 · 思考中…",
+    "sample": "Using computer · Orion · Thinking…",
+    "expected": "正在使用电脑 · Orion · 思考中…"
+  },
+  {
+    "source": "Resuming environment to load {0}",
+    "pattern": "^Resuming environment to load ([^\\r\\n<>{}]{1,256}?)$",
+    "replacement": "正在恢复环境以加载$1",
+    "sample": "Resuming environment to load preview.png",
+    "expected": "正在恢复环境以加载preview.png"
+  },
+  {
+    "source": "Using computer · {0} ({1}s)",
+    "pattern": "^Using computer · ([^\\r\\n<>{}]{1,256}?) \\((\\d{1,9})s\\)$",
+    "replacement": "正在使用电脑 · $1（$2 秒）",
+    "sample": "Using computer · 检查设置 (12s)",
+    "expected": "正在使用电脑 · 检查设置（12 秒）"
+  },
+  {
+    "source": "Your network blocked voice dictation. Ask your admin to exempt {0} from TLS inspection.",
+    "pattern": "^Your network blocked voice dictation\\. Ask your admin to exempt ([^\\r\\n<>{}]{1,256}?) from TLS inspection\\.$",
+    "replacement": "网络阻止了语音听写。请联系管理员将 $1 排除在 TLS 检查之外。",
+    "sample": "Your network blocked voice dictation. Ask your admin to exempt example.org from TLS inspection.",
+    "expected": "网络阻止了语音听写。请联系管理员将 example.org 排除在 TLS 检查之外。"
+  },
+  {
+    "source": "Allow for {0} minute",
+    "pattern": "^Allow for (\\d{1,9}) minutes?$",
+    "replacement": "允许 $1 分钟",
+    "sample": "Allow for 3 minutes",
+    "expected": "允许 3 分钟"
+  },
+  {
+    "source": "Signed by {0}",
+    "pattern": "^Signed by ([^\\r\\n<>{}]{1,256}?)$",
+    "replacement": "签名者为 $1",
+    "sample": "Signed by Orion",
+    "expected": "签名者为 Orion"
+  },
+  {
+    "source": "Your network's proxy blocked voice dictation. Ask your admin to allow connections to {0}.",
+    "pattern": "^Your network's proxy blocked voice dictation\\. Ask your admin to allow connections to ([^\\r\\n<>{}]{1,256}?)\\.$",
+    "replacement": "网络代理阻止了语音听写。请联系管理员允许连接到 $1。",
+    "sample": "Your network's proxy blocked voice dictation. Ask your admin to allow connections to example.org.",
+    "expected": "网络代理阻止了语音听写。请联系管理员允许连接到 example.org。"
+  },
+  {
+    "source": "Imported {0} cookie from Chrome and reloaded {1}.",
+    "pattern": "^Imported (\\d{1,9}) cookies? from Chrome and reloaded ([^\\r\\n<>{}]{1,256}?)\\.$",
+    "replacement": "已从 Chrome 导入 $1 个 Cookie 并重新加载 $2。",
+    "sample": "Imported 3 cookies from Chrome and reloaded example.org.",
+    "expected": "已从 Chrome 导入 3 个 Cookie 并重新加载 example.org。"
+  },
+  {
+    "source": "Your network blocked voice dictation. Ask your admin to allow HTTP/2 to {0} and exempt it from TLS inspection.",
+    "pattern": "^Your network blocked voice dictation\\. Ask your admin to allow HTTP/2 to ([^\\r\\n<>{}]{1,256}?) and exempt it from TLS inspection\\.$",
+    "replacement": "网络阻止了语音听写。请联系管理员允许通过 HTTP/2 连接 $1，并将其排除在 TLS 检查之外。",
+    "sample": "Your network blocked voice dictation. Ask your admin to allow HTTP/2 to example.org and exempt it from TLS inspection.",
+    "expected": "网络阻止了语音听写。请联系管理员允许通过 HTTP/2 连接 example.org，并将其排除在 TLS 检查之外。"
+  },
+  {
+    "source": "Updated {0} site.",
+    "pattern": "^Updated (\\d{1,9}) sites?\\.$",
+    "replacement": "已更新 $1 个网站。",
+    "sample": "Updated 3 sites.",
+    "expected": "已更新 3 个网站。"
+  },
+  {
+    "source": "Unpair {0} ({1})",
+    "pattern": "^Unpair ([^\\r\\n<>{}]{1,256}?) \\(([^\\r\\n<>{}]{1,256}?)\\)$",
+    "replacement": "取消与 $1（$2）的配对",
+    "sample": "Unpair Tablet (client-42)",
+    "expected": "取消与 Tablet（client-42）的配对",
+    "scope": "control-label"
+  },
+  {
+    "source": "Always isn't offered for {0}: it runs as a standalone executable without an app bundle.",
+    "pattern": "^Always isn't offered for ([^\\r\\n<>{}]{1,256}?): it runs as a standalone executable without an app bundle\\.$",
+    "replacement": "$1 以独立可执行文件运行，没有应用包，因此无法选择“始终允许”。",
+    "sample": "Always isn't offered for Orion: it runs as a standalone executable without an app bundle.",
+    "expected": "Orion 以独立可执行文件运行，没有应用包，因此无法选择“始终允许”。"
+  },
+  {
+    "source": "Remote active ({0})",
+    "pattern": "^Remote active \\((\\d{1,9})\\)$",
+    "replacement": "远程连接中（$1）",
+    "sample": "Remote active (3)",
+    "expected": "远程连接中（3）"
+  },
+  {
+    "source": "Imported {0} cookie.",
+    "pattern": "^Imported (\\d{1,9}) cookies?\\.$",
+    "replacement": "已导入 $1 个 Cookie。",
+    "sample": "Imported 3 cookies.",
+    "expected": "已导入 3 个 Cookie。"
+  },
+  {
+    "source": "Updated {0} site; couldn't import {1}.",
+    "pattern": "^Updated (\\d{1,9}) sites?; couldn't import ([^\\r\\n<>{}]{1,256}?)\\.$",
+    "replacement": "已更新 $1 个网站，无法导入 $2 的 Cookie。",
+    "sample": "Updated 3 sites; couldn't import example.org.",
+    "expected": "已更新 3 个网站，无法导入 example.org 的 Cookie。"
+  },
+  {
+    "source": "Your network blocked voice dictation. Ask your admin to allow HTTP/2 to {0}.",
+    "pattern": "^Your network blocked voice dictation\\. Ask your admin to allow HTTP/2 to ([^\\r\\n<>{}]{1,256}?)\\.$",
+    "replacement": "网络阻止了语音听写。请联系管理员允许通过 HTTP/2 连接 $1。",
+    "sample": "Your network blocked voice dictation. Ask your admin to allow HTTP/2 to example.org.",
+    "expected": "网络阻止了语音听写。请联系管理员允许通过 HTTP/2 连接 example.org。"
+  },
+  {
+    "source": "Enable {0}",
+    "pattern": "^Enable ([^\\r\\n<>{}]{1,256}?)$",
+    "replacement": "启用 $1",
+    "sample": "Enable Orion",
+    "expected": "启用 Orion",
+    "scope": "control-label"
+  },
+  {
+    "source": "Imported {0} cookie from Chrome {1} and reloaded {2}.",
+    "pattern": "^Imported (\\d{1,9}) cookies? from Chrome ([^\\r\\n<>{}]{1,256}?) and reloaded ([^\\r\\n<>{}]{1,256}?)\\.$",
+    "replacement": "已导入 $1 个来自 Chrome 个人资料“$2”的 Cookie 并重新加载 $3。",
+    "sample": "Imported 3 cookies from Chrome Orion and reloaded example.org.",
+    "expected": "已导入 3 个来自 Chrome 个人资料“Orion”的 Cookie 并重新加载 example.org。"
+  },
+  {
+    "source": "Imported {0} cookie from Chrome {1}.",
+    "pattern": "^Imported (\\d{1,9}) cookies? from Chrome ([^\\r\\n<>{}]{1,256}?)\\.$",
+    "replacement": "已导入 $1 个来自 Chrome 个人资料“$2”的 Cookie。",
+    "sample": "Imported 3 cookies from Chrome Orion.",
+    "expected": "已导入 3 个来自 Chrome 个人资料“Orion”的 Cookie。"
+  },
+  {
+    "source": "Using computer · {0} · Thinking ({1}s)…",
+    "pattern": "^Using computer · ([^\\r\\n<>{}]{1,256}?) · Thinking \\((\\d{1,9})s\\)…$",
+    "replacement": "正在使用电脑 · $1 · 思考中（$2 秒）…",
+    "sample": "Using computer · Orion · Thinking (12s)…",
+    "expected": "正在使用电脑 · Orion · 思考中（12 秒）…"
+  },
+  {
+    "source": "Automatically create a new {0} workspace when the conversation starts, and reuse {1}",
+    "pattern": "^Automatically create a new ([^\\r\\n<>{}]{1,256}?) workspace when the conversation starts, and reuse ([^\\r\\n<>{}]{1,256}?)$",
+    "replacement": "对话开始时自动创建新的 $1 工作区，并复用$2",
+    "sample": "Automatically create a new Cloud workspace when the conversation starts, and reuse 缓存",
+    "expected": "对话开始时自动创建新的 Cloud 工作区，并复用缓存"
+  },
+  {
+    "source": "{0} app",
+    "pattern": "^(\\d{1,9}) apps?$",
+    "replacement": "$1 个应用",
+    "sample": "3 apps",
+    "expected": "3 个应用"
+  },
+  {
+    "source": "Using computer · Thinking ({0}s)…",
+    "pattern": "^Using computer · Thinking \\((\\d{1,9})s\\)…$",
+    "replacement": "正在使用电脑 · 思考中（$1 秒）…",
+    "sample": "Using computer · Thinking (12s)…",
+    "expected": "正在使用电脑 · 思考中（12 秒）…"
+  },
+  {
+    "source": "Automatically create new {0} and {1} workspaces when the conversation starts",
+    "pattern": "^Automatically create new ([^\\r\\n<>{}]{1,256}?) and ([^\\r\\n<>{}]{1,256}?) workspaces when the conversation starts$",
+    "replacement": "对话开始时自动创建新的 $1 和 $2 工作区",
+    "sample": "Automatically create new Git and Cloud workspaces when the conversation starts",
+    "expected": "对话开始时自动创建新的 Git 和 Cloud 工作区"
+  },
+  {
+    "source": "Allow for {0} hour",
+    "pattern": "^Allow for (\\d{1,9}) hours?$",
+    "replacement": "允许 $1 小时",
+    "sample": "Allow for 3 hours",
+    "expected": "允许 3 小时"
+  },
+  {
+    "source": "Automatically create new {0} and {1} workspaces when the conversation starts, and reuse {2}",
+    "pattern": "^Automatically create new ([^\\r\\n<>{}]{1,256}?) and ([^\\r\\n<>{}]{1,256}?) workspaces when the conversation starts, and reuse ([^\\r\\n<>{}]{1,256}?)$",
+    "replacement": "对话开始时自动创建新的 $1 和 $2 工作区，并复用$3",
+    "sample": "Automatically create new Git and Cloud workspaces when the conversation starts, and reuse 缓存",
+    "expected": "对话开始时自动创建新的 Git 和 Cloud 工作区，并复用缓存"
+  },
+  {
+    "source": "Imported {0} cookie from Chrome.",
+    "pattern": "^Imported (\\d{1,9}) cookies? from Chrome\\.$",
+    "replacement": "已从 Chrome 导入 $1 个 Cookie。",
+    "sample": "Imported 3 cookies from Chrome.",
+    "expected": "已从 Chrome 导入 3 个 Cookie。"
+  },
+  {
+    "source": "Unable to load image: {0}",
+    "pattern": "^Unable to load image: ([^\\r\\n<>{}]{1,256}?)$",
+    "replacement": "无法加载图片：$1",
+    "sample": "Unable to load image: Timeout",
+    "expected": "无法加载图片：Timeout"
+  },
+  {
+    "source": "Updated {0} site. No cookies found for {1} in Chrome.",
+    "pattern": "^Updated (\\d{1,9}) sites?\\. No cookies found for ([^\\r\\n<>{}]{1,256}?) in Chrome\\.$",
+    "replacement": "已更新 $1 个网站。在 Chrome 中未找到 $2 的 Cookie。",
+    "sample": "Updated 3 sites. No cookies found for example.org in Chrome.",
+    "expected": "已更新 3 个网站。在 Chrome 中未找到 example.org 的 Cookie。"
+  },
+  {
+    "source": "Include {0} in bundle",
+    "pattern": "^Include ([^\\r\\n<>{}]{1,256}?) in bundle$",
+    "replacement": "将 $1 加入插件包",
+    "sample": "Include Orion in bundle",
+    "expected": "将 Orion 加入插件包",
+    "scope": "control-label"
+  },
+  {
+    "source": "Automatically create a new {0} workspace when the conversation starts",
+    "pattern": "^Automatically create a new ([^\\r\\n<>{}]{1,256}?) workspace when the conversation starts$",
+    "replacement": "对话开始时自动创建新的 $1 工作区",
+    "sample": "Automatically create a new Cloud workspace when the conversation starts",
+    "expected": "对话开始时自动创建新的 Cloud 工作区"
+  },
+  {
+    "source": "Always allow '{0}'",
+    "pattern": "^Always allow '([^\\r\\n<>{}]{1,256}?)'$",
+    "replacement": "始终允许“$1”",
+    "sample": "Always allow '*.example.org'",
+    "expected": "始终允许“*.example.org”"
+  },
+  {
+    "source": "Using computer · {0} · {1}",
+    "pattern": "^Using computer · ([^\\r\\n<>{}]{1,256}?) · ([^\\r\\n<>{}]{1,256}?)$",
+    "replacement": "正在使用电脑 · $1 · $2",
+    "sample": "Using computer · Orion · 检查设置",
+    "expected": "正在使用电脑 · Orion · 检查设置"
+  },
+  {
+    "source": "Using computer · {0}",
+    "pattern": "^Using computer · ([^\\r\\n<>{}]{1,256}?)$",
+    "replacement": "正在使用电脑 · $1",
+    "sample": "Using computer · Orion",
+    "expected": "正在使用电脑 · Orion"
+  },
+  {
+    "source": "Review setup for {0}",
+    "pattern": "^Review setup for ([^\\r\\n<>{}]{1,256}?)$",
+    "replacement": "审核 $1 的设置",
+    "sample": "Review setup for Orion",
+    "expected": "审核 Orion 的设置",
+    "scope": "control-label"
+  },
+  {
+    "source": "{0} can't be controlled by Computer Use. Set up Browser Use in Browser Settings to handle web pages.",
+    "pattern": "^([^\\r\\n<>{}]{1,256}?) can't be controlled by Computer Use\\. Set up Browser Use in Browser Settings to handle web pages\\.$",
+    "replacement": "“电脑操作”无法控制 $1。请在浏览器设置中配置“浏览器操作”来处理网页。",
+    "sample": "Chrome can't be controlled by Computer Use. Set up Browser Use in Browser Settings to handle web pages.",
+    "expected": "“电脑操作”无法控制 Chrome。请在浏览器设置中配置“浏览器操作”来处理网页。"
+  },
+  {
+    "source": "Removed with update in {0}",
+    "pattern": "^Removed with update in ([^\\r\\n<>{}]{1,256}?)$",
+    "replacement": "随 $1 的更新移除",
+    "sample": "Removed with update in Orion",
+    "expected": "随 Orion 的更新移除"
+  },
+  {
+    "source": "Confirm action in {0}",
+    "pattern": "^Confirm action in ([^\\r\\n<>{}]{1,256}?)$",
+    "replacement": "在 $1 中确认操作",
+    "sample": "Confirm action in Orion",
+    "expected": "在 Orion 中确认操作"
+  },
+  {
+    "source": "Updated {0}; paused to review changes",
+    "pattern": "^Updated ([^\\r\\n<>{}]{1,256}?); paused to review changes$",
+    "replacement": "已更新 $1，已暂停以供审核变更",
+    "sample": "Updated Orion; paused to review changes",
+    "expected": "已更新 Orion，已暂停以供审核变更"
+  },
+  {
+    "source": "Delete in {0}",
+    "pattern": "^Delete in ([^\\r\\n<>{}]{1,256}?)$",
+    "replacement": "在 $1 中删除",
+    "sample": "Delete in Orion",
+    "expected": "在 Orion 中删除"
+  },
+  {
+    "source": "Retry updating {0}",
+    "pattern": "^Retry updating ([^\\r\\n<>{}]{1,256}?)$",
+    "replacement": "重试更新 $1",
+    "sample": "Retry updating Orion",
+    "expected": "重试更新 Orion",
+    "scope": "control-label"
+  },
+  {
+    "source": "Retry loading {0}",
+    "pattern": "^Retry loading ([^\\r\\n<>{}]{1,256}?)$",
+    "replacement": "重试加载 $1",
+    "sample": "Retry loading demo.mp4",
+    "expected": "重试加载 demo.mp4"
+  },
+  {
+    "source": "Updated {0} of {1}, {2} failed: {3}",
+    "pattern": "^Updated (\\d{1,9}) of (\\d{1,9}), (\\d{1,9}) failed: ([^\\r\\n<>{}]{1,256}?)$",
+    "replacement": "已更新 $1/$2，$3 项失败：$4",
+    "sample": "Updated 4 of 6, 2 failed: Timeout",
+    "expected": "已更新 4/6，2 项失败：Timeout"
+  },
+  {
+    "source": "{0} update failed: {1}",
+    "pattern": "^(\\d{1,9}) updates? failed: ([^\\r\\n<>{}]{1,256}?)$",
+    "replacement": "$1 项更新失败：$2",
+    "sample": "3 updates failed: Timeout",
+    "expected": "3 项更新失败：Timeout"
+  },
+  {
+    "source": "{0} update available",
+    "pattern": "^(\\d{1,9}) updates? available$",
+    "replacement": "有 $1 项更新可用",
+    "sample": "3 updates available",
+    "expected": "有 3 项更新可用"
+  },
+  {
+    "source": "Update all {0} plugin",
+    "pattern": "^Update all (\\d{1,9}) plugins?$",
+    "replacement": "更新全部 $1 个插件",
+    "sample": "Update all 3 plugins",
+    "expected": "更新全部 3 个插件"
+  },
+  {
+    "source": "Updated {0} plugin; {1} paused to review changes",
+    "pattern": "^Updated (\\d{1,9}) plugins?; (\\d{1,9}) paused to review changes$",
+    "replacement": "已更新 $1 个插件，已暂停 $2 个以供审核变更",
+    "sample": "Updated 3 plugins; 1 paused to review changes",
+    "expected": "已更新 3 个插件，已暂停 1 个以供审核变更"
+  },
+  {
+    "source": "{0} plugin update available",
+    "pattern": "^(\\d{1,9}) plugin updates? available$",
+    "replacement": "有 $1 个插件可更新",
+    "sample": "3 plugin updates available",
+    "expected": "有 3 个插件可更新"
+  },
+  {
+    "source": "Failed to update {0}",
+    "pattern": "^Failed to update ([^\\r\\n<>{}]{1,256}?)$",
+    "replacement": "更新 $1 失败",
+    "sample": "Failed to update Orion",
+    "expected": "更新 Orion 失败"
+  },
+  {
+    "source": "Updated {0}. Paused to review changes.",
+    "pattern": "^Updated ([^\\r\\n<>{}]{1,256}?)\\. Paused to review changes\\.$",
+    "replacement": "已更新 $1。已暂停以供审核变更。",
+    "sample": "Updated Orion. Paused to review changes.",
+    "expected": "已更新 Orion。已暂停以供审核变更。"
+  },
+  {
+    "source": "Updated {0}",
+    "pattern": "^Updated ([^\\r\\n<>{}]{1,256}?)$",
+    "replacement": "已更新 $1",
+    "sample": "Updated Orion",
+    "expected": "已更新 Orion"
+  },
+  {
+    "source": "Update {0}",
+    "pattern": "^Update ([^\\r\\n<>{}]{1,256}?)$",
+    "replacement": "更新 $1",
+    "sample": "Update Orion",
+    "expected": "更新 Orion",
+    "scope": "control-label"
   }
 ]
